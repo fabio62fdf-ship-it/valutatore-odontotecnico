@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modulo 4: Proprietà Meccaniche dei Materiali Dentali</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Stili personalizzati per gli slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #0369a1;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .tab-active {
+            border-bottom: 3px solid #0284c7;
+            color: #0284c7;
+            font-weight: 600;
+            background-color: #f0f9ff;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-sky-600 text-white p-2.5 rounded-xl shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2 py-0.5 rounded-md">Modulo 4 • 3° Anno Odontotecnico</span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900">Laboratorio Proprietà Meccaniche</h1>
+                    </div>
+                </div>
+                
+                <!-- Pulsante Modalità Docente -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-teacher-notes" onclick="toggleTeacherModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                        Guida Docente & Sicurezza
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex overflow-x-auto no-scrollbar -mb-px space-x-1 sm:space-x-2" aria-label="Tabs">
+                <button onclick="switchTab('tab-teoria')" id="btn-tab-teoria" class="tab-active whitespace-nowrap py-3 px-4 text-sm font-medium rounded-t-lg transition flex items-center gap-2">
+                    <span>1. Curva Trazione & Teoria</span>
+                </button>
+                <button onclick="switchTab('tab-ponte')" id="btn-tab-ponte" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 whitespace-nowrap py-3 px-4 text-sm font-medium rounded-t-lg transition flex items-center gap-2">
+                    <span>2. Simulatore Connettore Ponte</span>
+                </button>
+                <button onclick="switchTab('tab-casi')" id="btn-tab-casi" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 whitespace-nowrap py-3 px-4 text-sm font-medium rounded-t-lg transition flex items-center gap-2">
+                    <span>3. Diagnosi Difetti al Banco</span>
+                </button>
+                <button onclick="switchTab('tab-quiz')" id="btn-tab-quiz" class="text-slate-600 hover:text-slate-900 hover:bg-slate-50 whitespace-nowrap py-3 px-4 text-sm font-medium rounded-t-lg transition flex items-center gap-2">
+                    <span>4. Verifica Rapida (Quiz)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: SIMULATORE CURVA TRAZIONE & SCHEDE PROPRIETÀ                   -->
+        <!-- ===================================================================== -->
+        <section id="tab-teoria" class="fade-in space-y-8">
+            
+            <!-- Sezione Simulatore Prova di Trazione -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                            Macchina Universale: Prova di Trazione Statica
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm">Applica il carico (F) e osserva il comportamento elastico, plastico e la rottura del provino.</p>
+                    </div>
+                    <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                        <button onclick="setTensileMaterial('metal')" id="mat-btn-metal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition">Lega per Ganci (Duttile)</button>
+                        <button onclick="setTensileMaterial('resin')" id="mat-btn-resin" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">Resina PMMA</button>
+                        <button onclick="setTensileMaterial('ceramic')" id="mat-btn-ceramic" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">Ceramica / Gesso (Fragile)</button>
+                    </div>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Colonna Sinistra: Grafico Carichi / Allungamenti -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-xl p-4 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold uppercase text-slate-500">Diagramma Carico Unitario (R) / Allungamento (ε)</span>
+                            <span id="young-badge" class="text-xs font-semibold bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">Modulo di Young E = 200 GPa</span>
+                        </div>
+                        <svg id="tensile-svg" viewBox="0 0 500 300" class="w-full h-auto bg-white rounded-lg border border-slate-200">
+                            <!-- Griglia -->
+                            <g stroke="#f1f5f9" stroke-width="1">
+                                <line x1="60" y1="50" x2="470" y2="50" />
+                                <line x1="60" y1="100" x2="470" y2="100" />
+                                <line x1="60" y1="150" x2="470" y2="150" />
+                                <line x1="60" y1="200" x2="470" y2="200" />
+                                <line x1="140" y1="20" x2="140" y2="250" />
+                                <line x1="220" y1="20" x2="220" y2="250" />
+                                <line x1="300" y1="20" x2="300" y2="250" />
+                                <line x1="380" y1="20" x2="380" y2="250" />
+                            </g>
+                            <!-- Assi -->
+                            <line x1="60" y1="250" x2="475" y2="250" stroke="#475569" stroke-width="2" />
+                            <line x1="60" y1="250" x2="60" y2="20" stroke="#475569" stroke-width="2" />
+                            <text x="455" y="272" font-size="11" fill="#475569" font-weight="bold">ε (dL/L₀)</text>
+                            <text x="15" y="32" font-size="11" fill="#475569" font-weight="bold">R (F/S₀)</text>
+
+                            <!-- Zona Elastica Evidenziata -->
+                            <rect id="elastic-zone-rect" x="60" y="20" width="80" height="230" fill="#e0f2fe" opacity="0.5" />
+                            <text id="elastic-zone-label" x="65" y="35" font-size="9" fill="#0369a1" font-weight="bold">CAMPO ELASTICO</text>
+
+                            <!-- Curva Completa (Sfondo) -->
+                            <path id="curve-bg" d="" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="4 4" />
+                            <!-- Curva Attiva -->
+                            <path id="curve-active" d="" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" />
+
+                            <!-- Punti Notevoli -->
+                            <circle id="pt-rp" cx="0" cy="0" r="4" fill="#f59e0b" />
+                            <text id="lbl-rp" x="0" y="0" font-size="10" fill="#b45309" font-weight="bold">Rp 0,2%</text>
+
+                            <circle id="pt-fm" cx="0" cy="0" r="4" fill="#dc2626" />
+                            <text id="lbl-fm" x="0" y="0" font-size="10" fill="#b91c1c" font-weight="bold">Fm (Rottura)</text>
+
+                            <!-- Cursore Corrente -->
+                            <circle id="cursor-point" cx="60" cy="250" r="7" fill="#0284c7" stroke="#ffffff" stroke-width="2" />
+                        </svg>
+                    </div>
+
+                    <!-- Colonna Destra: Controlli, Provino Animato e Lettura Dati -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <!-- Visualizzazione Provino -->
+                        <div class="bg-slate-900 rounded-xl p-4 text-center">
+                            <div class="text-xs text-slate-400 uppercase tracking-wider mb-2">Stato del Provino (Tratto utile L₀)</div>
+                            <svg id="specimen-svg" viewBox="0 0 360 80" class="w-full h-20">
+                                <!-- Ganascia Sinistra -->
+                                <rect x="10" y="15" width="35" height="50" rx="4" fill="#64748b" />
+                                <!-- Ganascia Destra (si sposta) -->
+                                <rect id="jaw-right" x="260" y="15" width="35" height="50" rx="4" fill="#64748b" />
+                                
+                                <!-- Provino Integro -->
+                                <g id="specimen-intact">
+                                    <!-- Testa sx -->
+                                    <rect x="45" y="22" width="25" height="36" rx="3" fill="#38bdf8" />
+                                    <!-- Tratto utile centrale -->
+                                    <rect id="specimen-gauge" x="70" y="31" width="165" height="18" fill="#0284c7" />
+                                    <!-- Testa dx -->
+                                    <rect id="specimen-head-r" x="235" y="22" width="25" height="36" rx="3" fill="#38bdf8" />
+                                </g>
+
+                                <!-- Provino Rotto (nascosto inizialmente) -->
+                                <g id="specimen-broken" class="hidden">
+                                    <rect x="45" y="22" width="25" height="36" rx="3" fill="#ef4444" />
+                                    <polygon id="broken-left" points="70,31 155,31 148,40 156,49 70,49" fill="#dc2626" />
+                                    <polygon id="broken-right" points="175,31 260,31 260,49 175,49 168,40" fill="#dc2626" />
+                                    <rect x="260" y="22" width="25" height="36" rx="3" fill="#ef4444" />
+                                </g>
+                            </svg>
+                            <div id="specimen-status-text" class="text-xs font-semibold text-sky-300 mt-1">A riposo: nessun carico applicato</div>
+                        </div>
+
+                        <!-- Slider Controllo Carico -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <label for="tensile-slider" class="text-sm font-bold text-slate-800">Avanzamento Carico / Deformazione:</label>
+                                <span id="tensile-percent" class="text-sm font-extrabold text-sky-700">0%</span>
+                            </div>
+                            <input type="range" id="tensile-slider" min="0" max="100" value="0" class="w-full" oninput="updateTensileSim()">
+                            <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                <span>0 (Riposo)</span>
+                                <button onclick="document.getElementById('tensile-slider').value=0; updateTensileSim();" class="text-sky-600 hover:underline font-medium">Rilascia Carico (Verifica ritorno elastico)</button>
+                            </div>
+                        </div>
+
+                        <!-- Box Spiegazione Fase Corrente -->
+                        <div id="tensile-phase-box" class="p-4 rounded-xl border-l-4 border-sky-600 bg-sky-50">
+                            <h4 id="phase-title" class="font-bold text-sky-900 text-sm">Fase 0: Equilibrio delle particelle</h4>
+                            <p id="phase-desc" class="text-xs text-sky-800 mt-1 leading-relaxed">
+                                Prima di applicare il carico, le particelle del materiale sono in equilibrio. Sposta lo slider per applicare una sollecitazione di trazione.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione Esploratore Proprietà e Sollecitazioni -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Atlante Operativo delle Proprietà Meccaniche</h3>
+                        <p class="text-sm text-slate-600">Collega ogni concetto fisico del Modulo 4 alla pratica quotidiana in laboratorio.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterCards('all')" class="filter-btn bg-sky-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Tutte</button>
+                        <button onclick="filterCards('sollecitazioni')" class="filter-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-semibold">Sollecitazioni & Vincoli</button>
+                        <button onclick="filterCards('proprieta')" class="filter-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-semibold">Proprietà & Prove</button>
+                        <button onclick="filterCards('fenomeni')" class="filter-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-semibold">Fatica, Usura & Creep</button>
+                    </div>
+                </div>
+
+                <div id="properties-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Popolato dinamicamente da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: SIMULATORE CONNETTORE PONTE (FLESSIONE E REGOLA DEL CUBO)      -->
+        <!-- ===================================================================== -->
+        <section id="tab-ponte" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 text-white px-6 py-4">
+                    <h2 class="text-lg font-bold">Simulatore Flessione dei Ponti Protesici: la Regola del Cubo ($h^3$)</h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-0.5">
+                        Formula della freccia: <code class="bg-slate-800 px-2 py-0.5 rounded text-sky-300 font-mono">f = (F · L³) / (4 · E · b · h³)</code> — Scopri perché lo spessore del connettore salva la ceramica!
+                    </p>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Controlli Parametri -->
+                    <div class="lg:col-span-5 space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Materiale Sottostruttura (Modulo di Young E)</label>
+                            <select id="bridge-material" onchange="updateBridgeSim()" class="w-full rounded-lg border-slate-300 border bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <option value="210">Lega Cromo-Cobalto (E = 210 GPa - Molto Rigida)</option>
+                                <option value="210">Zirconia Y-TZP (E = 210 GPa - Molto Rigida)</option>
+                                <option value="110">Titanio Grado 4/5 (E = 110 GPa - Rigidità Media)</option>
+                                <option value="90">Lega Aurea Tipo IV (E = 90 GPa - Meno Rigida)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-1">
+                                <span>Carico Masticatorio (F)</span>
+                                <span id="val-F" class="text-sky-700 font-bold">300 N</span>
+                            </div>
+                            <input type="range" id="slider-F" min="100" max="800" step="50" value="300" class="w-full" oninput="updateBridgeSim()">
+                            <p class="text-[11px] text-slate-500">Masticazione normale: 150-300 N; bruxismo: fino a 700-800 N.</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-1">
+                                <span>Lunghezza Travata Ponte (L)</span>
+                                <span id="val-L" class="text-sky-700 font-bold">18 mm</span>
+                            </div>
+                            <input type="range" id="slider-L" min="10" max="32" step="1" value="18" class="w-full" oninput="updateBridgeSim()">
+                            <p class="text-[11px] text-slate-500">Distanza tra i pilastri (es. 18 mm = 1 elemento mancante; 28 mm = 2 elementi). Incide al cubo ($L^3$)!</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-1">
+                                <span>Larghezza Vestibolo-Linguale Connettore (b)</span>
+                                <span id="val-b" class="text-sky-700 font-bold">3.0 mm</span>
+                            </div>
+                            <input type="range" id="slider-b" min="2.0" max="5.0" step="0.2" value="3.0" class="w-full" oninput="updateBridgeSim()">
+                        </div>
+
+                        <div class="bg-sky-50 p-3 rounded-lg border border-sky-200">
+                            <div class="flex justify-between text-sm font-bold text-sky-900 mb-1">
+                                <span>Spessore/Altezza Occluso-Gengivale (h)</span>
+                                <span id="val-h" class="text-sky-700 text-base">3.0 mm</span>
+                            </div>
+                            <input type="range" id="slider-h" min="1.5" max="5.0" step="0.1" value="3.0" class="w-full" oninput="updateBridgeSim()">
+                            <p class="text-[11px] text-sky-800 mt-1"><strong>Parametro critico ($h^3$):</strong> Raddoppiare $h$ riduce la flessione di 8 volte!</p>
+                        </div>
+                    </div>
+
+                    <!-- Visualizzazione Grafica Ponte & Risultati -->
+                    <div class="lg:col-span-7 flex flex-col justify-between space-y-5">
+                        <div class="bg-slate-900 rounded-xl p-5 text-white relative">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Simulazione Visiva Flessione (Scala deformazione amplificata 40x)</span>
+                                <span id="bridge-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">SICURO</span>
+                            </div>
+
+                            <!-- SVG Ponte a 3 Elementi -->
+                            <svg id="bridge-svg" viewBox="0 0 500 220" class="w-full h-52 bg-slate-800/60 rounded-lg border border-slate-700">
+                                <!-- Gengiva / Cresta alveolare -->
+                                <path d="M 20 185 Q 250 175 480 185 L 480 215 L 20 215 Z" fill="#fda4af" opacity="0.25" />
+                                
+                                <!-- Monconi Pilastro (Vincoli) -->
+                                <rect id="abutment-left" x="95" y="115" width="35" height="68" rx="4" fill="#94a3b8" />
+                                <rect id="abutment-right" x="370" y="115" width="35" height="68" rx="4" fill="#94a3b8" />
+                                <text x="90" y="200" font-size="10" fill="#94a3b8">Pilastro 1</text>
+                                <text x="365" y="200" font-size="10" fill="#94a3b8">Pilastro 2</text>
+
+                                <!-- Linea di riferimento indeformata -->
+                                <line x1="112" y1="95" x2="387" y2="95" stroke="#475569" stroke-dasharray="4 4" stroke-width="1.5" />
+
+                                <!-- Struttura Ponte che si flette -->
+                                <g id="bridge-structure">
+                                    <!-- Corona Pilastro Sx -->
+                                    <rect id="crown-left" x="88" y="75" width="48" height="45" rx="8" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+                                    <!-- Corona Pilastro Dx -->
+                                    <rect id="crown-right" x="364" y="75" width="48" height="45" rx="8" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+                                    
+                                    <!-- Travata / Connettori + Elemento Intermedio -->
+                                    <path id="bridge-beam" d="M 134 95 Q 250 95 366 95" fill="none" stroke="#0284c7" stroke-width="14" stroke-linecap="round" />
+                                    
+                                    <!-- Rivestimento Ceramico sull'elemento intermedio -->
+                                    <rect id="pontic-ceramic" x="215" y="70" width="70" height="44" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+                                    
+                                    <!-- Crepe sulla ceramica (visibili solo se freccia eccessiva) -->
+                                    <path id="ceramic-cracks" d="M 235 70 L 245 88 L 238 98 L 252 114 M 265 72 L 258 92 L 268 112" fill="none" stroke="#ef4444" stroke-width="2.5" class="hidden" />
+                                </g>
+
+                                <!-- Freccia Forza Occlusale F -->
+                                <g id="force-arrow" transform="translate(250, 15)">
+                                    <line x1="0" y1="0" x2="0" y2="42" stroke="#f59e0b" stroke-width="4" />
+                                    <polygon points="-7,38 7,38 0,50" fill="#f59e0b" />
+                                    <text x="12" y="25" font-size="12" fill="#fbbf24" font-weight="bold" id="svg-force-label">F = 300 N</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Metriche Calcolate -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="text-xs text-slate-500 font-semibold">Freccia di Flessione (f)</div>
+                                <div id="res-deflection" class="text-2xl font-extrabold text-slate-900 mt-1">0.032 mm</div>
+                                <div class="text-[11px] text-slate-500 mt-1">Limite sicuro ceramica: &lt; 0.050 mm</div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <div class="text-xs text-slate-500 font-semibold">Sezione Connettore</div>
+                                <div id="res-area" class="text-2xl font-extrabold text-sky-700 mt-1">9.0 mm²</div>
+                                <div class="text-[11px] text-slate-500 mt-1">Minimo clinico consigliato: 9 mm²</div>
+                            </div>
+                            <div id="bridge-advice-box" class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+                                <div class="text-xs text-emerald-800 font-bold">Valutazione Tecnica</div>
+                                <p id="bridge-advice-text" class="text-xs text-emerald-700 mt-1 leading-snug">
+                                    Rigidità ottimale: la sottostruttura sostiene il carico senza trasmettere tensioni di trazione alla ceramica.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: LABORATORIO DIAGNOSI DIFETTI (CASI CLINICI & BANCO)            -->
+        <!-- ===================================================================== -->
+        <section id="tab-casi" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-200 pb-4 mb-6 gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Catena di Diagnosi dei Difetti in Laboratorio</h2>
+                        <p class="text-sm text-slate-600">Analizza il difetto osservato, individua la causa fisica/meccanica, la fase errata e l'azione correttiva.</p>
+                    </div>
+                    <div class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1.5 rounded-lg self-start">
+                        Casi risolti: <span id="cases-solved-count">0</span> / 5
+                    </div>
+                </div>
+
+                <!-- Selettore Casi -->
+                <div class="flex flex-wrap gap-2 mb-6" id="case-selector-btns">
+                    <!-- Popolato da JS -->
+                </div>
+
+                <!-- Area Caso Attivo -->
+                <div id="active-case-container" class="bg-slate-50 rounded-xl p-5 border border-slate-200">
+                    <!-- Popolato da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: VERIFICA RAPIDA & QUIZ (EXIT TICKET)                           -->
+        <!-- ===================================================================== -->
+        <section id="tab-quiz" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto">
+                <div class="flex justify-between items-center border-b border-slate-200 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Verifica Rapida Modulo 4 (10 Domande)</h2>
+                        <p class="text-sm text-slate-600">Metti alla prova la tua preparazione su vincoli, prove meccaniche, durezza, fatica e creep.</p>
+                    </div>
+                    <button onclick="resetQuiz()" class="text-xs font-semibold text-sky-600 hover:text-sky-800 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200">
+                        Ricomincia Quiz
+                    </button>
+                </div>
+
+                <div id="quiz-container" class="space-y-6">
+                    <!-- Domande generate da JS -->
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <button id="btn-submit-quiz" onclick="gradeQuiz()" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-6 rounded-xl shadow-sm transition">
+                        Verifica Risposte e Calcola Voto
+                    </button>
+                    <div id="quiz-result-banner" class="hidden w-full sm:w-auto flex-grow bg-slate-900 text-white px-5 py-3 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-slate-400 uppercase block">Risultato Finale</span>
+                            <span id="quiz-score-text" class="text-lg font-extrabold text-sky-400">0 / 10</span>
+                        </div>
+                        <span id="quiz-feedback-msg" class="text-xs sm:text-sm font-medium text-right max-w-xs"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            Scienza dei Materiali Dentali • Modulo 4: Proprietà Meccaniche • Strumento didattico interattivo per Laboratorio Odontotecnico
+        </div>
+    </footer>
+
+    <!-- Modal Guida Docente & Sicurezza -->
+    <div id="teacher-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200 p-6">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Note per il Docente & Sicurezza in Laboratorio</h3>
+                <button onclick="toggleTeacherModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+                <div class="bg-sky-50 p-3.5 rounded-xl border border-sky-200">
+                    <h4 class="font-bold text-sky-900 mb-1">Suggerimento d'uso in classe (LIM / Tablet)</h4>
+                    <ul class="list-disc pl-5 space-y-1 text-xs text-sky-800">
+                        <li><strong>Tab 1:</strong> Usa il pulsante <em>"Rilascia Carico"</em> prima e dopo il punto $R_p$ per far visualizzare la differenza tra ritorno elastico e deformazione permanente (es. piegatura di un gancio con pinze).</li>
+                        <li><strong>Tab 2:</strong> Chiedi agli studenti di raddoppiare la lunghezza della travata $L$ (da 14 a 28 mm) e poi di aumentare lo spessore $h$ per compensare: vedranno subito l'effetto di $L^3$ e $h^3$.</li>
+                        <li><strong>Tab 3 & 4:</strong> Ottimi per lavori a coppie al banco o come verifica formativa (Exit Ticket) negli ultimi 15 minuti di lezione.</li>
+                    </ul>
+                </div>
+                <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200">
+                    <h4 class="font-bold text-amber-900 mb-1">Sicurezza & Controllo Qualità collegati al Modulo</h4>
+                    <ul class="list-disc pl-5 space-y-1 text-xs text-amber-800">
+                        <li><strong>Rottura fragile e schegge:</strong> Durante la rifinitura di gessi, resine o ceramiche (materiali fragili), indossare sempre <strong>occhiali protettivi</strong>.</li>
+                        <li><strong>Prevenzione intagli (Fatica):</strong> Raccordare sempre gli angoli interni dei connettori e lucidare a specchio per eliminare micro-solchi lasciati dalle frese.</li>
+                        <li><strong>Controllo dimensionali (Creep):</strong> Non lasciare mai cerature finite sotto lampade calde o vicino a fonti di calore prima del rivestimento.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-5 text-right">
+                <button onclick="toggleTeacherModal()" class="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-800">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Applicazione -->
+    <script>
+        // ==========================================
+        // 1. GESTIONE NAVIGAZIONE TAB & MODAL
+        // ==========================================
+        function switchTab(tabId) {
+            const tabs = ['tab-teoria', 'tab-ponte', 'tab-casi', 'tab-quiz'];
+            tabs.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                const btn = document.getElementById('btn-' + id);
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600');
+            });
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-600');
+        }
+
+        function toggleTeacherModal() {
+            const modal = document.getElementById('teacher-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 2. SIMULATORE PROVA DI TRAZIONE (TAB 1)
+        // ==========================================
+        let currentTensileMat = 'metal';
+
+        const tensileMaterials = {
+            metal: {
+                name: 'Lega per Ganci (Duttile)',
+                young: 'Modulo di Young E = 200 GPa (Elevata rigidità)',
+                elasticLimitPct: 35, // % dello slider dove finisce il campo elastico
+                ultimatePct: 85,     // % picco carico
+                breakPct: 96,        // % rottura
+                // Coordinate SVG (x da 60 a 450, y da 250 a 40)
+                curvePath: 'M 60 250 L 130 90 Q 150 65 200 60 T 360 48 L 410 65',
+                rpCoord: { x: 135, y: 82 },
+                fmCoord: { x: 360, y: 48 },
+                elasticWidth: 75,
+                maxStretchPx: 45
+            },
+            resin: {
+                name: 'Resina Acrilica PMMA',
+                young: 'Modulo di Young E = 2.8 GPa (Bassa rigidità)',
+                elasticLimitPct: 55,
+                ultimatePct: 75,
+                breakPct: 78,
+                curvePath: 'M 60 250 L 240 140 Q 290 120 320 118',
+                rpCoord: { x: 240, y: 140 },
+                fmCoord: { x: 320, y: 118 },
+                elasticWidth: 180,
+                maxStretchPx: 25
+            },
+            ceramic: {
+                name: 'Ceramica / Gesso (Fragile)',
+                young: 'Modulo di Young E = 70-210 GPa (Rigido ma Fragile)',
+                elasticLimitPct: 48,
+                ultimatePct: 50,
+                breakPct: 50,
+                curvePath: 'M 60 250 L 125 65',
+                rpCoord: { x: 123, y: 70 },
+                fmCoord: { x: 125, y: 65 },
+                elasticWidth: 65,
+                maxStretchPx: 4
+            }
+        };
+
+        function setTensileMaterial(matKey) {
+            currentTensileMat = matKey;
+            ['metal', 'resin', 'ceramic'].forEach(k => {
+                const btn = document.getElementById('mat-btn-' + k);
+                if (k === matKey) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+                }
+            });
+
+            const m = tensileMaterials[matKey];
+            document.getElementById('young-badge').textContent = m.young;
+            document.getElementById('curve-bg').setAttribute('d', m.curvePath);
+            document.getElementById('elastic-zone-rect').setAttribute('width', m.elasticWidth);
+            
+            document.getElementById('pt-rp').setAttribute('cx', m.rpCoord.x);
+            document.getElementById('pt-rp').setAttribute('cy', m.rpCoord.y);
+            document.getElementById('lbl-rp').setAttribute('x', m.rpCoord.x + 8);
+            document.getElementById('lbl-rp').setAttribute('y', m.rpCoord.y + 4);
+
+            document.getElementById('pt-fm').setAttribute('cx', m.fmCoord.x);
+            document.getElementById('pt-fm').setAttribute('cy', m.fmCoord.y);
+            document.getElementById('lbl-fm').setAttribute('x', m.fmCoord.x + 8);
+            document.getElementById('lbl-fm').setAttribute('y', m.fmCoord.y - 6);
+
+            document.getElementById('tensile-slider').value = 0;
+            updateTensileSim();
+        }
+
+        function updateTensileSim() {
+            const val = parseInt(document.getElementById('tensile-slider').value);
+            document.getElementById('tensile-percent').textContent = val + '%';
+
+            const m = tensileMaterials[currentTensileMat];
+            const pathBg = document.getElementById('curve-bg');
+            const pathActive = document.getElementById('curve-active');
+            const totalLen = pathBg.getTotalLength();
+
+            // Calcola frazione della curva da mostrare
+            const effectivePct = Math.min(val, m.breakPct) / m.breakPct;
+            const currentLen = totalLen * effectivePct;
+            const pt = pathBg.getPointAtLength(currentLen);
+
+            pathActive.setAttribute('d', m.curvePath);
+            pathActive.style.strokeDasharray = `${currentLen} ${totalLen}`;
+
+            const cursor = document.getElementById('cursor-point');
+            cursor.setAttribute('cx', pt.x);
+            cursor.setAttribute('cy', pt.y);
+
+            // Animazione provino
+            const intactGroup = document.getElementById('specimen-intact');
+            const brokenGroup = document.getElementById('specimen-broken');
+            const jawRight = document.getElementById('jaw-right');
+            const gauge = document.getElementById('specimen-gauge');
+            const headR = document.getElementById('specimen-head-r');
+            const statusText = document.getElementById('specimen-status-text');
+            const phaseBox = document.getElementById('tensile-phase-box');
+            const phaseTitle = document.getElementById('phase-title');
+            const phaseDesc = document.getElementById('phase-desc');
+
+            if (val >= m.breakPct) {
+                // Rottura!
+                intactGroup.classList.add('hidden');
+                brokenGroup.classList.remove('hidden');
+                jawRight.setAttribute('x', 260 + m.maxStretchPx + 10);
+                cursor.setAttribute('fill', '#dc2626');
+                pathActive.setAttribute('stroke', '#dc2626');
+
+                const fractureType = currentTensileMat === 'metal' ? 'FRATTURA DUTTILE' : 'FRATTURA FRAGILE';
+                statusText.textContent = `ROTTURA (${fractureType}) oltre il carico massimo Fm!`;
+                statusText.className = 'text-xs font-bold text-red-400 mt-1';
+
+                phaseBox.className = 'p-4 rounded-xl border-l-4 border-red-600 bg-red-50';
+                phaseTitle.className = 'font-bold text-red-900 text-sm';
+                phaseTitle.textContent = `Superato il Carico di Rottura (Fm) → ${fractureType}`;
+                phaseDesc.className = 'text-xs text-red-800 mt-1 leading-relaxed';
+                phaseDesc.textContent = currentTensileMat === 'metal'
+                    ? 'Il metallo ha assorbito energia deformandosi plasticamente (buona tenacità) prima di spezzarsi.'
+                    : 'Il materiale fragile si è spezzato di colpo senza preavviso plastico! Per questo non si eseguono prove di trazione sulle ceramiche.';
+            } else {
+                intactGroup.classList.remove('hidden');
+                brokenGroup.classList.add('hidden');
+
+                const stretch = Math.round((val / m.breakPct) * m.maxStretchPx);
+                jawRight.setAttribute('x', 260 + stretch);
+                headR.setAttribute('x', 235 + stretch);
+                gauge.setAttribute('width', 165 + stretch);
+
+                // Strizzione se in fase plastica
+                if (val > m.elasticLimitPct && currentTensileMat === 'metal') {
+                    const necking = Math.min(6, Math.round((val - m.elasticLimitPct) / 10));
+                    gauge.setAttribute('y', 31 + necking / 2);
+                    gauge.setAttribute('height', 18 - necking);
+                } else {
+                    gauge.setAttribute('y', 31);
+                    gauge.setAttribute('height', 18);
+                }
+
+                if (val === 0) {
+                    cursor.setAttribute('fill', '#0284c7');
+                    pathActive.setAttribute('stroke', '#0284c7');
+                    statusText.textContent = 'A riposo: nessun carico applicato (L₀ iniziale)';
+                    statusText.className = 'text-xs font-semibold text-sky-300 mt-1';
+                    phaseBox.className = 'p-4 rounded-xl border-l-4 border-sky-600 bg-sky-50';
+                    phaseTitle.className = 'font-bold text-sky-900 text-sm';
+                    phaseTitle.textContent = 'Equilibrio delle particelle';
+                    phaseDesc.className = 'text-xs text-sky-800 mt-1 leading-relaxed';
+                    phaseDesc.textContent = 'Sposta lo slider per applicare il carico. Se eri in campo elastico, il provino è tornato esattamente alla lunghezza iniziale L₀.';
+                } else if (val <= m.elasticLimitPct) {
+                    cursor.setAttribute('fill', '#0284c7');
+                    pathActive.setAttribute('stroke', '#0284c7');
+                    statusText.textContent = 'Deformazione ELASTICA (Reversibile) — Vale la Legge di Hooke';
+                    statusText.className = 'text-xs font-semibold text-emerald-300 mt-1';
+                    phaseBox.className = 'p-4 rounded-xl border-l-4 border-emerald-600 bg-emerald-50';
+                    phaseTitle.className = 'font-bold text-emerald-900 text-sm';
+                    phaseTitle.textContent = 'Campo Elastico (Legge di Hooke)';
+                    phaseDesc.className = 'text-xs text-emerald-800 mt-1 leading-relaxed';
+                    phaseDesc.textContent = 'La deformazione è proporzionale al carico. Le tensioni interne equilibrano la forza esterna: se rilasci il carico ora, il manufatto riprende la forma originale (es. gancio che entra in sottosquadro).';
+                } else {
+                    cursor.setAttribute('fill', '#f59e0b');
+                    pathActive.setAttribute('stroke', '#f59e0b');
+                    statusText.textContent = 'Deformazione PLASTICA (Irreversibile) — Superato Rp 0,2%';
+                    statusText.className = 'text-xs font-semibold text-amber-300 mt-1';
+                    phaseBox.className = 'p-4 rounded-xl border-l-4 border-amber-500 bg-amber-50';
+                    phaseTitle.className = 'font-bold text-amber-900 text-sm';
+                    phaseTitle.textContent = 'Campo Plastico (Oltre Rp 0,2%)';
+                    phaseDesc.className = 'text-xs text-amber-800 mt-1 leading-relaxed';
+                    phaseDesc.textContent = 'Hai superato il carico unitario di scostamento dalla proporzionalità (Rp). Anche azzerando la forza, resterà un allungamento permanente. Utile per modellare ganci con le pinze, ma vietato per un ponte in bocca!';
+                }
+            }
+        }
+
+        // ==========================================
+        // 3. SCHEDE PROPRIETÀ & SOLLECITAZIONI (TAB 1)
+        // ==========================================
+        const propertiesData = [
+            {
+                cat: 'sollecitazioni',
+                badge: 'Vincoli & Forze',
+                title: 'Vincoli (Appoggio, Cerniera, Incastro)',
+                def: 'Strutture che impediscono il movimento generando reazioni vincolari: Appoggio semplice (reazione perpendicolare), Cerniera (permette rotazioni), Incastro (blocca ogni movimento).',
+                lab: 'Un ponte cementato su due monconi preparati funziona come un doppio incastro; una protesi mobile appoggiata su mucosa ha vincoli cedevoli.'
+            },
+            {
+                cat: 'sollecitazioni',
+                badge: 'Sollecitazioni Semplici e Composte',
+                title: 'Trazione, Compressione, Flessione, Taglio, Torsione',
+                def: 'Trazione (allunga), Compressione (accorcia), Flessione (piega), Taglio (scorrimento sezioni), Torsione (torce attorno all\'asse). Più forze insieme creano sollecitazioni composte (es. flessotorsione).',
+                lab: 'Durante la masticazione un ponte subisce flessione e torsione; i gessi e i rivestimenti lavorano soprattutto a compressione.'
+            },
+            {
+                cat: 'proprieta',
+                badge: 'Rigidità & Elasticità',
+                title: 'Modulo di Young (E) e Legge di Hooke',
+                def: 'Nel campo elastico deformazione e forza sono proporzionali. Il Modulo di Young (E) misura la rigidità: più E è alto, meno il materiale si flette.',
+                lab: 'Una lega Cr-Co (E ≈ 210 GPa) è molto più rigida dell\'oro (E ≈ 90 GPa), permettendo sottostrutture più sottili senza flettere.'
+            },
+            {
+                cat: 'proprieta',
+                badge: 'Resistenza Superficiale',
+                title: 'Durezza Vickers (HV) e Knoop (HK)',
+                def: 'Resistenza alla penetrazione (prova non distruttiva). Vickers usa piramide quadrata (136°); Knoop usa piramide rombica per materiali fragili o sottili.',
+                lab: 'Valori di riferimento: Smalto 340–390 HK, Dentina 68–75 HK. Una ceramica troppo dura e non lucidata abrade lo smalto antagonista!'
+            },
+            {
+                cat: 'proprieta',
+                badge: 'Urti & Energia',
+                title: 'Tenacità vs Resilienza',
+                def: 'La tenacità è l\'energia assorbita in campo plastico prima di rompersi; la resilienza è la resistenza agli urti improvvisi.',
+                lab: 'La resilienza salva la protesi quando il paziente morde inaspettatamente un nocciolo o un frammento duro nel cibo.'
+            },
+            {
+                cat: 'fenomeni',
+                badge: 'Carichi Ciclici',
+                title: 'Resistenza a Fatica e Intagli',
+                def: 'Rottura improvvisa sotto carichi ciclici ripetuti (anche inferiori al carico di rottura) per propagazione di microfessure da intagli endogeni (porosità) o esogeni (graffi).',
+                lab: 'Mai lasciare graffi di fresa o spigoli vivi su ganci e connettori: concentrano le tensioni e causano fratture per fatica dopo pochi mesi.'
+            },
+            {
+                cat: 'fenomeni',
+                badge: 'Superfici a Contatto',
+                title: 'Usura Adesiva e Abrasiva',
+                def: 'Asportazione progressiva di materiale: adesiva (contatto diretto tra asperità) o abrasiva (presenza di particelle dure esogene come dentifrici abrasivi).',
+                lab: 'La lucidatura a specchio finale riduce il coefficiente d\'attrito e protegge sia la protesi che i denti naturali antagonisti.'
+            },
+            {
+                cat: 'fenomeni',
+                badge: 'Deformazione nel Tempo',
+                title: 'Scorrimento Viscoso (Creep)',
+                def: 'Deformazione lenta, continua e irreversibile sotto carico costante a una determinata temperatura.',
+                lab: 'Tipico di cere, paste termoplastiche e resine: una ceratura lasciata al caldo si deforma perdendo precisione marginale.'
+            },
+            {
+                cat: 'proprieta',
+                badge: 'Classificazione Prove',
+                title: 'Prove Convenzionali, Simulate e Reali',
+                def: 'Convenzionali (su provette standard per dati numerici), Simulate (condizioni simili alla bocca), Reali (direttamente in uso clinico).',
+                lab: 'Prima di commercializzare una nuova lega o resina, i dati di trazione/compressione provengono da macchine universali su provette.'
+            }
+        ];
+
+        function renderProperties(filter = 'all') {
+            const grid = document.getElementById('properties-grid');
+            grid.innerHTML = '';
+            const filtered = filter === 'all' ? propertiesData : propertiesData.filter(p => p.cat === filter);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-md border border-sky-100 mb-2">${item.badge}</span>
+                        <h4 class="font-bold text-slate-900 text-base mb-2">${item.title}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3"><strong>Fisica:</strong> ${item.def}</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border-l-2 border-sky-600 text-xs text-slate-700">
+                        <strong class="text-sky-900">In Laboratorio:</strong> ${item.lab}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCards(cat) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = 'filter-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-semibold';
+            });
+            event.target.className = 'filter-btn bg-sky-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold';
+            renderProperties(cat);
+        }
+
+        // ==========================================
+        // 4. SIMULATORE CONNETTORE PONTE (TAB 2)
+        // ==========================================
+        function updateBridgeSim() {
+            const E_GPa = parseFloat(document.getElementById('bridge-material').value);
+            const E = E_GPa * 1000; // Conversione in N/mm² (MPa)
+            const F = parseFloat(document.getElementById('slider-F').value);
+            const L = parseFloat(document.getElementById('slider-L').value);
+            const b = parseFloat(document.getElementById('slider-b').value);
+            const h = parseFloat(document.getElementById('slider-h').value);
+
+            document.getElementById('val-F').textContent = F + ' N';
+            document.getElementById('val-L').textContent = L + ' mm';
+            document.getElementById('val-b').textContent = b.toFixed(1) + ' mm';
+            document.getElementById('val-h').textContent = h.toFixed(1) + ' mm';
+            document.getElementById('svg-force-label').textContent = 'F = ' + F + ' N';
+
+            // Formula: f = (F * L^3) / (4 * E * b * h^3)
+            const f = (F * Math.pow(L, 3)) / (4 * E * b * Math.pow(h, 3));
+            const area = b * h;
+
+            document.getElementById('res-deflection').textContent = f.toFixed(3) + ' mm';
+            document.getElementById('res-area').textContent = area.toFixed(1) + ' mm²';
+
+            // Aggiorna grafica SVG del ponte
+            // Sposta pilastri in base a L (da 10 a 32 mm)
+            const spanHalf = 60 + ((L - 10) / 22) * 90; // da 60 a 150 px dal centro (250)
+            const leftX = 250 - spanHalf;
+            const rightX = 250 + spanHalf;
+
+            document.getElementById('abutment-left').setAttribute('x', leftX - 17);
+            document.getElementById('abutment-right').setAttribute('x', rightX - 17);
+            document.getElementById('crown-left').setAttribute('x', leftX - 24);
+            document.getElementById('crown-right').setAttribute('x', rightX - 24);
+
+            // Amplificazione visiva della freccia (1 mm reale = 500 px visivi, max 45 px)
+            const visualBend = Math.min(45, f * 500);
+            const beamThickness = Math.max(6, h * 4.5);
+
+            const beam = document.getElementById('bridge-beam');
+            beam.setAttribute('d', `M ${leftX + 20} 95 Q 250 ${95 + visualBend * 2} ${rightX - 20} 95`);
+            beam.setAttribute('stroke-width', beamThickness);
+
+            // Abbassa l'elemento intermedio e la freccia della forza
+            const pontic = document.getElementById('pontic-ceramic');
+            pontic.setAttribute('y', 70 + visualBend);
+            document.getElementById('force-arrow').setAttribute('transform', `translate(250, ${15 + visualBend})`);
+
+            const cracks = document.getElementById('ceramic-cracks');
+            cracks.setAttribute('transform', `translate(0, ${visualBend})`);
+
+            // Valutazione sicurezza per la ceramica
+            const badge = document.getElementById('bridge-status-badge');
+            const adviceBox = document.getElementById('bridge-advice-box');
+            const adviceText = document.getElementById('bridge-advice-text');
+
+            if (f <= 0.045) {
+                badge.textContent = 'SICURO';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                cracks.classList.add('hidden');
+                pontic.setAttribute('stroke', '#cbd5e1');
+                adviceBox.className = 'bg-emerald-50 p-4 rounded-xl border border-emerald-200';
+                adviceText.className = 'text-xs text-emerald-800 mt-1 leading-snug';
+                adviceText.textContent = 'Ottima rigidità! La freccia è minima: la ceramica di rivestimento non subisce tensioni pericolose.';
+            } else if (f <= 0.085) {
+                badge.textContent = 'ATTENZIONE: RISCHIO CRICCHE';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                cracks.classList.add('hidden');
+                pontic.setAttribute('stroke', '#f59e0b');
+                adviceBox.className = 'bg-amber-50 p-4 rounded-xl border border-amber-200';
+                adviceText.className = 'text-xs text-amber-800 mt-1 leading-snug';
+                adviceText.textContent = 'Flessione al limite. Su travate lunghe o carichi elevati, aumenta l\'altezza h del connettore (effetto h³).';
+            } else {
+                badge.textContent = 'FRATTURA CERAMICA!';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/40';
+                cracks.classList.remove('hidden');
+                pontic.setAttribute('stroke', '#ef4444');
+                adviceBox.className = 'bg-red-50 p-4 rounded-xl border border-red-200';
+                adviceText.className = 'text-xs text-red-800 mt-1 leading-snug';
+                adviceText.textContent = 'Freccia eccessiva! Il metallo si flette elasticamente, ma la ceramica (fragile) non segue la deformazione e si frattura.';
+            }
+        }
+
+        // ==========================================
+        // 5. LABORATORIO DIAGNOSI DIFETTI (TAB 3)
+        // ==========================================
+        const labCases = [
+            {
+                id: 0,
+                title: 'Caso 1: Chipping (frattura) ceramica su ponte',
+                symptom: 'Durante la prova in bocca di un ponte in metallo-ceramica di 4 elementi, la ceramica dell\'elemento intermedio si crepa di netto sotto il carico occlusale.',
+                q1: 'Quale fenomeno fisico ha causato la rottura della ceramica?',
+                opts1: [
+                    'Eccessiva flessione (freccia) della travata metallica sotto carico',
+                    'Scorrimento viscoso (creep) della ceramica a temperatura ambiente',
+                    'Usura adesiva tra i due pilastri'
+                ],
+                ans1: 0,
+                q2: 'Quale fase/parametro di laboratorio è stato progettato male?',
+                opts2: [
+                    'Lucidatura finale con gommini troppo morbidi',
+                    'Spessore verticale (h) insufficiente dei connettori in ceratura/CAD',
+                    'Rapporto acqua/polvere del gesso del modello antagonista'
+                ],
+                ans2: 1,
+                explanation: 'La freccia di flessione è inversamente proporzionale al cubo dello spessore (h³). Un connettore troppo basso flette elasticamente; la ceramica è fragile e si spacca.'
+            },
+            {
+                id: 1,
+                title: 'Caso 2: Rottura improvvisa di un gancio',
+                symptom: 'Un gancio fuso in lega Cr-Co di uno scheletrato si spezza di netto dopo 4 mesi di utilizzo, senza mostrare piegamenti.',
+                q1: 'Qual è la causa meccanica di questa rottura improvvisa?',
+                opts1: [
+                    'Rottura per fatica innescata da concentrazione delle tensioni (intaglio)',
+                    'Superamento del carico di rottura a compressione statica',
+                    'Modulo di Young troppo basso della lega'
+                ],
+                ans1: 0,
+                q2: 'Quale errore è stato commesso durante la lavorazione al banco?',
+                opts2: [
+                    'È rimasto un solco/graffio profondo lasciato da una fresa nella zona di curvatura',
+                    'Il modello in gesso è stato colato senza vibratore',
+                    'La cera è stata conservata in frigorifero'
+                ],
+                ans2: 0,
+                explanation: 'La masticazione applica sollecitazioni cicliche. Un graffio di fresa (intaglio esogeno) o una porosità (intaglio endogeno) concentra le tensioni e fa propagare una microcricca fino alla rottura per fatica.'
+            },
+            {
+                id: 2,
+                title: 'Caso 3: Corona in cera che bascula il giorno dopo',
+                symptom: 'Hai modellato una corona in cera perfettamente aderente al moncone. La lasci sul banco vicino alla lampada e il mattino seguente non calza più sui margini.',
+                q1: 'Quale proprietà/fenomeno ha alterato la precisione della cera?',
+                opts1: [
+                    'Scorrimento viscoso (Creep) e rilascio delle tensioni interne',
+                    'Fragilità a trazione statica',
+                    'Durezza Knoop eccessiva'
+                ],
+                ans1: 0,
+                q2: 'Qual è l\'azione correttiva corretta in laboratorio?',
+                opts2: [
+                    'Raffreddare la cera con getto di aria compressa gelida',
+                    'Mettere in rivestimento la ceratura il prima possibile e tenerla lontano da fonti di calore',
+                    'Aumentare lo spessore della cera di 3 mm'
+                ],
+                ans2: 1,
+                explanation: 'Cere e paste termoplastiche presentano un elevato scorrimento viscoso: sotto l\'azione della temperatura e del peso proprio si deformano lentamente nel tempo.'
+            },
+            {
+                id: 3,
+                title: 'Caso 4: Usura rapida del dente naturale antagonista',
+                symptom: 'Dopo 6 mesi dalla consegna di una corona posteriore in zirconia/ceramica, il dente naturale antagonista mostra una evidente faccetta di abrasione sullo smalto.',
+                q1: 'Quale meccanismo tribologico si è verificato in bocca?',
+                opts1: [
+                    'Usura abrasiva dovuta alla rugosità superficiale del restauro più duro dello smalto',
+                    'Deformazione plastica per trazione dello smalto',
+                    'Rottura duttile della dentina'
+                ],
+                ans1: 0,
+                q2: 'Come si previene questo problema prima della consegna?',
+                opts2: [
+                    'Eseguendo una lucidatura a specchio impeccabile dopo eventuali ritocchi occlusali',
+                    'Aumentando la durezza Vickers del rivestimento',
+                    'Riducendo la resilienza del cemento'
+                ],
+                ans2: 0,
+                explanation: 'La ceramica e la zirconia hanno una durezza superiore allo smalto (340-390 HK). Se dopo un ritocco occlusale non vengono lucidate a specchio, le asperità superficiali agiscono come carta vetrata sul dente antagonista.'
+            },
+            {
+                id: 4,
+                title: 'Caso 5: Frattura del modello master in pressatura',
+                symptom: 'Durante la zeppatura/pressatura della resina acrilica in muffola, il modello in gesso si frattura sotto la pressione della pressa.',
+                q1: 'Quale proprietà meccanica del gesso è risultata insufficiente?',
+                opts1: [
+                    'Carico unitario di rottura a compressione (Rcr)',
+                    'Allungamento percentuale dopo rottura (A%)',
+                    'Resistenza a torsione dinamica'
+                ],
+                ans1: 0,
+                q2: 'Quale errore tecnico ha abbassato questa proprietà?',
+                opts2: [
+                    'Rapporto acqua/polvere eccessivo durante la spatolazione (gesso più poroso e meno resistente)',
+                    'Mancata applicazione dell\'isolante cera-gesso',
+                    'Temperatura dell\'acqua di polimerizzazione troppo bassa'
+                ],
+                ans2: 0,
+                explanation: 'I gessi sono materiali fragili testati a compressione statica. Un eccesso d\'acqua lascia microporosità dopo l\'asciugatura, crollando il carico di rottura a compressione (Rcr).'
+            }
+        ];
+
+        let currentCaseIdx = 0;
+        let solvedCases = new Set();
+
+        function renderCaseSelector() {
+            const container = document.getElementById('case-selector-btns');
+            container.innerHTML = '';
+            labCases.forEach((c, idx) => {
+                const isSolved = solvedCases.has(idx);
+                const isActive = idx === currentCaseIdx;
+                const btn = document.createElement('button');
+                btn.onclick = () => { currentCaseIdx = idx; renderCaseSelector(); renderActiveCase(); };
+                btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                    isActive 
+                        ? 'bg-sky-600 text-white border-sky-600 shadow-sm' 
+                        : isSolved 
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300' 
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }`;
+                btn.innerHTML = `${isSolved ? '✓ ' : ''}Caso ${idx + 1}`;
+                container.appendChild(btn);
+            });
+            document.getElementById('cases-solved-count').textContent = solvedCases.size;
+        }
+
+        function renderActiveCase() {
+            const c = labCases[currentCaseIdx];
+            const container = document.getElementById('active-case-container');
+            container.innerHTML = `
+                <div class="mb-5">
+                    <span class="text-xs font-bold uppercase text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-md">Defetto Osservato</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1">${c.title}</h3>
+                    <p class="text-sm text-slate-700 mt-1 bg-white p-3.5 rounded-lg border border-slate-200">${c.symptom}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-bold uppercase text-sky-800 mb-2">1. ${c.q1}</label>
+                        <div class="space-y-2">
+                            ${c.opts1.map((opt, i) => `
+                                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+                                    <input type="radio" name="case-q1" value="${i}" class="mt-0.5 text-sky-600">
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-bold uppercase text-sky-800 mb-2">2. ${c.q2}</label>
+                        <div class="space-y-2">
+                            ${c.opts2.map((opt, i) => `
+                                <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+                                    <input type="radio" name="case-q2" value="${i}" class="mt-0.5 text-sky-600">
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <button onclick="checkLabCase()" class="w-full sm:w-auto bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition">
+                        Verifica Diagnosi
+                    </button>
+                    <div id="case-feedback" class="hidden flex-grow p-3.5 rounded-xl text-xs leading-relaxed"></div>
+                </div>
+            `;
+        }
+
+        function checkLabCase() {
+            const c = labCases[currentCaseIdx];
+            const sel1 = document.querySelector('input[name="case-q1"]:checked');
+            const sel2 = document.querySelector('input[name="case-q2"]:checked');
+            const fb = document.getElementById('case-feedback');
+
+            if (!sel1 || !sel2) {
+                fb.classList.remove('hidden');
+                fb.className = 'flex-grow p-3.5 rounded-xl text-xs bg-amber-50 text-amber-800 border border-amber-200 font-medium';
+                fb.textContent = 'Seleziona una risposta per entrambe le domande prima di verificare.';
+                return;
+            }
+
+            const ok1 = parseInt(sel1.value) === c.ans1;
+            const ok2 = parseInt(sel2.value) === c.ans2;
+
+            fb.classList.remove('hidden');
+            if (ok1 && ok2) {
+                solvedCases.add(currentCaseIdx);
+                renderCaseSelector();
+                fb.className = 'flex-grow p-3.5 rounded-xl text-xs bg-emerald-50 text-emerald-900 border border-emerald-300';
+                fb.innerHTML = `<strong>Diagnosi Esatta!</strong> ${c.explanation}`;
+            } else {
+                fb.className = 'flex-grow p-3.5 rounded-xl text-xs bg-red-50 text-red-900 border border-red-300';
+                fb.innerHTML = `<strong>Diagnosi incompleta:</strong> ${!ok1 ? 'Rivedi la causa fisica (1). ' : ''}${!ok2 ? 'Rivedi la fase di laboratorio (2). ' : ''}Riprova!`;
+            }
+        }
+
+        // ==========================================
+        // 6. QUIZ VERIFICA RAPIDA (TAB 4)
+        // ==========================================
+        const quizQuestions = [
+            {
+                q: '1. Quale tipo di vincolo impedisce al corpo qualsiasi movimento (traslazione e rotazione)?',
+                opts: ['Appoggio semplice', 'Cerniera', 'Incastro'],
+                ans: 2
+            },
+            {
+                q: '2. Cosa afferma la Legge di Hooke nel campo delle deformazioni elastiche?',
+                opts: [
+                    'Le deformazioni sono permanenti anche dopo la rimozione del carico',
+                    'Le deformazioni sono direttamente proporzionali alla forza che le ha prodotte',
+                    'Il materiale si rompe senza alcuna deformazione'
+                ],
+                ans: 1
+            },
+            {
+                q: '3. Perché non si eseguono prove di trazione statica sulle ceramiche dentali?',
+                opts: [
+                    'Perché sono materiali fragili e si romperebbero immediatamente nell\'afferraggio delle ganasce',
+                    'Perché hanno un modulo di Young pari a zero',
+                    'Perché sono troppo duttili'
+                ],
+                ans: 0
+            },
+            {
+                q: '4. Cosa indica il Modulo di Young (E) di un materiale dentale?',
+                opts: [
+                    'La sua durezza superficiale',
+                    'La sua rigidità (resistenza alla deformazione elastica)',
+                    'La sua resistenza all\'usura abrasiva'
+                ],
+                ans: 1
+            },
+            {
+                q: '5. Nella formula della freccia di flessione di un ponte, se raddoppi lo spessore (h) del connettore, la flessione diminuisce di:',
+                opts: ['2 volte', '4 volte', '8 volte (perché h è elevato al cubo: h³)'],
+                ans: 2
+            },
+            {
+                q: '6. Quale prova di microdurezza utilizza un penetratore piramidale a base rombica ed è usata per smalto (340-390 HK) e dentina (68-75 HK)?',
+                opts: ['Prova di Knoop (HK)', 'Prova di trazione uniassiale', 'Prova di scorrimento viscoso'],
+                ans: 0
+            },
+            {
+                q: '7. Quale proprietà permette a una protesi di assorbire un urto improvviso (es. mordere un nocciolo) senza fratturarsi?',
+                opts: ['Resilienza', 'Scorrimento viscoso', 'Fragilità'],
+                ans: 0
+            },
+            {
+                q: '8. Cosa sono gli "intagli endogeni" che favoriscono la rottura per fatica?',
+                opts: [
+                    'Graffi lasciati dalle frese durante la lucidatura',
+                    'Porosità, cricche o inclusioni interne al materiale',
+                    'I ganci di ritenzione dello scheletrato'
+                ],
+                ans: 1
+            },
+            {
+                q: '9. Quando si verifica l\'usura abrasiva?',
+                opts: [
+                    'Solo per contatto diretto tra due superfici perfettamente lucide senza particelle',
+                    'Quando tra due corpi a contatto sono presenti particelle dure di natura esogena',
+                    'Quando un materiale si deforma sotto peso proprio a caldo'
+                ],
+                ans: 1
+            },
+            {
+                q: '10. Quali materiali odontotecnici sono più soggetti allo scorrimento viscoso (creep) a temperatura ambiente?',
+                opts: [
+                    'Ceramiche feldspatiche e zirconia',
+                    'Leghe al Cromo-Cobalto',
+                    'Cere da modellazione e paste termoplastiche'
+                ],
+                ans: 2
+            }
+        ];
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            quizQuestions.forEach((item, qIdx) => {
+                const div = document.createElement('div');
+                div.id = `quiz-q-${qIdx}`;
+                div.className = 'p-4 rounded-xl bg-slate-50 border border-slate-200 transition';
+                div.innerHTML = `
+                    <p class="font-bold text-sm text-slate-900 mb-3">${item.q}</p>
+                    <div class="space-y-2">
+                        ${item.opts.map((opt, oIdx) => `
+                            <label class="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-sky-300 cursor-pointer text-xs sm:text-sm text-slate-700">
+                                <input type="radio" name="quiz-ans-${qIdx}" value="${oIdx}" class="text-sky-600">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function gradeQuiz() {
+            let score = 0;
+            quizQuestions.forEach((item, qIdx) => {
+                const box = document.getElementById(`quiz-q-${qIdx}`);
+                const selected = document.querySelector(`input[name="quiz-ans-${qIdx}"]:checked`);
+                box.classList.remove('border-emerald-400', 'bg-emerald-50/40', 'border-red-400', 'bg-red-50/40');
+
+                if (selected && parseInt(selected.value) === item.ans) {
+                    score++;
+                    box.classList.add('border-emerald-400', 'bg-emerald-50/40');
+                } else {
+                    box.classList.add('border-red-400', 'bg-red-50/40');
+                }
+            });
+
+            const banner = document.getElementById('quiz-result-banner');
+            banner.classList.remove('hidden');
+            document.getElementById('quiz-score-text').textContent = `${score} / ${quizQuestions.length}`;
+
+            const msg = document.getElementById('quiz-feedback-msg');
+            if (score >= 9) msg.textContent = 'Eccellente! Padronanza completa del Modulo 4.';
+            else if (score >= 6) msg.textContent = 'Buon risultato! Rivedi le domande evidenziate in rosso.';
+            else msg.textContent = 'Ripassa la Tab 1 e riprova: la meccanica è fondamentale al banco!';
+        }
+
+        function resetQuiz() {
+            renderQuiz();
+            document.getElementById('quiz-result-banner').classList.add('hidden');
+        }
+
+        // Inizializzazione al caricamento
+        window.onload = function() {
+            setTensileMaterial('metal');
+            renderProperties('all');
+            updateBridgeSim();
+            renderCaseSelector();
+            renderActiveCase();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>

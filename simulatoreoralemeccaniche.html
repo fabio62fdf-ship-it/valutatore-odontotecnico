@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OdontoOral Coach - Simulatore Interrogazione Orale (Modulo 4)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font ad alta leggibilità (Lexend & Atkinson Hyperlegible per DSA) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-cream: #FAF8F5;
+            --text-slate: #1E293B;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-slate);
+            font-family: 'Lexend', sans-serif;
+            line-height: 1.75;
+            letter-spacing: 0.02em;
+            transition: all 0.2s ease;
+        }
+
+        body.dyslexia-mode {
+            font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+            line-height: 2.0 !important;
+            letter-spacing: 0.05em !important;
+            word-spacing: 0.12em !important;
+            background-color: #F4EFE6 !important;
+        }
+
+        body.dyslexia-mode p,
+        body.dyslexia-mode span,
+        body.dyslexia-mode textarea,
+        body.dyslexia-mode button {
+            font-size: 1.08rem;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.08); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+
+        .mic-pulse {
+            animation: pulse-ring 1.6s infinite ease-in-out;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER & BARRA STRUMENTI -->
+    <header class="sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b-4 border-indigo-500">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo e Titolo -->
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl text-white shadow">
+                    <i class="fa-solid fa-microphone-lines text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl leading-tight">OdontoOral Coach</h1>
+                    <p class="text-xs text-slate-300">Simulatore Interrogazione Orale • Modulo 4 (50 Domande)</p>
+                </div>
+            </div>
+
+            <!-- Selettore Anno (3° vs 4° Anno) + Accessibilità DSA -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Toggle 3° / 4° Anno -->
+                <div class="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center" role="group" aria-label="Seleziona anno scolastico">
+                    <button id="btn-year-3" onclick="setSchoolYear(3)"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition">
+                        3° Anno (Base)
+                    </button>
+                    <button id="btn-year-4" onclick="setSchoolYear(4)"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+                        4° Anno (Avanzato)
+                    </button>
+                </div>
+
+                <!-- Toggle Font DSA -->
+                <button id="btn-dyslexia" onclick="toggleDyslexiaMode()"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 transition"
+                    aria-pressed="false">
+                    <i class="fa-solid fa-font text-amber-400"></i>
+                    <span>Font DSA</span>
+                </button>
+
+                <!-- Bottone Stop Audio TTS -->
+                <button id="btn-stop-tts" onclick="stopTTS()"
+                    class="hidden flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+                    <i class="fa-solid fa-volume-xmark"></i>
+                    <span>Stop Voce</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- BARRA FILTRO UNITA' DIDATTICA & ESTRAZIONE -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <label for="ud-filter" class="font-bold text-sm text-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-indigo-600"></i>
+                    <span>Argomento:</span>
+                </label>
+                <select id="ud-filter" onchange="changeFilter()"
+                    class="bg-slate-50 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                    <option value="all">Tutte le Unità Didattiche (50 Domande)</option>
+                    <option value="1">U.D. 1 - Forze, Vincoli, Sollecitazioni e Deformazioni (12)</option>
+                    <option value="2">U.D. 2 - Proprietà Meccaniche, Prove e Legge di Hooke (8)</option>
+                    <option value="3">U.D. 3 - Prove Statiche: Trazione, Compressione, Flessione, Taglio (16)</option>
+                    <option value="4">U.D. 4 - Durezza, Resilienza, Fatica, Usura e Creep (14)</option>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-3">
+                <span class="text-xs font-bold bg-indigo-50 text-indigo-800 px-3 py-2 rounded-xl border border-indigo-200">
+                    Domanda <span id="q-counter">1</span> • Mazzo: <span id="deck-count">50</span>
+                </span>
+                <button onclick="drawNewQuestion()"
+                    class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-xl shadow transition">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>Cambia Domanda</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCHEDA DOMANDA ESTRATTA -->
+        <section class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border-2 border-indigo-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="q-ud-badge" class="bg-indigo-100 text-indigo-900 font-bold text-xs px-3 py-1 rounded-full">
+                        U.D. 1
+                    </span>
+                    <span id="q-year-badge" class="bg-amber-100 text-amber-900 font-bold text-xs px-3 py-1 rounded-full">
+                        Valutazione tarata su: 3° Anno
+                    </span>
+                </div>
+
+                <button onclick="readCurrentQuestion()"
+                    class="flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold px-4 py-2 rounded-xl border border-indigo-200 transition text-sm">
+                    <i class="fa-solid fa-volume-high text-indigo-600"></i>
+                    <span>Ascolta la domanda</span>
+                </button>
+            </div>
+
+            <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug pt-1">
+                Caricamento domanda...
+            </h2>
+
+            <p id="year-hint" class="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i>
+                <strong>Obiettivo 3° Anno:</strong> Spiega con parole chiare il concetto fisico e fai almeno un esempio pratico legato ai materiali dentali.
+            </p>
+        </section>
+
+        <!-- PANNELLO DOPPIO TIMER & FASI DELL'INTERROGAZIONE -->
+        <section id="exam-workspace" class="bg-white rounded-2xl p-6 shadow-sm border-2 border-slate-200 space-y-6">
+            
+            <!-- Stato Fasi (Step Indicator) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Fase 1: Riflessione 30s -->
+                <div id="phase-think-card" class="p-4 rounded-2xl border-2 border-amber-400 bg-amber-50/70 transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-xs uppercase tracking-wider text-amber-900">
+                            <i class="fa-solid fa-brain mr-1"></i> Fase 1: Riflessione
+                        </span>
+                        <span id="think-timer-display" class="font-mono font-bold text-2xl text-amber-800">00:30</span>
+                    </div>
+                    <div class="w-full bg-amber-200 rounded-full h-2.5 overflow-hidden my-2">
+                        <div id="think-progress" class="bg-amber-500 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mt-2">
+                        <span id="think-status" class="text-xs font-bold text-amber-900">Prepara mentalmente i punti chiave...</span>
+                        <button id="btn-skip-think" onclick="startAnswerPhase()"
+                            class="text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg shadow-sm transition">
+                            Rispondo subito <i class="fa-solid fa-forward ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Fase 2: Risposta Orale 5:00 -->
+                <div id="phase-answer-card" class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-75 transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-xs uppercase tracking-wider text-slate-700">
+                            <i class="fa-solid fa-comment-dots mr-1"></i> Fase 2: Risposta Orale (Max 5 min)
+                        </span>
+                        <span id="answer-timer-display" class="font-mono font-bold text-2xl text-slate-800">05:00</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden my-2">
+                        <div id="answer-progress" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mt-2">
+                        <span id="answer-status" class="text-xs font-bold text-slate-600">In attesa della fine riflessione</span>
+                        <button id="btn-start-sim" onclick="startThinkingPhase()"
+                            class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg shadow-sm transition">
+                            <i class="fa-solid fa-play mr-1"></i> Avvia Timer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controlli Microfono + Dettatura Tastiera -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-100 p-3.5 rounded-2xl border border-slate-300">
+                    <div class="flex items-center gap-3">
+                        <button id="btn-mic-toggle" onclick="toggleMicrophone()"
+                            class="flex items-center gap-2.5 px-5 py-3 rounded-xl font-bold text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">
+                            <i id="mic-icon" class="fa-solid fa-microphone"></i>
+                            <span id="mic-btn-text">Attiva Microfono</span>
+                        </button>
+                        <div id="mic-live-badge" class="hidden items-center gap-2 text-rose-700 font-bold text-xs sm:text-sm bg-rose-100 px-3 py-2 rounded-xl border border-rose-300">
+                            <span class="w-3 h-3 rounded-full bg-rose-600 mic-pulse inline-block"></span>
+                            <span>In ascolto... parla pure!</span>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-slate-700 max-w-md">
+                        <i class="fa-solid fa-keyboard text-indigo-600 mr-1"></i>
+                        <strong>Usi tablet/smartphone o il mic è bloccato?</strong> Tocca il riquadro qui sotto e usa il <strong>tasto microfono della tua tastiera</strong> per dettare!
+                    </div>
+                </div>
+
+                <!-- Messaggio di stato / avviso microfono (non invasivo) -->
+                <div id="mic-notice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm">
+                </div>
+
+                <!-- Area Trascrizione / Dettatura -->
+                <div class="relative">
+                    <label for="student-transcript" class="block font-bold text-sm text-slate-800 mb-1.5">
+                        Trascrizione della tua risposta orale (puoi anche correggere o dettare con la tastiera):
+                    </label>
+                    <textarea id="student-transcript" rows="6"
+                        placeholder="Premi 'Attiva Microfono' per parlare ad alta voce, oppure clicca qui dentro e usa il microfono della tastiera per dettare la tua risposta..."
+                        class="w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none text-slate-900 bg-white shadow-inner resize-y"></textarea>
+                    <div class="flex justify-between items-center text-xs text-slate-500 mt-1 px-1">
+                        <span id="word-count">Parole pronunciate: 0</span>
+                        <button onclick="clearTranscript()" class="text-slate-600 hover:text-rose-600 font-bold underline">
+                            Cancella testo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bottone Consegna / Valuta -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3">
+                    <button onclick="evaluateOralAnswer()"
+                        class="w-full sm:w-auto flex items-center justify-center gap-2 bg-slate-900 hover:bg-indigo-700 text-white font-bold text-base px-8 py-4 rounded-2xl shadow-lg transition">
+                        <i class="fa-solid fa-award text-amber-400 text-lg"></i>
+                        <span>Termina e Valuta la Risposta</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCHEDA DI VALUTAZIONE DIDATTICA (Nascosta finché non si valuta) -->
+        <section id="evaluation-panel" class="hidden fade-in bg-white rounded-2xl p-6 sm:p-8 shadow-md border-2 border-emerald-400 space-y-6">
+            <!-- Intestazione Voto -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                <div>
+                    <span class="inline-block bg-emerald-100 text-emerald-900 font-bold text-xs px-3 py-1 rounded-full mb-1">
+                        ESITO SIMULAZIONE ORALE • <span id="eval-year-label">3° ANNO</span>
+                    </span>
+                    <h3 class="text-2xl font-bold text-slate-900">Valutazione del Docente</h3>
+                    <p id="eval-summary-msg" class="text-slate-700 text-sm mt-1"></p>
+                </div>
+
+                <!-- Box Voto in Decimi -->
+                <div id="grade-box" class="bg-emerald-600 text-white px-6 py-4 rounded-2xl text-center shadow shrink-0">
+                    <div class="text-xs uppercase font-bold tracking-wider opacity-90">Voto Stimato</div>
+                    <div id="final-grade" class="text-3xl sm:text-4xl font-bold">8.0 / 10</div>
+                </div>
+            </div>
+
+            <!-- Barre Analitiche: Contenuti vs Lessico Scientifico -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Padronanza Contenuti -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-slate-900"><i class="fa-solid fa-brain text-indigo-600 mr-1.5"></i>Padronanza dei Contenuti</h4>
+                        <span id="score-content-pct" class="font-bold text-indigo-700">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                        <div id="bar-content" class="bg-indigo-600 h-3 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <div id="concepts-feedback" class="space-y-2 text-sm pt-1"></div>
+                </div>
+
+                <!-- Lessico Scientifico -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-slate-900"><i class="fa-solid fa-spell-check text-teal-600 mr-1.5"></i>Lessico Scientifico Specifico</h4>
+                        <span id="score-lexicon-pct" class="font-bold text-teal-700">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                        <div id="bar-lexicon" class="bg-teal-600 h-3 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <p class="text-xs font-bold text-slate-700">Termini tecnici usati bene:</p>
+                        <div id="lexicon-hit-badges" class="flex flex-wrap gap-1.5"></div>
+                        <p class="text-xs font-bold text-slate-700 pt-2">Termini da inserire per migliorare:</p>
+                        <div id="lexicon-miss-badges" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risposta Modello & Collegamento Laboratorio -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-indigo-50/80 border-l-4 border-indigo-600 p-4 rounded-r-2xl space-y-1">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-indigo-950 text-sm uppercase">Risposta Modello Completa</h4>
+                        <button onclick="readModelAnswer()" class="text-xs font-bold text-indigo-700 hover:underline">
+                            <i class="fa-solid fa-volume-high mr-1"></i>Ascolta
+                        </button>
+                    </div>
+                    <p id="model-answer-text" class="text-sm text-slate-800 leading-relaxed"></p>
+                </div>
+
+                <div class="bg-amber-50/80 border-l-4 border-amber-500 p-4 rounded-r-2xl space-y-1">
+                    <h4 class="font-bold text-amber-950 text-sm uppercase"><i class="fa-solid fa-tooth mr-1"></i>Collegamento con il Laboratorio</h4>
+                    <p id="lab-connection-text" class="text-sm text-slate-800 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Azioni Post-Valutazione -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button onclick="retryCurrentQuestion()"
+                    class="px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">
+                    <i class="fa-solid fa-rotate-left mr-1.5"></i>Riprova questa domanda
+                </button>
+                <button onclick="drawNewQuestion()"
+                    class="px-6 py-3 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow transition">
+                    Prossima Domanda del Mazzo <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- STORICO SESSIONE -->
+        <section id="history-section" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+            <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                <span>Storico delle tue risposte in questa sessione</span>
+            </h3>
+            <div id="history-list" class="divide-y divide-slate-200 text-sm"></div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs mt-10">
+        <p>OdontoOral Coach • Allenamento Interrogazione Orale sul Modulo 4 (Scienza dei Materiali Dentali - 3° e 4° Anno)</p>
+    </footer>
+
+    <!-- JAVASCRIPT: MAZZO 50 DOMANDE + TIMER + SPEECH API + VALUTATORE -->
+    <script>
+        /* =====================================================================
+           1. DATABASE COMPLETO DI 50 DOMANDE DAL MODULO 4 (U.D. 1, 2, 3, 4)
+           ===================================================================== */
+        const questionsDeck = [
+            // --- U.D. 1 (12 DOMANDE) ---
+            {
+                id: 1, ud: 1,
+                domanda: "Che cosa si intende per proprietà meccaniche dei materiali dentali e quali forze agiscono normalmente nel cavo orale?",
+                concetti: [
+                    { label: "Resistenza nel tempo alle forze", keys: ["resistenza", "tempo", "durata", "sopportare"] },
+                    { label: "Forze occlusali e masticatorie", keys: ["masticatorie", "occlusali", "masticazione", "morso"] },
+                    { label: "Altre azioni meccaniche (es. spazzolini)", keys: ["spazzolini", "abrasione", "spazzolamento", "pulizia"] }
+                ],
+                lessico3: ["proprietà meccaniche", "forze masticatorie", "forze occlusali", "resistenza"],
+                lessico4: ["proprietà meccaniche", "forze occlusali", "forze masticatorie", "abrasione", "deformazione", "stato di quiete"],
+                rispostaModello: "Le proprietà meccaniche sono le proprietà dei materiali legate alla resistenza nel tempo degli oggetti costruiti con essi. Nel cavo orale i materiali dentali sono soggetti soprattutto alle forze occlusali e masticatorie, oltre ad azioni come l'abrasione da parte degli spazzolini.",
+                lab: "Un restauro o una protesi devono resistere per anni ai cicli masticatori senza rompersi né deformarsi."
+            },
+            {
+                id: 2, ud: 1,
+                domanda: "Che cos'è una forza in fisica e di cosa si occupa la resistenza dei materiali in ambito odontotecnico?",
+                concetti: [
+                    { label: "Definizione di forza (modifica moto/quiete o deforma)", keys: ["quiete", "moto", "movimento", "deformazione", "deforma"] },
+                    { label: "Resistenza e rigidità elementi strutturali", keys: ["rigidità", "elementi strutturali", "strutture", "sopportare"] },
+                    { label: "Applicazione a protesi e restauri", keys: ["protesi", "restauri", "cavità orale", "bocca"] }
+                ],
+                lessico3: ["forza", "deformazione", "resistenza dei materiali", "protesi", "restauri"],
+                lessico4: ["stato di quiete", "moto", "deformazione", "rigidità", "elementi strutturali", "cavità orale"],
+                rispostaModello: "La forza è un agente fisico capace di modificare lo stato di quiete o di moto di un corpo oppure di produrne una deformazione. La resistenza dei materiali studia la resistenza e la rigidità degli elementi strutturali, che in campo dentale sono le protesi e i restauri nella cavità orale.",
+                lab: "Progettare uno scheletrato o un ponte significa calcolare che la struttura sopporti le forze senza cedere."
+            },
+            {
+                id: 3, ud: 1,
+                domanda: "Qual è la differenza tra forze superficiali, forze di massa, carichi esterni e sollecitazioni?",
+                concetti: [
+                    { label: "Forze superficiali (contatto diretto)", keys: ["superficiali", "contatto", "diretto", "superficie"] },
+                    { label: "Forze di massa (su tutto il volume, es. peso)", keys: ["massa", "volume", "peso", "particelle"] },
+                    { label: "Carichi esterni e sollecitazioni (insieme dei carichi)", keys: ["carichi esterni", "sommatoria", "sollecitazioni", "insieme"] }
+                ],
+                lessico3: ["forze superficiali", "forze di massa", "peso", "sollecitazioni"],
+                lessico4: ["forze esterne", "forze superficiali", "forze di massa", "volume", "carichi esterni", "sollecitazioni"],
+                rispostaModello: "Le forze superficiali sono dovute al contatto diretto tra due corpi, mentre le forze di massa agiscono sull'intero volume del corpo (come il peso). La somma di forze di massa e superficiali costituisce i carichi esterni, e l'insieme dei carichi agenti sul corpo prende il nome di sollecitazioni.",
+                lab: "Quando i denti antagonisti toccano una corona in ceramica esercitano una forza superficiale di contatto."
+            },
+            {
+                id: 4, ud: 1,
+                domanda: "Che cosa sono i vincoli e le reazioni vincolari? Elenca i tre tipi principali di vincoli.",
+                concetti: [
+                    { label: "Definizione di vincolo (impedisce movimento)", keys: ["vincolo", "impedire", "impedisce", "movimento", "blocca"] },
+                    { label: "Reazioni vincolari (forze uguali e contrarie)", keys: ["reazioni vincolari", "reazione", "uguale", "contraria", "oppone"] },
+                    { label: "I tre tipi: appoggio semplice, cerniera, incastro", keys: ["appoggio semplice", "cerniera", "incastro"] }
+                ],
+                lessico3: ["vincoli", "reazioni vincolari", "appoggio semplice", "cerniera", "incastro"],
+                lessico4: ["vincolo", "reazioni vincolari", "appoggio semplice", "perpendicolari", "cerniera", "rotazioni", "incastro"],
+                rispostaModello: "Un vincolo è una struttura materiale che impedisce totalmente o parzialmente il movimento di un corpo, rispondendo con forze uguali e contrarie dette reazioni vincolari. I tre tipi principali sono: appoggio semplice (reazioni perpendicolari), cerniera (permette rotazioni e scorrimenti) e incastro (impedisce qualsiasi movimento).",
+                lab: "I denti pilastro limati fungono da vincoli per una protesi a ponte cementata su di essi."
+            },
+            {
+                id: 5, ud: 1,
+                domanda: "Che cosa sono le tensioni interne e come si generano quando un corpo viene sollecitato?",
+                concetti: [
+                    { label: "Forze interne tra le particelle", keys: ["tensioni interne", "particelle", "interno", "molecole"] },
+                    { label: "Si oppongono ed equilibrano le forze esterne", keys: ["opporsi", "oppongono", "equilibrare", "equilibrio", "esterne"] },
+                    { label: "Legate alla forza di coesione", keys: ["coesione", "allontanate", "legame"] }
+                ],
+                lessico3: ["tensioni interne", "particelle", "equilibrio", "forza di coesione"],
+                lessico4: ["tensioni interne", "particelle", "equilibrio", "forze esterne", "sollecitazione", "forza di coesione"],
+                rispostaModello: "Le tensioni interne sono le forze che si generano tra le particelle di un corpo per opporsi ed equilibrare le forze esterne applicate. Quando un carico tende ad allontanare le particelle dalla loro posizione di equilibrio, nasce una forza di coesione interna che contrasta la sollecitazione.",
+                lab: "Se le forze esterne superano la massima tensione interna sopportabile dal materiale, la protesi si frattura."
+            },
+            {
+                id: 6, ud: 1,
+                domanda: "Elenca e descrivi brevemente le cinque sollecitazioni semplici.",
+                concetti: [
+                    { label: "Trazione (allungamento) e Compressione (accorciamento)", keys: ["trazione", "allungamento", "compressione", "accorciamento"] },
+                    { label: "Flessione (piegamento)", keys: ["flessione", "piegare", "piega"] },
+                    { label: "Taglio (scorrimento sezioni) e Torsione (rotazione asse)", keys: ["taglio", "recidere", "scorrimento", "torsione", "torcere", "asse"] }
+                ],
+                lessico3: ["trazione", "compressione", "flessione", "taglio", "torsione"],
+                lessico4: ["trazione", "compressione", "flessione", "asse longitudinale", "taglio", "sezioni contigue", "torsione"],
+                rispostaModello: "Le cinque sollecitazioni semplici sono: trazione (provoca allungamento), compressione (provoca accorciamento), flessione (tende a piegare il corpo lungo il suo asse longitudinale), taglio (tende a recidere il corpo per scorrimento di due sezioni contigue) e torsione (tende a torcere il corpo attorno al proprio asse).",
+                lab: "Durante la masticazione un ponte subisce flessione, mentre un intarsio subisce soprattutto compressione."
+            },
+            {
+                id: 7, ud: 1,
+                domanda: "Qual è la differenza tra sollecitazioni semplici e sollecitazioni composte? Fai un esempio.",
+                concetti: [
+                    { label: "Semplici: una sola azione elementare", keys: ["semplici", "singola", "una sola", "elementare"] },
+                    { label: "Composte: più sollecitazioni semplici insieme", keys: ["composte", "più sollecitazioni", "contemporaneamente", "insieme", "combinazione"] },
+                    { label: "Esempio di sollecitazione composta (flessotorsione)", keys: ["flessotorsione", "flessione e torsione", "gancio", "protesi"] }
+                ],
+                lessico3: ["sollecitazioni semplici", "sollecitazioni composte", "flessotorsione"],
+                lessico4: ["sollecitazioni semplici", "sollecitazioni composte", "flessotorsione", "asse longitudinale", "carichi"],
+                rispostaModello: "Le sollecitazioni semplici agiscono singolarmente (come sola trazione o sola flessione), mentre le sollecitazioni composte si verificano quando più sollecitazioni semplici agiscono contemporaneamente sullo stesso corpo, ad esempio la flessotorsione.",
+                lab: "Un gancio protesico durante l'inserzione della protesi subisce spesso una sollecitazione composta di flessotorsione."
+            },
+            {
+                id: 8, ud: 1,
+                domanda: "Come si classificano le sollecitazioni in base alla modalità e al tempo di applicazione dei carichi?",
+                concetti: [
+                    { label: "Statiche (aumentano lentamente nel tempo)", keys: ["statiche", "lentamente", "lento", "graduale"] },
+                    { label: "Dinamiche (valore massimo in tempi rapidi)", keys: ["dinamiche", "rapidi", "veloce", "urto", "improvviso"] },
+                    { label: "Cicliche o periodiche (ripetute molte volte)", keys: ["cicliche", "periodiche", "ripetono", "elevato numero", "masticazione"] }
+                ],
+                lessico3: ["sollecitazioni statiche", "sollecitazioni dinamiche", "sollecitazioni cicliche", "periodiche"],
+                lessico4: ["sollecitazioni statiche", "sollecitazioni dinamiche", "sollecitazioni cicliche", "periodiche", "carichi", "fatica"],
+                rispostaModello: "In base al tempo di applicazione si dividono in: sollecitazioni statiche (aumentano lentamente nel tempo), sollecitazioni dinamiche (raggiungono il valore massimo in tempi rapidissimi, come un urto) e sollecitazioni cicliche o periodiche (si ripetono un elevato numero di volte, come la masticazione).",
+                lab: "La masticazione quotidiana rappresenta una tipica sollecitazione ciclica che può portare a rottura per fatica."
+            },
+            {
+                id: 9, ud: 1,
+                domanda: "Che differenza c'è tra deformazione elastica e deformazione plastica? Come devono comportarsi i restauri dentali?",
+                concetti: [
+                    { label: "Deformazione elastica: reversibile (riassume forma iniziale)", keys: ["elastica", "reversibile", "forma iniziale", "torna", "riassume"] },
+                    { label: "Deformazione plastica: irreversibile (permanente)", keys: ["plastica", "irreversibile", "permanente", "non riassume", "resta deformato"] },
+                    { label: "I restauri dentali non devono subire deformazioni permanenti", keys: ["restauri", "non devono", "elastica", "nessuna deformazione", "permanente"] }
+                ],
+                lessico3: ["deformazione elastica", "reversibile", "deformazione plastica", "irreversibile"],
+                lessico4: ["deformazione elastica", "reversibile", "deformazione plastica", "irreversibile", "forma iniziale", "restauri dentali"],
+                rispostaModello: "Le deformazioni elastiche sono reversibili: cessata la sollecitazione il corpo riprende la forma iniziale. Le deformazioni plastiche sono irreversibili: il corpo resta deformato anche dopo l'annullamento del carico. Salvo casi particolari, i restauri dentali non devono subire deformazioni plastiche in bocca.",
+                lab: "Se una corona o un ponte subisse una deformazione plastica, non adatterebbe più sul moncone."
+            },
+            {
+                id: 10, ud: 1,
+                domanda: "In quale ordine avvengono le fasi di deformazione in un materiale sottoposto a carico crescente?",
+                concetti: [
+                    { label: "Prima fase: deformazione elastica", keys: ["prima", "elastica", "inizialmente"] },
+                    { label: "Seconda fase: deformazione plastica", keys: ["poi", "seconda", "plastica", "successivamente"] },
+                    { label: "Terza fase: eventuale rottura (ampiezza varia per materiale)", keys: ["rottura", "frattura", "natura del materiale", "accentuate"] }
+                ],
+                lessico3: ["elastica", "plastica", "rottura", "ordine"],
+                lessico4: ["deformazione elastica", "deformazione plastica", "rottura", "natura del materiale", "rigido"],
+                rispostaModello: "Tutti i materiali sottoposti a sollecitazione crescente subiscono le deformazioni in questo preciso ordine: prima la deformazione elastica, poi quella plastica e infine l'eventuale rottura. A seconda della natura del materiale, una fase può essere molto ampia o quasi nulla.",
+                lab: "Nei materiali plastici come i metalli la fase plastica è ampia, mentre nelle ceramiche è quasi nulla."
+            },
+            {
+                id: 11, ud: 1,
+                domanda: "Spiega la differenza tra plasticità e fragilità e indica quali materiali dentali appartengono alle due categorie.",
+                concetti: [
+                    { label: "Plasticità: notevoli deformazioni plastiche prima di rompersi", keys: ["plasticità", "notevoli deformazioni", "prima di rompersi", "si deforma"] },
+                    { label: "Fragilità: rottura senza apprezzabili deformazioni plastiche", keys: ["fragilità", "fragili", "senza deformazioni", "senza subire", "improvvisa"] },
+                    { label: "Esempi: metalli (plastici) vs resine e ceramiche (fragili)", keys: ["metalli", "resine", "ceramiche", "gessi"] }
+                ],
+                lessico3: ["plasticità", "fragilità", "metalli", "ceramiche", "resine"],
+                lessico4: ["plasticità", "fragilità", "deformazioni plastiche", "metalli", "resine", "ceramiche"],
+                rispostaModello: "La plasticità è la proprietà di un materiale di subire notevoli deformazioni plastiche prima di rompersi, ed è tipica dei metalli. La fragilità è invece la proprietà di giungere a rottura senza subire apprezzabili deformazioni plastiche, ed è tipica delle ceramiche e delle resine.",
+                lab: "Possiamo piegare con le pinze un filo metallico per ganci (plastico), ma non possiamo piegare una corona in ceramica (fragile)."
+            },
+            {
+                id: 12, ud: 1,
+                domanda: "Che differenza c'è tra frattura duttile e frattura fragile?",
+                concetti: [
+                    { label: "Frattura duttile: avviene dopo elevata deformazione plastica", keys: ["duttile", "dopo", "elevata deformazione", "plastica", "allungamento"] },
+                    { label: "Frattura fragile: avviene senza deformazione plastica", keys: ["fragile", "senza", "nessuna deformazione", "netta", "improvvisa"] }
+                ],
+                lessico3: ["frattura duttile", "frattura fragile", "deformazione plastica"],
+                lessico4: ["frattura duttile", "frattura fragile", "elevata deformazione plastica", "materiali fragili"],
+                rispostaModello: "La frattura duttile è la rottura di un materiale che avviene dopo aver subito un'elevata deformazione plastica (tipica dei metalli duttili). La frattura fragile è invece la rottura di un materiale che avviene direttamente senza aver subito deformazioni plastiche (tipica di ceramiche e gessi).",
+                lab: "Una frattura duttile 'avvisa' perché il pezzo si deforma prima di cedere; una frattura fragile della ceramica è netta e improvvisa."
+            },
+
+            // --- U.D. 2 (8 DOMANDE) ---
+            {
+                id: 13, ud: 2,
+                domanda: "Quali sono le sette proprietà meccaniche principali classificate nel Modulo 4?",
+                concetti: [
+                    { label: "Elasticità e resistenza alle sollecitazioni statiche", keys: ["elasticità", "sollecitazioni statiche", "statiche"] },
+                    { label: "Durezza e resilienza", keys: ["durezza", "resilienza"] },
+                    { label: "Resistenza a fatica, ad usura e allo scorrimento viscoso", keys: ["fatica", "usura", "scorrimento viscoso"] }
+                ],
+                lessico3: ["elasticità", "durezza", "resilienza", "fatica", "usura", "scorrimento viscoso"],
+                lessico4: ["elasticità", "sollecitazioni statiche", "durezza", "resilienza", "resistenza a fatica", "resistenza ad usura", "scorrimento viscoso"],
+                rispostaModello: "Le sette proprietà meccaniche classificate sono: 1) Elasticità, 2) Resistenza alle sollecitazioni statiche, 3) Durezza, 4) Resilienza, 5) Resistenza a fatica, 6) Resistenza ad usura, 7) Resistenza allo scorrimento viscoso.",
+                lab: "Conoscere tutte e 7 queste proprietà permette all'odontotecnico di scegliere il materiale giusto per ogni dispositivo."
+            },
+            {
+                id: 14, ud: 2,
+                domanda: "Come vengono classificate le prove meccaniche e su che cosa vengono eseguite?",
+                concetti: [
+                    { label: "Classificazione: prove statiche, dinamiche, cicliche e di scorrimento", keys: ["statiche", "dinamiche", "cicliche", "scorrimento"] },
+                    { label: "Scopo: determinare valori numerici", keys: ["valori numerici", "misurare", "valutare", "numeri"] },
+                    { label: "Eseguite su un provino o provetta", keys: ["provino", "provetta", "campione"] }
+                ],
+                lessico3: ["prove statiche", "prove dinamiche", "prove cicliche", "provino", "provetta"],
+                lessico4: ["prove statiche", "prove dinamiche", "prove cicliche", "scorrimento", "valori numerici", "provino", "provetta"],
+                rispostaModello: "Le prove meccaniche servono a determinare valori numerici per valutare i materiali e si classificano in statiche, dinamiche, cicliche e di scorrimento (con carico costante nel tempo). Vengono eseguite su una porzione standardizzata di materiale chiamata provino o provetta.",
+                lab: "In laboratorio controllo qualità si colano provette standard di lega per verificarne le prestazioni."
+            },
+            {
+                id: 15, ud: 2,
+                domanda: "Che differenza c'è tra prove convenzionali, prove simulate e prove reali?",
+                concetti: [
+                    { label: "Convenzionali: valori numerici indipendenti dalle condizioni reali", keys: ["convenzionali", "valori numerici", "scelta", "indipendenti"] },
+                    { label: "Simulate: condizioni prossime a quelle di impiego", keys: ["simulate", "prossime", "simili", "simulano"] },
+                    { label: "Reali: nelle vere condizioni di impiego (in bocca)", keys: ["reali", "condizioni reali", "impiego", "cliniche", "bocca"] }
+                ],
+                lessico3: ["prove convenzionali", "prove simulate", "prove reali"],
+                lessico4: ["prove convenzionali", "prove simulate", "prove reali", "condizioni di impiego", "valori numerici"],
+                rispostaModello: "Le prove convenzionali determinano valori numerici utili per confrontare i materiali ma indipendenti dalle reali sollecitazioni d'uso. Le prove simulate valutano il materiale in condizioni prossime a quelle d'impiego (es. simulatori di masticazione), mentre le prove reali avvengono nelle condizioni effettive di impiego.",
+                lab: "I simulatori masticatori in laboratorio sono un esempio perfetto di prova simulata prima dell'uso clinico."
+            },
+            {
+                id: 16, ud: 2,
+                domanda: "Definisci l'elasticità di un materiale e spiega perché tutti i materiali hanno una fase elastica.",
+                concetti: [
+                    { label: "Definizione: deformarsi sotto carico e riprendere forma iniziale", keys: ["deformazione", "riprendere", "forma iniziale", "cessazione", "torna"] },
+                    { label: "Tutti i corpi subiscono inizialmente deformazione elastica", keys: ["tutti i corpi", "tutti i materiali", "inizialmente", "sempre"] }
+                ],
+                lessico3: ["elasticità", "deformazione", "forma iniziale"],
+                lessico4: ["elasticità", "sollecitazione", "forma iniziale", "cessazione", "deformazione elastica"],
+                rispostaModello: "L'elasticità è la proprietà di un materiale di subire una deformazione sotto l'azione di una sollecitazione e di riprendere esattamente la forma iniziale al cessare della sollecitazione stessa. È importante ricordare che tutti i materiali, inizialmente, subiscono una deformazione elastica.",
+                lab: "I fili ortodontici sfruttano proprio il ritorno elastico per spostare gradualmente i denti."
+            },
+            {
+                id: 17, ud: 2,
+                domanda: "Enuncia la Legge di Hooke e precisa entro quali limiti essa è valida.",
+                concetti: [
+                    { label: "Deformazioni proporzionali alla forza applicata", keys: ["proporzionali", "proporzionalità", "forza", "deformazioni"] },
+                    { label: "Valida solo nel campo delle deformazioni elastiche", keys: ["campo", "deformazioni elastiche", "elastico", "limite"] },
+                    { label: "Non è sempre seguita in tutto il campo elastico", keys: ["non è sempre", "limite di proporzionalità", "non sempre seguita"] }
+                ],
+                lessico3: ["Legge di Hooke", "proporzionali", "deformazioni elastiche"],
+                lessico4: ["Legge di Hooke", "proporzionali", "deformazioni elastiche", "limite di proporzionalità", "sperimentale"],
+                rispostaModello: "La Legge di Hooke è una legge sperimentale secondo cui, nel campo delle deformazioni elastiche, le deformazioni subite da un corpo sono direttamente proporzionali alle forze che le hanno prodotte. Tuttavia, essa non è sempre seguita fino alla fine del campo elastico, ma solo fino al limite di proporzionalità.",
+                lab: "Nel grafico trazione-allungamento, la Legge di Hooke corrisponde al primo tratto perfettamente rettilineo."
+            },
+            {
+                id: 18, ud: 2,
+                domanda: "Perché una protesi dentale deve lavorare esclusivamente in regime di Legge di Hooke?",
+                concetti: [
+                    { label: "Proporzionalità e ritorno completo alla forma originale", keys: ["ritorno", "forma originale", "forma iniziale", "proporzionalità"] },
+                    { label: "Evitare deformazioni permanenti o plastiche", keys: ["permanenti", "plastiche", "non si deforma", "precisione"] },
+                    { label: "Mantenere la precisione marginale e occlusale", keys: ["precisione", "occlusione", "adattamento", "margine"] }
+                ],
+                lessico3: ["Legge di Hooke", "deformazione elastica", "deformazione plastica"],
+                lessico4: ["Legge di Hooke", "campo elastico", "limite di proporzionalità", "deformazione permanente", "precisione"],
+                rispostaModello: "Perché all'interno della Legge di Hooke ogni micro-deformazione causata dalla masticazione è reversibile e proporzionale al carico. Se si uscisse da questo regime entrando nel campo plastico, la protesi resterebbe deformata perdendo precisione di chiusura e occlusione.",
+                lab: "Anche una deformazione permanente di pochi decimi di millimetro rende inutilizzabile uno scheletrato."
+            },
+            {
+                id: 19, ud: 2,
+                domanda: "Qual è la differenza tra una prova di scorrimento e una prova statica tradizionale?",
+                concetti: [
+                    { label: "Prova statica: carico aumenta lentamente nel tempo", keys: ["statica", "aumenta", "crescente", "lentamente"] },
+                    { label: "Prova di scorrimento: carico costante nel tempo", keys: ["scorrimento", "costante", "fisso", "stesso carico"] }
+                ],
+                lessico3: ["prova statica", "scorrimento", "carico costante"],
+                lessico4: ["prova statica", "prova di scorrimento", "sollecitazione costante", "carico crescente"],
+                rispostaModello: "Mentre nelle prove statiche la sollecitazione aumenta lentamente e gradualmente nel tempo fino a un limite o a rottura, nelle prove di scorrimento la sollecitazione applicata al provino viene mantenuta costante nel tempo per osservare eventuali deformazioni lente.",
+                lab: "Le prove di scorrimento sono fondamentali per valutare cere, resine e amalgami."
+            },
+            {
+                id: 20, ud: 2,
+                domanda: "Che cosa succede a un materiale molto plastico rispetto a uno rigido quando viene sottoposto a sollecitazione?",
+                concetti: [
+                    { label: "Nessun materiale è perfettamente rigido (indeformabile)", keys: ["nessun materiale", "rigido", "indeformabile"] },
+                    { label: "Materiale plastico: fase elastica quasi nulla, plastica molto ampia", keys: ["plastico", "elastica quasi nulla", "plastica ampia"] },
+                    { label: "Materiale rigido: si deforma pochissimo sotto carico", keys: ["rigido", "poco", "minima deformazione"] }
+                ],
+                lessico3: ["rigido", "indeformabile", "plastico", "deformazione"],
+                lessico4: ["perfettamente rigido", "indeformabile", "fase elastica", "deformazione plastica", "natura del materiale"],
+                rispostaModello: "Nessun materiale in natura è perfettamente rigido o indeformabile. Tuttavia, un materiale molto plastico presenta una fase di deformazione elastica quasi nulla e un'ampia fase di deformazione plastica, mentre un materiale molto rigido subisce deformazioni minime prima di raggiungere il suo limite.",
+                lab: "La cera da modellazione a temperatura ambiente mostra un comportamento prevalentemente plastico."
+            },
+
+            // --- U.D. 3 (16 DOMANDE) ---
+            {
+                id: 21, ud: 3,
+                domanda: "Che cos'è la prova di trazione statica, su quali materiali si esegue e perché non si fa mai sulle ceramiche?",
+                concetti: [
+                    { label: "Tende ad allungare il materiale ed è una prova distruttiva", keys: ["allungare", "distruttiva", "rottura", "provino"] },
+                    { label: "Si esegue su metalli e talvolta sulle resine", keys: ["metalli", "resine", "leghe"] },
+                    { label: "Mai sui materiali fragili (ceramiche) perché si rompono subito", keys: ["mai", "fragili", "ceramiche", "subito", "morse"] }
+                ],
+                lessico3: ["trazione statica", "distruttiva", "metalli", "fragili", "ceramiche"],
+                lessico4: ["trazione statica", "prova distruttiva", "proprietà tensili", "materiali fragili", "ceramiche", "deformabilità"],
+                rispostaModello: "La prova di trazione statica tende ad allungare un provino fino alla rottura ed è quindi una prova distruttiva. Si esegue sui metalli e talvolta sulle resine per valutarne resistenza, deformabilità e rigidità (proprietà tensili). Non si esegue mai sui materiali fragili come le ceramiche, che si romperebbero immediatamente.",
+                lab: "Per valutare le ceramiche dentali si preferiscono prove di compressione o di flessione."
+            },
+            {
+                id: 22, ud: 3,
+                domanda: "Come è fatta una provetta per la prova di trazione e quale macchina viene utilizzata?",
+                concetti: [
+                    { label: "Macchina universale con grafico automatico", keys: ["macchina universale", "universale", "grafico", "automatico"] },
+                    { label: "Provetta allungata con estremità ampie per le morse/ganasce", keys: ["estremità", "ampie", "morse", "ganasce", "afferraggio"] },
+                    { label: "Parte centrale a sezione circolare S0 e tratto utile L0", keys: ["tratto utile", "sezione", "S0", "L0", "circolare"] }
+                ],
+                lessico3: ["macchina universale", "provetta", "morse", "tratto utile"],
+                lessico4: ["macchina universale", "morse", "ganasce", "tratto utile", "S0", "L0", "sezione trasversale"],
+                rispostaModello: "Si impiegano macchine universali (capaci di fare anche compressione e taglio) che tracciano automaticamente il grafico. La provetta ha estremità più ampie per essere afferrata dalle morse o ganasce e una parte centrale cilindrica di sezione S0 e lunghezza L0 detta tratto utile.",
+                lab: "Il tratto utile L0 è il riferimento fisso su cui si misurano tutti gli allungamenti."
+            },
+            {
+                id: 23, ud: 3,
+                domanda: "Definisci il carico unitario (R) e l'allungamento unitario (epsilon) nella prova di trazione.",
+                concetti: [
+                    { label: "Carico unitario R = F / S0 (forza diviso sezione iniziale)", keys: ["carico unitario", "F", "S0", "diviso", "sezione", "N/m2", "N/mm2"] },
+                    { label: "Allungamento unitario epsilon = dL / L0 (adimensionale)", keys: ["allungamento unitario", "epsilon", "dL", "L0", "adimensionale"] }
+                ],
+                lessico3: ["carico unitario", "allungamento unitario", "sezione", "tratto utile"],
+                lessico4: ["carico unitario", "F/S0", "allungamento unitario", "epsilon", "dL/L0", "adimensionale", "N/mm2"],
+                rispostaModello: "Il carico unitario R si ottiene dividendo il carico totale F applicato dalla macchina per l'area della sezione trasversale iniziale S0 (R = F / S0). L'allungamento unitario epsilon si ottiene dividendo l'allungamento dL per la lunghezza iniziale del tratto utile L0 (epsilon = dL / L0) ed è una grandezza adimensionale.",
+                lab: "Usare grandezze unitarie permette di confrontare materiali indipendentemente dalla grandezza del provino."
+            },
+            {
+                id: 24, ud: 3,
+                domanda: "Come è costruito il diagramma carichi/allungamenti e che cosa rappresenta il suo primo tratto rettilineo?",
+                concetti: [
+                    { label: "Ascisse: allungamento dL; Ordinate: carico F", keys: ["ascisse", "ordinate", "dL", "F", "assi"] },
+                    { label: "Primo tratto rettilineo: comportamento elastico (Legge di Hooke)", keys: ["rettilineo", "retta", "elastico", "Legge di Hooke"] },
+                    { label: "Periodo di proporzionalità tra carichi e deformazioni", keys: ["proporzionalità", "proporzionale", "deformazioni elastiche"] }
+                ],
+                lessico3: ["diagramma", "ascisse", "ordinate", "tratto rettilineo", "Legge di Hooke"],
+                lessico4: ["diagramma carichi allungamenti", "ascisse", "ordinate", "tratto rettilineo", "Legge di Hooke", "periodo di proporzionalità"],
+                rispostaModello: "Nel diagramma carichi/allungamenti si riporta l'allungamento dL sulle ascisse (asse X) e il carico F sulle ordinate (asse Y). Il primo tratto è perfettamente rettilineo e rappresenta il comportamento elastico secondo la Legge di Hooke, cioè il periodo di proporzionalità tra carichi e deformazioni.",
+                lab: "La pendenza di questa retta iniziale ci dice subito quanto è rigida una lega dentale."
+            },
+            {
+                id: 25, ud: 3,
+                domanda: "Che differenza c'è tra il carico al limite di proporzionalità e il carico al limite di elasticità?",
+                concetti: [
+                    { label: "Limite di proporzionalità: fino a dove vale la Legge di Hooke", keys: ["proporzionalità", "Legge di Hooke", "rettilineo", "soddisfa"] },
+                    { label: "Limite di elasticità: fino a dove la deformazione resta elastica", keys: ["elasticità", "elastica", "reversibile", "curva"] },
+                    { label: "Tra i due punti non c'è più proporzionalità ma resta elasticità", keys: ["non c'è più proporzionalità", "ancora elastica", "tratto"] }
+                ],
+                lessico3: ["limite di proporzionalità", "limite di elasticità", "Legge di Hooke"],
+                lessico4: ["carico al limite di proporzionalità", "Legge di Hooke", "carico al limite di elasticità", "deformazione elastica"],
+                rispostaModello: "Il carico al limite di proporzionalità è il carico massimo fino al quale il materiale rispetta la Legge di Hooke (tratto rettilineo). Continuando a caricare, per un breve tratto non vale più la proporzionalità ma la deformazione resta ancora elastica, fino a raggiungere il carico al limite di elasticità.",
+                lab: "Superato il carico al limite di elasticità iniziano le deformazioni permanenti."
+            },
+            {
+                id: 26, ud: 3,
+                domanda: "Che cos'è il carico di scostamento dalla proporzionalità (Fp e Rp) e perché è il parametro più importante per i metalli dentali?",
+                concetti: [
+                    { label: "Carico corrispondente a un allungamento non proporzionale dello 0,2%", keys: ["0,2%", "0.2%", "scostamento", "percentuale", "non proporzionale"] },
+                    { label: "Rp = Fp / S0 (in N/mm2)", keys: ["Rp", "Fp", "S0", "N/mm2", "dividendo"] },
+                    { label: "In bocca i carichi non devono mai superare Rp", keys: ["non devono superare", "al di sopra", "limite", "metalli dentali", "protesi"] }
+                ],
+                lessico3: ["scostamento dalla proporzionalità", "0,2%", "Rp", "metalli dentali"],
+                lessico4: ["carico di scostamento dalla proporzionalità", "Fp", "Rp", "0,2%", "tratto utile", "N/mm2", "elementi strutturali"],
+                rispostaModello: "Il carico di scostamento dalla proporzionalità (Fp) è il carico a cui corrisponde un allungamento permanente prescritto pari allo 0,2% della lunghezza iniziale del tratto utile. Dividendo Fp per la sezione S0 si ottiene Rp. È il valore più usato per i metalli dentali perché le protesi non devono mai essere sottoposte a carichi superiori a Rp.",
+                lab: "Sulle schede tecniche delle leghe da protesi fissa e scheletrata, Rp0,2 è il primo valore che l'odontotecnico controlla."
+            },
+            {
+                id: 27, ud: 3,
+                domanda: "Che cos'è il carico di rottura (Fm) nella prova di trazione?",
+                concetti: [
+                    { label: "Il carico più elevato sopportato dalla provetta", keys: ["più elevato", "massimo", "sopportare", "picco"] },
+                    { label: "Oltre tale valore il provino giunge a rottura", keys: ["oltre", "rompe", "rottura", "cedimento"] }
+                ],
+                lessico3: ["carico di rottura", "Fm", "massimo"],
+                lessico4: ["carico di rottura", "Fm", "provetta", "deformazioni plastiche"],
+                rispostaModello: "Il carico di rottura (Fm) è il carico più elevato che la provetta riesce a sopportare nel corso della prova di trazione, dopo aver attraversato il campo delle deformazioni plastiche, e oltre il quale il provino si rompe.",
+                lab: "Nelle leghe dentali deve esserci un buon margine di sicurezza tra Rp (limite elastico) e Fm (rottura)."
+            },
+            {
+                id: 28, ud: 3,
+                domanda: "Che cos'è l'allungamento dopo rottura (A%), come si calcola e a cosa serve in campo dentale?",
+                concetti: [
+                    { label: "Allungamento permanente percentuale del tratto utile dopo rottura", keys: ["permanente", "percentuale", "percento", "dopo rottura", "tratto utile"] },
+                    { label: "Formula: A = 100 * (Lu - L0) / L0", keys: ["Lu", "L0", "100", "formula"] },
+                    { label: "Valuta la plasticità; utile per costruire ganci di fili metallici", keys: ["plasticità", "ganci", "fili metallici", "piegare", "apparecchi"] }
+                ],
+                lessico3: ["allungamento dopo rottura", "plasticità", "ganci", "fili metallici"],
+                lessico4: ["allungamento dopo rottura", "A%", "Lu", "L0", "plasticità", "deformazione plastica", "ganci"],
+                rispostaModello: "L'allungamento dopo rottura (A) è l'allungamento permanente del tratto utile misurato accostando i due monconi dopo la rottura, espresso in percentuale: A = 100 · (Lu - L0) / L0. Serve a valutare la plasticità del materiale, fondamentale in odontotecnica per modellare ganci da fili metallici senza spezzarli.",
+                lab: "Un filo per ganci con A% troppo basso si spezzerebbe sotto le pinze dell'odontotecnico."
+            },
+            {
+                id: 29, ud: 3,
+                domanda: "Che cos'è il Modulo di Young (E) o Modulo di Elasticità Normale e che cosa indica?",
+                concetti: [
+                    { label: "Costante fisica determinata sperimentalmente", keys: ["costante fisica", "sperimentalmente", "costante"] },
+                    { label: "Indica la rigidità del materiale", keys: ["rigidità", "rigido", "indeformabile"] },
+                    { label: "Più E è alto, minore è la deformazione elastica (pendenza maggiore)", keys: ["più elevato", "minore deformazione", "pendenza", "ordinate", "temperatura"] }
+                ],
+                lessico3: ["Modulo di Young", "rigidità", "deformazione elastica"],
+                lessico4: ["Modulo di Young", "Modulo di Elasticità Normale", "E", "rigidità", "pendenza", "tratto rettilineo", "temperatura"],
+                rispostaModello: "Il Modulo di Young (E) è una costante fisica di ogni materiale che ne indica la rigidità. Tanto più è elevato E, tanto minore è la deformazione elastica sotto carico e tanto più la pendenza della retta nel grafico si avvicina all'asse delle ordinate. Inoltre, il modulo di Young diminuisce all'aumentare della temperatura.",
+                lab: "Le leghe al cromo-cobalto hanno un Modulo di Young molto alto (circa 200 GPa), ideale per scheletrati sottili e rigidi."
+            },
+            {
+                id: 30, ud: 3,
+                domanda: "Come varia il Modulo di Young al variare della temperatura e cosa succederebbe se la retta coincidesse con l'asse delle ordinate?",
+                concetti: [
+                    { label: "Il Modulo di Young diminuisce all'aumentare della temperatura", keys: ["diminuisce", "aumentare", "temperatura", "calore"] },
+                    { label: "Se coincidesse con le ordinate il materiale sarebbe indeformabile", keys: ["indeformabile", "rigido", "ordinate", "pendenza"] }
+                ],
+                lessico3: ["Modulo di Young", "temperatura", "indeformabile"],
+                lessico4: ["Modulo di Young", "diminuisce", "temperatura", "asse delle ordinate", "indeformabile"],
+                rispostaModello: "Il Modulo di Young diminuisce all'aumentare della temperatura (i materiali diventano meno rigidi con il calore). Se nel diagramma la pendenza del tratto rettilineo coincidesse esattamente con l'asse delle ordinate, il materiale sarebbe perfettamente indeformabile (condizione ideale inesistente).",
+                lab: "Una resina acrilica riscaldata perde rigidità proprio perché diminuisce il suo modulo elastico."
+            },
+            {
+                id: 31, ud: 3,
+                domanda: "Che cos'è la tenacità di un materiale e come si rappresenta nel grafico carichi/allungamenti?",
+                concetti: [
+                    { label: "Capacità di assorbire elevata energia prima della rottura", keys: ["assorbire", "energia", "prima di giungere a rottura", "rottura"] },
+                    { label: "Nel campo delle deformazioni plastiche", keys: ["deformazioni plastiche", "plastico", "deformandosi"] },
+                    { label: "Rappresentata dall'area sottesa dalla curva", keys: ["area", "sottesa", "curva", "superficie"] }
+                ],
+                lessico3: ["tenacità", "assorbire energia", "rottura", "area sottesa"],
+                lessico4: ["tenacità", "energia", "deformazioni plastiche", "area sottesa", "carichi allungamenti unitari"],
+                rispostaModello: "La tenacità è la capacità di un materiale di assorbire un'elevata quantità di energia nel campo delle deformazioni plastiche prima di giungere a rottura. Nella prova di trazione, essa è rappresentata dall'intera area sottesa dalla curva carichi/allungamenti unitari.",
+                lab: "Un materiale tenace richiede moltissima energia per essere spezzato perché prima si deforma plasticamente."
+            },
+            {
+                id: 32, ud: 3,
+                domanda: "Come si esegue la prova di compressione statica, su quali materiali si usa e qual è l'importanza odontotecnica?",
+                concetti: [
+                    { label: "Sollecitazione graduale uniforme con piastre di compressione", keys: ["piastre", "uniformemente", "gradualmente", "accorciare", "macchina universale"] },
+                    { label: "Si esegue su materiali fragili (es. gessi) -> Rcr = Fc / S0", keys: ["fragili", "gessi", "Rcr", "Fc", "S0", "rottura per compressione"] },
+                    { label: "Importanza dentale: masticazione e rivestimenti durante la colata", keys: ["masticazione", "rivestimento", "rivestimenti", "leghe liquide", "colata", "pressione"] }
+                ],
+                lessico3: ["compressione statica", "materiali fragili", "gessi", "rivestimenti", "masticazione"],
+                lessico4: ["compressione statica", "piastre di compressione", "Rcr", "Fc/S0", "materiali fragili", "materiali da rivestimento", "leghe liquide"],
+                rispostaModello: "Nella prova di compressione statica si schiaccia uniformemente la provetta tramite apposite piastre montate sulla macchina universale, calcolando il carico unitario di rottura Rcr = Fc / S0. Si usa sui materiali fragili come i gessi. È fondamentale in campo dentale per la masticazione e per i rivestimenti che devono reggere la spinta del metallo fuso colato.",
+                lab: "Un gesso per modelli deve avere un'elevata resistenza a compressione per non scheggiarsi durante la lavorazione."
+            },
+            {
+                id: 33, ud: 3,
+                domanda: "Che cos'è la 'freccia' nella prova di flessione statica e da quali fattori dipende secondo la sua formula?",
+                concetti: [
+                    { label: "Freccia: abbassamento al centro della trave (in mm)", keys: ["abbassamento", "centro", "millimetri", "mm", "trave"] },
+                    { label: "Aumenta con il carico F e con il cubo della lunghezza L (L^3)", keys: ["carico", "F", "cubo", "lunghezza", "L", "aumenta"] },
+                    { label: "Diminuisce con E, larghezza b e cubo dello spessore h (h^3)", keys: ["diminuisce", "modulo", "E", "larghezza", "b", "spessore", "h", "cubo"] }
+                ],
+                lessico3: ["freccia", "flessione", "lunghezza", "spessore", "modulo di elasticità"],
+                lessico4: ["freccia", "flessione semplice", "F*L^3", "4Ebh^3", "cubo della lunghezza", "cubo dello spessore", "Modulo di Young"],
+                rispostaModello: "La freccia è l'abbassamento graduale al centro della provetta (in millimetri) durante la flessione: f = (F · L³) / (4 · E · b · h³). Essa aumenta con il carico F e con il cubo della lunghezza L, mentre diminuisce aumentando il Modulo di Young E, la larghezza b e soprattutto il cubo dello spessore h.",
+                lab: "Raddoppiando lo spessore h di una barra protesica, la sua flessione diminuisce di ben 8 volte!"
+            },
+            {
+                id: 34, ud: 3,
+                domanda: "Perché la prova di flessione è fondamentale per le protesi a ponte e cosa rischia la ceramica di rivestimento?",
+                concetti: [
+                    { label: "Critica per i connettori (zone meno resistenti del ponte)", keys: ["connettori", "ponte", "ponti", "meno resistenti"] },
+                    { label: "Flessioni eccessive della sottostruttura", keys: ["flessioni eccessive", "si piega", "sottostruttura", "sovrastrutture"] },
+                    { label: "Conseguenze disastrose: frattura fragile della ceramica", keys: ["ceramica", "disastrose", "rompe", "frattura", "spacca"] }
+                ],
+                lessico3: ["protesi a ponte", "connettori", "flessione", "ceramica"],
+                lessico4: ["protesi a ponte", "connettori", "flessione", "sovrastrutture", "ceramica", "frattura fragile"],
+                rispostaModello: "La flessione è cruciale nelle protesi a ponte, in particolare a livello dei connettori che sono le zone più sottili e sollecitate. Se la sottostruttura subisce una flessione eccessiva sotto carico masticatorio, la ceramica sovrastante (che è fragile) non riesce a seguirne la deformazione e si frattura.",
+                lab: "In laboratorio i connettori vanno sempre modellati con adeguato spessore occluso-gengivale (h)."
+            },
+            {
+                id: 35, ud: 3,
+                domanda: "Qual è l'applicazione principale della prova di taglio statica in campo odontotecnico?",
+                concetti: [
+                    { label: "Tende a recidere il materiale ed è spesso unita a flessione", keys: ["recidere", "flessione", "scorrimento"] },
+                    { label: "Serve a valutare la resistenza all'adesione tra due materiali", keys: ["adesione", "incollaggio", "unione", "diversi materiali", "interfaccia"] }
+                ],
+                lessico3: ["taglio statico", "adesione", "materiali diversi"],
+                lessico4: ["sollecitazione di taglio", "flessione", "resistenza all'adesione", "interfaccia"],
+                rispostaModello: "Sebbene la sollecitazione di taglio puro sia meno rilevante da sola (essendo spesso accompagnata dalla flessione), in campo dentale la prova di taglio statica si usa essenzialmente per misurare la resistenza all'adesione tra materiali diversi, come l'unione tra metallo e ceramica o tra composito e dentina.",
+                lab: "Il test di taglio (shear bond strength) verifica se la ceramica resta ben legata alla cappetta metallica."
+            },
+            {
+                id: 36, ud: 3,
+                domanda: "Confronta il comportamento di un gesso e di una lega metallica nelle prove statiche.",
+                concetti: [
+                    { label: "Gesso: fragile, si testa a compressione statica (Rcr)", keys: ["gesso", "fragile", "compressione", "Rcr"] },
+                    { label: "Lega metallica: duttile/plastica, si testa a trazione statica (Rp, Fm)", keys: ["lega", "metallo", "trazione", "Rp", "Fm", "plastica"] }
+                ],
+                lessico3: ["gesso", "lega metallica", "compressione", "trazione", "fragile"],
+                lessico4: ["gesso", "materiale fragile", "compressione statica", "Rcr", "lega metallica", "trazione statica", "Rp"],
+                rispostaModello: "Il gesso è un materiale fragile con plasticità quasi nulla, quindi non può essere testato a trazione ma si valuta tramite la prova di compressione statica (Rcr). La lega metallica è invece tenace e plastica, per cui si valuta principalmente con la prova di trazione statica (Rp, Fm, A%).",
+                lab: "Ogni materiale va testato con la prova meccanica adatta alla sua struttura interna."
+            },
+
+            // --- U.D. 4 (14 DOMANDE) ---
+            {
+                id: 37, ud: 4,
+                domanda: "Che cos'è la durezza di un materiale, perché è una prova non distruttiva e quali indicazioni fornisce?",
+                concetti: [
+                    { label: "Resistenza che la superficie oppone alla penetrazione", keys: ["resistenza", "superficie", "penetrazione", "scalfittura", "impronta"] },
+                    { label: "È una prova non distruttiva", keys: ["non distruttiva", "non rompe", "intatto"] },
+                    { label: "Fornisce indicazioni su resistenza all'usura, lavorabilità e trazione", keys: ["usura", "lavorabilità", "utensile", "trazione"] }
+                ],
+                lessico3: ["durezza", "penetrazione", "non distruttiva", "usura", "lavorabilità"],
+                lessico4: ["durezza", "penetrazione", "prova non distruttiva", "resistenza all'usura", "lavorabilità ad utensile", "resistenza a trazione"],
+                rispostaModello: "La durezza è la resistenza che la superficie di un materiale oppone alla penetrazione di un corpo più duro. È una prova non distruttiva (lascia solo una microscopica impronta) ed è molto utile perché fornisce indicazioni indirette sulla resistenza all'usura, sulla lavorabilità ad utensile e sulla resistenza a trazione.",
+                lab: "Una lega troppo dura è più difficile da rifinire e lucidare con frese e gommini in laboratorio."
+            },
+            {
+                id: 38, ud: 4,
+                domanda: "Qual è la differenza tra prove di macrodurezza e prove di microdurezza, e quando si usano queste ultime?",
+                concetti: [
+                    { label: "Soglia di carico: macrodurezza >= 9,81 N; microdurezza < 9,81 N", keys: ["9,81", "9.81", "macrodurezza", "microdurezza", "carico"] },
+                    { label: "Microdurezza: per materiali fragili, spessori sottili e oggetti piccoli", keys: ["fragili", "sottili", "piccole dimensioni", "piccoli", "microscopio"] }
+                ],
+                lessico3: ["macrodurezza", "microdurezza", "9,81 N", "materiali fragili", "spessori sottili"],
+                lessico4: ["macrodurezza", "microdurezza", "9,81 N", "materiali fragili", "spessore sottile", "microdurometri"],
+                rispostaModello: "Le prove di macrodurezza utilizzano carichi maggiori o uguali a 9,81 N, mentre le prove di microdurezza utilizzano carichi inferiori a 9,81 N. Le prove di microdurezza si eseguono con microdurometri dotati di microscopio e servono per misurare materiali fragili, spessori molto sottili e oggetti di piccole dimensioni.",
+                lab: "Sullo smalto dentale o su sottili strati di ceramica si usano sempre prove di microdurezza."
+            },
+            {
+                id: 39, ud: 4,
+                domanda: "Descrivi la prova di durezza Vickers (HV): che penetratore utilizza e come si ricava il valore?",
+                concetti: [
+                    { label: "Penetratore di diamante a piramide retta a base quadrata (136°)", keys: ["diamante", "piramide", "quadrata", "136"] },
+                    { label: "HV = carico F / area S della superficie dell'impronta (numero puro)", keys: ["HV", "quoziente", "area", "impronta", "numero puro"] },
+                    { label: "Si misura la diagonale al microscopio e si usano tabelle", keys: ["diagonale", "microscopio", "tabelle"] }
+                ],
+                lessico3: ["Vickers", "HV", "diamante", "piramide quadrata", "136°", "diagonale"],
+                lessico4: ["durezza Vickers", "HV", "penetratore di diamante", "piramide retta a base quadrata", "136°", "numero puro", "diagonale", "microscopio"],
+                rispostaModello: "La prova Vickers (HV) utilizza un penetratore di diamante a forma di piramide retta a base quadrata con angolo al vertice di 136°. Il valore HV è un numero puro dato dal rapporto tra il carico F e l'area S dell'impronta; nella pratica si misura al microscopio la diagonale dell'impronta e si risale ad HV tramite apposite tabelle.",
+                lab: "La scala Vickers è la più usata in odontotecnica per confrontare la durezza delle diverse leghe metalliche."
+            },
+            {
+                id: 40, ud: 4,
+                domanda: "Descrivi la prova di microdurezza Knoop (HK) e confronta i valori di smalto e dentina.",
+                concetti: [
+                    { label: "Penetratore di diamante a piramide retta a base rombica", keys: ["rombica", "rombo", "piramide", "diamante", "Knoop", "HK"] },
+                    { label: "Si misura al microscopio la diagonale maggiore in micron", keys: ["diagonale maggiore", "micron", "microscopio", "tabelle"] },
+                    { label: "Smalto: 340-390 HK; Dentina: 68-75 HK", keys: ["340", "390", "68", "75", "smalto", "dentina"] }
+                ],
+                lessico3: ["Knoop", "HK", "base rombica", "smalto", "dentina"],
+                lessico4: ["microdurezza Knoop", "HK", "base rombica", "diagonale maggiore", "micron", "340-390 HK", "68-75 HK"],
+                rispostaModello: "La prova di microdurezza Knoop (HK) usa un penetratore di diamante a forma di piramide retta a base rombica; si misura al microscopio la lunghezza in micron della diagonale maggiore dell'impronta. È usata per tessuti dentali e materiali fragili: lo smalto ha una durezza di 340-390 HK, mentre la dentina è molto più tenera (68-75 HK).",
+                lab: "La punta rombica allungata di Knoop evita di fessurare i materiali fragili come lo smalto o la ceramica."
+            },
+            {
+                id: 41, ud: 4,
+                domanda: "Che cos'è la resilienza e perché è importante durante la masticazione?",
+                concetti: [
+                    { label: "Resilienza = resistenza all'urto (sollecitazione dinamica)", keys: ["urto", "urti", "dinamica", "colpo", "impatto"] },
+                    { label: "Protegge i restauri da particelle dure e impreviste nel cibo", keys: ["particelle", "dure", "impreviste", "cibo", "nocciolo", "masticazione"] }
+                ],
+                lessico3: ["resilienza", "resistenza all'urto", "cibo", "restauri"],
+                lessico4: ["resilienza", "resistenza all'urto", "sollecitazione dinamica", "particelle dure", "restauri"],
+                rispostaModello: "La resilienza è la resistenza di un materiale all'urto (sollecitazione dinamica improvvisa). Durante la masticazione, la presenza di particelle dure e impreviste nel cibo (come un frammento d'osso o un seme) può provocare la rottura dei restauri se questi non possiedono una buona resilienza.",
+                lab: "Le resine ad alto impatto per basi di protesi totali sono formulate proprio per avere maggiore resilienza se la protesi cade."
+            },
+            {
+                id: 42, ud: 4,
+                domanda: "Che cosa si intende per concentrazione delle tensioni e qual è la differenza tra intagli endogeni ed esogeni?",
+                concetti: [
+                    { label: "Aumento locale delle tensioni vicino a discontinuità geometriche", keys: ["concentrazione", "aumento", "discontinuità", "non uniforme", "prossimità"] },
+                    { label: "Intagli endogeni: difetti interni (porosità, cricche, inclusioni)", keys: ["endogeni", "porosità", "cricche", "inclusioni", "interni"] },
+                    { label: "Intagli esogeni: difetti geometrici esterni (fori, incavi, incisioni)", keys: ["esogeni", "fori", "incavi", "incisioni", "graffi", "geometriche"] }
+                ],
+                lessico3: ["concentrazione delle tensioni", "intagli", "endogeni", "esogeni", "porosità"],
+                lessico4: ["concentrazione delle tensioni", "discontinuità geometriche", "intagli endogeni", "porosità", "cricche", "inclusioni", "intagli esogeni", "incavi"],
+                rispostaModello: "La concentrazione delle tensioni è l'aumento localizzato e non uniforme delle tensioni in prossimità di una discontinuità strutturale detta intaglio. Gli intagli si dividono in endogeni (difetti interni come porosità da fusione, cricche o inclusioni) ed esogeni (cause geometriche esterne come fori, incavi, graffi o spigoli vivi).",
+                lab: "Una bolla di fusione (intaglio endogeno) o un graffio di fresa non lucidato (intaglio esogeno) sono punti di rottura assicurati."
+            },
+            {
+                id: 43, ud: 4,
+                domanda: "Che cos'è la rottura per fatica, perché è insidiosa e come avviene il suo meccanismo?",
+                concetti: [
+                    { label: "Rottura sotto l'azione di sollecitazioni cicliche ripetute", keys: ["cicliche", "periodiche", "ripetute", "affaticarsi", "tempo"] },
+                    { label: "È insidiosa perché avviene improvvisamente anche in materiali tenaci", keys: ["insidiosa", "improvvisamente", "improvvisa", "tenace"] },
+                    { label: "Meccanismo: lenta propagazione di fessure/incrinature interne", keys: ["propagazione", "fessure", "incrinature", "innesco", "difetto"] }
+                ],
+                lessico3: ["fatica", "sollecitazione ciclica", "improvvisamente", "fessure"],
+                lessico4: ["rottura per fatica", "sollecitazione ciclica", "insidiosa", "lenta propagazione", "fessure", "innesco spontaneo", "difetto strutturale"],
+                rispostaModello: "La rottura per fatica è la rottura di un materiale sottoposto a sollecitazioni cicliche ripetute nel tempo. È particolarmente insidiosa nei metalli perché avviene improvvisamente, senza preavviso, anche in materiali molto tenaci. Avviene per l'innesco e la lenta propagazione di sottilissime fessure (incrinature) all'interno del materiale.",
+                lab: "I ganci degli scheletrati che vengono inseriti e disinseriti ogni giorno sono soggetti a rottura per fatica."
+            },
+            {
+                id: 44, ud: 4,
+                domanda: "Quali accorgimenti tecnici deve adottare l'odontotecnico per prevenire la rottura per fatica delle protesi?",
+                concetti: [
+                    { label: "Curare accuratamente la finitura e la lucidatura delle superfici", keys: ["finitura", "lucidatura", "lucidare", "superfici", "graffi"] },
+                    { label: "Evitare bruschi cambiamenti dimensionali (raccordare gli spigoli)", keys: ["cambiamenti dimensionali", "bruschi", "spigoli", "raccordi", "graduali"] }
+                ],
+                lessico3: ["finitura", "lucidatura", "cambiamenti dimensionali", "fatica"],
+                lessico4: ["finitura delle protesi", "bruschi cambiamenti dimensionali", "concentrazione delle tensioni", "intagli", "fatica"],
+                rispostaModello: "Per prevenire la rottura per fatica dei restauri sottoposti alle forze masticatorie, l'odontotecnico deve curare scrupolosamente la finitura e la lucidatura delle superfici (eliminando graffi e intagli) ed evitare bruschi cambiamenti dimensionali o spigoli vivi nella modellazione.",
+                lab: "Raccordare bene il passaggio tra il braccio del gancio e la sella dello scheletrato evita concentrazioni di tensione."
+            },
+            {
+                id: 45, ud: 4,
+                domanda: "Che cos'è l'usura e da quali fattori dipende la resistenza ad usura di un materiale?",
+                concetti: [
+                    { label: "Rimozione progressiva di materiale dalla superficie per azione meccanica", keys: ["rimozione", "progressiva", "superficie", "consumo", "azione meccanica"] },
+                    { label: "Fattori del materiale: natura, durezza, tenacità e finitura superficiale", keys: ["durezza", "tenacità", "finitura", "natura"] },
+                    { label: "Fattori esterni: temperatura, ambiente, pressione e velocità di contatto", keys: ["temperatura", "ambientali", "pressione", "velocità"] }
+                ],
+                lessico3: ["usura", "rimozione progressiva", "durezza", "finitura", "pressione"],
+                lessico4: ["usura", "rimozione progressiva", "durezza", "tenacità", "finitura delle superfici", "pressione", "velocità"],
+                rispostaModello: "L'usura è la rimozione progressiva di materiale dalla superficie di un solido causata da un'azione meccanica. Dipende dalle caratteristiche del materiale (natura, durezza, tenacità e finitura superficiale) e dalle condizioni operative (temperatura, ambiente orale, pressione e velocità di sfregamento).",
+                lab: "Un restauro troppo duro e ruvido può consumare per usura i denti naturali antagonisti!"
+            },
+            {
+                id: 46, ud: 4,
+                domanda: "Spiega la differenza tra usura adesiva e usura abrasiva, facendo esempi legati all'ambito dentale.",
+                concetti: [
+                    { label: "Usura adesiva: contatto diretto tra le asperità superficiali di due solidi", keys: ["adesiva", "contatto diretto", "asperità", "due solidi", "sfregamento"] },
+                    { label: "Usura abrasiva: presenza di particelle dure esogene tra i due corpi", keys: ["abrasiva", "particelle dure", "esogene", "esterne"] },
+                    { label: "Esempi dentali: masticazione (adesiva/abrasiva) e spazzolini/paste dentali (abrasiva)", keys: ["masticazione", "spazzolini", "paste dentali", "dentifricio", "pulizia"] }
+                ],
+                lessico3: ["usura adesiva", "usura abrasiva", "particelle dure", "spazzolini", "paste dentali"],
+                lessico4: ["usura adesiva", "asperità superficiali", "usura abrasiva", "particelle dure esogene", "masticazione", "paste dentali"],
+                rispostaModello: "L'usura adesiva è determinata dal contatto diretto tra le asperità superficiali di due solidi che sfregano tra loro (es. contatto dente-dente nella masticazione). L'usura abrasiva si verifica invece quando tra i due corpi sono presenti particelle dure esterne (esogene), come avviene durante la pulizia con spazzolini e paste dentali abrasive o masticando cibi duri.",
+                lab: "Le resine acriliche dei denti artificiali hanno una resistenza all'usura abrasiva molto inferiore rispetto alla ceramica."
+            },
+            {
+                id: 47, ud: 4,
+                domanda: "Che cos'è lo scorrimento viscoso, quali materiali dentali lo presentano e perché è indesiderato?",
+                concetti: [
+                    { label: "Deformazione continua nel tempo a data temperatura sotto carico costante", keys: ["deformazione continua", "temperatura", "carico costante", "tempo"] },
+                    { label: "Materiali interessati: cere, paste termoplastiche, resine, amalgami", keys: ["cere", "paste termoplastiche", "resine", "amalgami"] },
+                    { label: "Indesiderato perché provoca alterazioni dimensionali", keys: ["alterazioni dimensionali", "indesiderati", "imprecisione", "cambia forma"] }
+                ],
+                lessico3: ["scorrimento viscoso", "carico costante", "cere", "resine", "amalgami"],
+                lessico4: ["scorrimento viscoso", "deformazione continua", "carico costante", "paste termoplastiche", "amalgami", "alterazioni dimensionali"],
+                rispostaModello: "Lo scorrimento viscoso è la deformazione continua e lenta che un materiale subisce a una certa temperatura sotto l'azione di un carico costante. In ambito dentale interessa cere, paste termoplastiche, resine e amalgami. È un fenomeno indesiderato perché comporta alterazioni dimensionali che compromettono la precisione del manufatto.",
+                lab: "Un modellato in cera lasciato vicino a una fonte di calore o sotto peso si deforma per scorrimento viscoso."
+            },
+            {
+                id: 48, ud: 4,
+                domanda: "Qual è la differenza concettuale tra resilienza e tenacità?",
+                concetti: [
+                    { label: "Resilienza: resistenza all'urto (sollecitazione dinamica rapida)", keys: ["resilienza", "urto", "dinamica", "rapida", "colpo"] },
+                    { label: "Tenacità: energia assorbita in campo plastico prima di rompersi", keys: ["tenacità", "energia", "plastico", "plastiche", "area sottesa"] }
+                ],
+                lessico3: ["resilienza", "urto", "tenacità", "energia"],
+                lessico4: ["resilienza", "sollecitazione dinamica", "urto", "tenacità", "deformazioni plastiche", "area sottesa"],
+                rispostaModello: "La resilienza misura la capacità di resistere a un urto improvviso (sollecitazione dinamica, come mordere un nocciolo nel cibo), mentre la tenacità misura la quantità totale di energia che il materiale riesce ad assorbire deformandosi plasticamente prima di rompersi in una sollecitazione graduale.",
+                lab: "Un materiale può essere tenace a trazione lenta ma fragile all'urto se non ha sufficiente resilienza."
+            },
+            {
+                id: 49, ud: 4,
+                domanda: "Perché una protesi con superficie porosa o mal lucidata è più soggetta sia ad usura sia a rottura per fatica?",
+                concetti: [
+                    { label: "Le porosità e i graffi agiscono da intagli (concentrazione tensioni -> fatica)", keys: ["intagli", "concentrazione", "fatica", "fessure", "porosità"] },
+                    { label: "La ruvidità aumenta le asperità superficiali e l'attrito (usura)", keys: ["finitura", "asperità", "usura", "ruvidità", "consumo"] }
+                ],
+                lessico3: ["porosità", "finitura", "intagli", "fatica", "usura"],
+                lessico4: ["intagli endogeni", "intagli esogeni", "concentrazione delle tensioni", "rottura per fatica", "asperità superficiali", "usura adesiva"],
+                rispostaModello: "Perché le porosità e i graffi superficiali fungono da intagli endogeni ed esogeni, causando concentrazione delle tensioni e innescando cricche che portano a rottura per fatica. Contemporaneamente, una cattiva finitura aumenta le asperità superficiali, accelerando i fenomeni di usura adesiva e abrasiva.",
+                lab: "La lucidatura a specchio in laboratorio non è solo estetica, ma una necessità meccanica e biologica."
+            },
+            {
+                id: 50, ud: 4,
+                domanda: "Sintesi finale: quali proprietà meccaniche deve avere una lega metallica ideale per la sottostruttura di un ponte dentale?",
+                concetti: [
+                    { label: "Alto Modulo di Young E (rigidità per non flettere e non rompere la ceramica)", keys: ["Modulo di Young", "rigidità", "rigida", "flessione", "ceramica"] },
+                    { label: "Elevato carico Rp (per non deformarsi plasticamente in bocca)", keys: ["Rp", "limite elastico", "scostamento", "non deformarsi"] },
+                    { label: "Buona resistenza a fatica e durezza adeguata", keys: ["fatica", "durezza", "usura"] }
+                ],
+                lessico3: ["Modulo di Young", "rigidità", "Rp", "flessione", "fatica"],
+                lessico4: ["Modulo di Young", "rigidità", "Rp0,2", "flessione", "connettori", "resistenza a fatica", "ceramica"],
+                rispostaModello: "Una lega ideale per ponte dentale deve avere: un elevato Modulo di Young (E) per garantire grande rigidità ed evitare flessioni che spaccherebbero la ceramica; un alto carico unitario Rp per resistere ai carichi masticatori senza deformazioni plastiche; un'ottima resistenza a fatica per durare milioni di cicli masticatori.",
+                lab: "Questa sintesi unisce tutte e quattro le Unità Didattiche del Modulo 4 nella pratica quotidiana dell'odontotecnico."
+            }
+        ];
+
+        /* =====================================================================
+           2. STATO DELL'APPLICAZIONE
+           ===================================================================== */
+        let schoolYear = 3; // 3 = Base/Intermedio, 4 = Avanzato
+        let filteredDeck = [...questionsDeck];
+        let usedQuestionIds = new Set();
+        let currentQuestion = null;
+
+        // Timer
+        let thinkSecondsLeft = 30;
+        let answerSecondsLeft = 300;
+        let activeInterval = null;
+        let currentPhase = 'idle'; // 'idle' | 'thinking' | 'answering' | 'finished'
+
+        // Microfono (Web Speech API)
+        let recognition = null;
+        let isRecording = false;
+        let finalTranscriptBuffer = "";
+
+        // Storico sessione
+        let sessionHistory = [];
+
+        /* =====================================================================
+           3. ACCESSIBILITÀ (DSA FONT + SINTESI VOCALE TTS)
+           ===================================================================== */
+        function toggleDyslexiaMode() {
+            const body = document.body;
+            const btn = document.getElementById('btn-dyslexia');
+            const active = body.classList.toggle('dyslexia-mode');
+            btn.setAttribute('aria-pressed', active);
+            btn.classList.toggle('bg-amber-500', active);
+            btn.classList.toggle('text-slate-950', active);
+            btn.classList.toggle('bg-slate-800', !active);
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            stopTTS();
+            const utt = new SpeechSynthesisUtterance(text);
+            utt.lang = 'it-IT';
+            utt.rate = 0.92;
+            const stopBtn = document.getElementById('btn-stop-tts');
+            stopBtn.classList.remove('hidden');
+            utt.onend = () => stopBtn.classList.add('hidden');
+            window.speechSynthesis.speak(utt);
+        }
+
+        function stopTTS() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.getElementById('btn-stop-tts').classList.add('hidden');
+        }
+
+        function readCurrentQuestion() {
+            if (!currentQuestion) return;
+            speakText(`Domanda dell'Unità Didattica ${currentQuestion.ud}. ${currentQuestion.domanda}`);
+        }
+
+        function readModelAnswer() {
+            if (!currentQuestion) return;
+            speakText(`Risposta modello. ${currentQuestion.rispostaModello}`);
+        }
+
+        /* =====================================================================
+           4. SELETTORE ANNO SCOLASTICO (3° vs 4° ANNO) & FILTRO MAZZO
+           ===================================================================== */
+        function setSchoolYear(year) {
+            schoolYear = year;
+            const b3 = document.getElementById('btn-year-3');
+            const b4 = document.getElementById('btn-year-4');
+            const yearBadge = document.getElementById('q-year-badge');
+            const hint = document.getElementById('year-hint');
+
+            if (year === 3) {
+                b3.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition";
+                b4.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+                yearBadge.textContent = "Valutazione tarata su: 3° Anno";
+                yearBadge.className = "bg-amber-100 text-amber-900 font-bold text-xs px-3 py-1 rounded-full";
+                hint.innerHTML = `<i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i><strong>Obiettivo 3° Anno:</strong> Spiega con parole chiare il concetto fisico di base e fai un collegamento con il laboratorio odontotecnico.`;
+            } else {
+                b4.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow transition";
+                b3.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+                yearBadge.textContent = "Valutazione tarata su: 4° Anno (Rigore Scientifico)";
+                yearBadge.className = "bg-emerald-100 text-emerald-900 font-bold text-xs px-3 py-1 rounded-full";
+                hint.innerHTML = `<i class="fa-solid fa-graduation-cap text-emerald-600 mr-1"></i><strong>Obiettivo 4° Anno:</strong> Usa una terminologia scientifica rigorosa, cita sigle, unità di misura o formule (es. Rp, E, HK, HV, freccia) e spiega il perché meccanico.`;
+            }
+        }
+
+        function changeFilter() {
+            const val = document.getElementById('ud-filter').value;
+            if (val === 'all') {
+                filteredDeck = [...questionsDeck];
+            } else {
+                const udNum = parseInt(val);
+                filteredDeck = questionsDeck.filter(q => q.ud === udNum);
+            }
+            usedQuestionIds.clear();
+            document.getElementById('deck-count').textContent = filteredDeck.length;
+            drawNewQuestion();
+        }
+
+        function drawNewQuestion() {
+            stopTTS();
+            stopMicrophone();
+            clearTimers();
+
+            let available = filteredDeck.filter(q => !usedQuestionIds.has(q.id));
+            if (available.length === 0) {
+                usedQuestionIds.clear();
+                available = [...filteredDeck];
+            }
+
+            const randomIndex = Math.floor(Math.random() * available.length);
+            currentQuestion = available[randomIndex];
+            usedQuestionIds.add(currentQuestion.id);
+
+            // Aggiorna UI Domanda
+            document.getElementById('q-counter').textContent = `${usedQuestionIds.size}/${filteredDeck.length}`;
+            document.getElementById('q-ud-badge').textContent = `U.D. ${currentQuestion.ud} • Domanda #${currentQuestion.id}`;
+            document.getElementById('question-text').textContent = currentQuestion.domanda;
+
+            // Reset workspace e nascondi valutazione precedente
+            document.getElementById('evaluation-panel').classList.add('hidden');
+            clearTranscript();
+            resetTimersUI();
+
+            // Avvia automaticamente la fase di riflessione di 30 secondi
+            startThinkingPhase();
+        }
+
+        function retryCurrentQuestion() {
+            stopTTS();
+            stopMicrophone();
+            clearTimers();
+            document.getElementById('evaluation-panel').classList.add('hidden');
+            clearTranscript();
+            resetTimersUI();
+            startThinkingPhase();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =====================================================================
+           5. GESTIONE DOPPIO TIMER (30s RIFLESSIONE -> 5:00 RISPOSTA)
+           ===================================================================== */
+        function clearTimers() {
+            if (activeInterval) {
+                clearInterval(activeInterval);
+                activeInterval = null;
+            }
+        }
+
+        function resetTimersUI() {
+            thinkSecondsLeft = 30;
+            answerSecondsLeft = 300;
+            currentPhase = 'idle';
+
+            document.getElementById('think-timer-display').textContent = "00:30";
+            document.getElementById('think-progress').style.width = "100%";
+            document.getElementById('think-status').textContent = "Prepara mentalmente i punti chiave...";
+
+            document.getElementById('answer-timer-display').textContent = "05:00";
+            document.getElementById('answer-progress').style.width = "100%";
+            document.getElementById('answer-progress').className = "bg-emerald-600 h-2.5 rounded-full transition-all duration-500";
+            document.getElementById('answer-status').textContent = "In attesa della fine riflessione";
+
+            const thinkCard = document.getElementById('phase-think-card');
+            const answerCard = document.getElementById('phase-answer-card');
+            thinkCard.className = "p-4 rounded-2xl border-2 border-amber-400 bg-amber-50/70 transition";
+            answerCard.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-75 transition";
+            document.getElementById('btn-skip-think').classList.remove('hidden');
+        }
+
+        function startThinkingPhase() {
+            clearTimers();
+            resetTimersUI();
+            currentPhase = 'thinking';
+
+            activeInterval = setInterval(() => {
+                thinkSecondsLeft--;
+                const secStr = thinkSecondsLeft < 10 ? `0${thinkSecondsLeft}` : `${thinkSecondsLeft}`;
+                document.getElementById('think-timer-display').textContent = `00:${secStr}`;
+                document.getElementById('think-progress').style.width = `${(thinkSecondsLeft / 30) * 100}%`;
+
+                if (thinkSecondsLeft <= 0) {
+                    startAnswerPhase();
+                }
+            }, 1000);
+        }
+
+        function startAnswerPhase() {
+            clearTimers();
+            currentPhase = 'answering';
+
+            // Aggiorna grafica delle due schede timer
+            const thinkCard = document.getElementById('phase-think-card');
+            const answerCard = document.getElementById('phase-answer-card');
+            thinkCard.className = "p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-60 transition";
+            document.getElementById('think-status').textContent = "Riflessione completata!";
+            document.getElementById('btn-skip-think').classList.add('hidden');
+
+            answerCard.className = "p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 transition";
+            document.getElementById('answer-status').textContent = "Tempo in corso: esponi la tua risposta!";
+
+            // Tenta di attivare automaticamente il microfono se non già attivo
+            if (!isRecording) {
+                toggleMicrophone(true);
+            }
+
+            activeInterval = setInterval(() => {
+                answerSecondsLeft--;
+                const mins = Math.floor(answerSecondsLeft / 60);
+                const secs = answerSecondsLeft % 60;
+                const minStr = mins < 10 ? `0${mins}` : `${mins}`;
+                const secStr = secs < 10 ? `0${secs}` : `${secs}`;
+
+                document.getElementById('answer-timer-display').textContent = `${minStr}:${secStr}`;
+                const pct = (answerSecondsLeft / 300) * 100;
+                const prog = document.getElementById('answer-progress');
+                prog.style.width = `${pct}%`;
+
+                if (answerSecondsLeft <= 60) {
+                    prog.className = "bg-amber-500 h-2.5 rounded-full transition-all duration-500";
+                }
+                if (answerSecondsLeft <= 0) {
+                    clearTimers();
+                    stopMicrophone();
+                    document.getElementById('answer-status').textContent = "Tempo scaduto! Valutazione avviata.";
+                    evaluateOralAnswer();
+                }
+            }, 1000);
+        }
+
+        /* =====================================================================
+           6. MICROFONO (WEB SPEECH API) + SINCRONIZZAZIONE DETTATURA TASTIERA
+           ===================================================================== */
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return null;
+
+            const rec = new SpeechRecognition();
+            rec.lang = 'it-IT';
+            rec.continuous = true;
+            rec.interimResults = true;
+
+            rec.onstart = () => {
+                isRecording = true;
+                updateMicUI(true);
+                hideMicNotice();
+            };
+
+            rec.onresult = (event) => {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscriptBuffer += event.results[i][0].transcript + ' ';
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                const textarea = document.getElementById('student-transcript');
+                textarea.value = (finalTranscriptBuffer + interimTranscript).trim();
+                updateWordCount();
+            };
+
+            rec.onerror = (event) => {
+                isRecording = false;
+                updateMicUI(false);
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                    showMicNotice("Il browser ha bloccato l'accesso diretto al microfono. Nessun problema: tocca il riquadro di testo qui sotto e usa il <strong>tasto microfono della tua tastiera</strong> per dettare la risposta!");
+                } else if (event.error !== 'aborted') {
+                    showMicNotice("Microfono in pausa. Puoi riattivarlo oppure usare direttamente il microfono della tastiera nel riquadro di testo.");
+                }
+            };
+
+            rec.onend = () => {
+                if (isRecording) {
+                    // Riavvia automaticamente se l'utente non ha premuto Stop
+                    try { rec.start(); } catch (e) { isRecording = false; updateMicUI(false); }
+                } else {
+                    updateMicUI(false);
+                }
+            };
+
+            return rec;
+        }
+
+        function toggleMicrophone(silentAuto = false) {
+            if (isRecording) {
+                stopMicrophone();
+                return;
+            }
+
+            // Salva ciò che l'utente potrebbe aver già scritto/dettato con la tastiera
+            finalTranscriptBuffer = document.getElementById('student-transcript').value.trim();
+            if (finalTranscriptBuffer.length > 0) finalTranscriptBuffer += ' ';
+
+            if (!recognition) {
+                recognition = initSpeechRecognition();
+            }
+
+            if (!recognition) {
+                if (!silentAuto) {
+                    showMicNotice("Questo browser non supporta il microfono diretto. Usa il <strong>microfono della tastiera</strong> cliccando dentro l'area di testo!");
+                }
+                return;
+            }
+
+            try {
+                recognition.start();
+                if (currentPhase === 'thinking') {
+                    startAnswerPhase();
+                }
+            } catch (err) {
+                if (!silentAuto) {
+                    showMicNotice("Per dettare la risposta, tocca l'area di testo e usa il microfono della tastiera.");
+                }
+            }
+        }
+
+        function stopMicrophone() {
+            isRecording = false;
+            if (recognition) {
+                try { recognition.stop(); } catch (e) {}
+            }
+            updateMicUI(false);
+        }
+
+        function updateMicUI(recording) {
+            const btn = document.getElementById('btn-mic-toggle');
+            const icon = document.getElementById('mic-icon');
+            const text = document.getElementById('mic-btn-text');
+            const badge = document.getElementById('mic-live-badge');
+
+            if (recording) {
+                btn.className = "flex items-center gap-2.5 px-5 py-3 rounded-xl font-bold text-sm sm:text-base bg-rose-600 hover:bg-rose-700 text-white shadow transition";
+                icon.className = "fa-solid fa-stop";
+                text.textContent = "Ferma Microfono";
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            } else {
+                btn.className = "flex items-center gap-2.5 px-5 py-3 rounded-xl font-bold text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white shadow transition";
+                icon.className = "fa-solid fa-microphone";
+                text.textContent = "Attiva Microfono";
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+        }
+
+        function showMicNotice(htmlMsg) {
+            const el = document.getElementById('mic-notice');
+            el.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i>${htmlMsg}`;
+            el.classList.remove('hidden');
+        }
+
+        function hideMicNotice() {
+            document.getElementById('mic-notice').classList.add('hidden');
+        }
+
+        function clearTranscript() {
+            finalTranscriptBuffer = "";
+            document.getElementById('student-transcript').value = "";
+            updateWordCount();
+        }
+
+        document.getElementById('student-transcript').addEventListener('input', () => {
+            finalTranscriptBuffer = document.getElementById('student-transcript').value;
+            updateWordCount();
+        });
+
+        function updateWordCount() {
+            const text = document.getElementById('student-transcript').value.trim();
+            const count = text === "" ? 0 : text.split(/\s+/).length;
+            document.getElementById('word-count').textContent = `Parole pronunciate: ${count}`;
+        }
+
+        /* =====================================================================
+           7. MOTORE DI VALUTAZIONE DIDATTICA (CONTENUTI + LESSICO 3° / 4° ANNO)
+           ===================================================================== */
+        function normalizeText(str) {
+            return str.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()°]/g, " ");
+        }
+
+        function evaluateOralAnswer() {
+            stopMicrophone();
+            clearTimers();
+            currentPhase = 'finished';
+
+            const rawAnswer = document.getElementById('student-transcript').value.trim();
+            if (rawAnswer.length < 5) {
+                showMicNotice("Non hai ancora registrato o scritto una risposta! Attiva il microfono o detta con la tastiera prima di valutare.");
+                return;
+            }
+            hideMicNotice();
+
+            const normAnswer = " " + normalizeText(rawAnswer) + " ";
+            const wordCount = rawAnswer.split(/\s+/).length;
+
+            // 1. Valutazione Concetti Chiave
+            let hitConcepts = 0;
+            const conceptsResults = currentQuestion.concetti.map(c => {
+                const matched = c.keys.some(k => {
+                    const nk = normalizeText(k).trim();
+                    return normAnswer.includes(" " + nk) || normAnswer.includes(nk);
+                });
+                if (matched) hitConcepts++;
+                return { label: c.label, matched };
+            });
+
+            const contentRatio = hitConcepts / currentQuestion.concetti.length;
+            const contentPct = Math.round(contentRatio * 100);
+
+            // 2. Valutazione Lessico Scientifico (diverso tra 3° e 4° anno!)
+            const targetLexicon = schoolYear === 3 ? currentQuestion.lessico3 : currentQuestion.lessico4;
+            const hitTerms = [];
+            const missTerms = [];
+
+            targetLexicon.forEach(term => {
+                const nt = normalizeText(term).trim();
+                if (normAnswer.includes(nt)) {
+                    hitTerms.push(term);
+                } else {
+                    missTerms.push(term);
+                }
+            });
+
+            const lexiconRatio = targetLexicon.length > 0 ? (hitTerms.length / targetLexicon.length) : 1;
+            const lexiconPct = Math.round(lexiconRatio * 100);
+
+            // 3. Calcolo Voto in Decimi calibrato su 3° vs 4° Anno
+            // Al 3° anno: 70% Contenuti + 25% Lessico + 5% Articolazione discorso
+            // Al 4° anno: 55% Contenuti + 40% Lessico Scientifico Avanzato + 5% Articolazione
+            const articulationBonus = wordCount >= 18 ? 1.0 : (wordCount / 18);
+            let weightedScore;
+            if (schoolYear === 3) {
+                weightedScore = (contentRatio * 0.70) + (lexiconRatio * 0.25) + (articulationBonus * 0.05);
+            } else {
+                weightedScore = (contentRatio * 0.55) + (lexiconRatio * 0.40) + (articulationBonus * 0.05);
+            }
+
+            // Scala da 4.0 a 10.0 con arrotondamento al mezzo punto
+            let rawGrade = 4.0 + (weightedScore * 6.0);
+            let finalGrade = Math.round(rawGrade * 2) / 2;
+            if (finalGrade > 10) finalGrade = 10;
+
+            renderEvaluationUI({
+                finalGrade,
+                contentPct,
+                lexiconPct,
+                conceptsResults,
+                hitTerms,
+                missTerms
+            });
+        }
+
+        function renderEvaluationUI(res) {
+            const panel = document.getElementById('evaluation-panel');
+            panel.classList.remove('hidden');
+
+            document.getElementById('eval-year-label').textContent = schoolYear === 3 ? "3° ANNO (BASE)" : "4° ANNO (AVANZATO)";
+            document.getElementById('final-grade').textContent = `${res.finalGrade.toFixed(1)} / 10`;
+
+            const gradeBox = document.getElementById('grade-box');
+            const summaryMsg = document.getElementById('eval-summary-msg');
+
+            if (res.finalGrade >= 8) {
+                gradeBox.className = "bg-emerald-600 text-white px-6 py-4 rounded-2xl text-center shadow shrink-0";
+                summaryMsg.textContent = schoolYear === 3
+                    ? "Esposizione molto chiara e sicura! Hai centrato i concetti del Modulo 4."
+                    : "Esposizione rigorosa da 4° anno: contenuti solidi e ottima padronanza del lessico tecnico!";
+            } else if (res.finalGrade >= 6) {
+                gradeBox.className = "bg-amber-500 text-white px-6 py-4 rounded-2xl text-center shadow shrink-0";
+                summaryMsg.textContent = schoolYear === 3
+                    ? "Buona base! Prova a completare i concetti mancanti e ad aggiungere qualche parola tecnica in più."
+                    : "Risposta sufficiente, ma per un voto alto al 4° anno devi essere più preciso con sigle, formule e termini scientifici.";
+            } else {
+                gradeBox.className = "bg-rose-600 text-white px-6 py-4 rounded-2xl text-center shadow shrink-0";
+                summaryMsg.textContent = "Risposta ancora incompleta. Leggi bene i concetti chiave e la risposta modello qui sotto, poi riprova!";
+            }
+
+            // Barre percentuali
+            document.getElementById('score-content-pct').textContent = `${res.contentPct}%`;
+            document.getElementById('bar-content').style.width = `${res.contentPct}%`;
+
+            document.getElementById('score-lexicon-pct').textContent = `${res.lexiconPct}%`;
+            document.getElementById('bar-lexicon').style.width = `${res.lexiconPct}%`;
+
+            // Dettaglio concetti
+            const conceptsEl = document.getElementById('concepts-feedback');
+            conceptsEl.innerHTML = res.conceptsResults.map(c => `
+                <div class="flex items-start gap-2 ${c.matched ? 'text-emerald-800' : 'text-rose-800'}">
+                    <i class="fa-solid ${c.matched ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-500'} mt-1"></i>
+                    <span class="font-medium">${c.label}</span>
+                </div>
+            `).join('');
+
+            // Badge Lessico
+            const hitEl = document.getElementById('lexicon-hit-badges');
+            hitEl.innerHTML = res.hitTerms.length > 0
+                ? res.hitTerms.map(t => `<span class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-lg text-xs font-bold">${t}</span>`).join('')
+                : `<span class="text-xs text-slate-500 italic">Nessun termine specifico rilevato</span>`;
+
+            const missEl = document.getElementById('lexicon-miss-badges');
+            missEl.innerHTML = res.missTerms.length > 0
+                ? res.missTerms.map(t => `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg text-xs font-bold">+ ${t}</span>`).join('')
+                : `<span class="text-xs text-emerald-700 font-bold">Hai usato tutti i termini chiave attesi!</span>`;
+
+            // Risposta modello e lab
+            document.getElementById('model-answer-text').textContent = currentQuestion.rispostaModello;
+            document.getElementById('lab-connection-text').textContent = currentQuestion.lab;
+
+            // Salva nello storico
+            sessionHistory.unshift({
+                id: currentQuestion.id,
+                ud: currentQuestion.ud,
+                domanda: currentQuestion.domanda,
+                grade: res.finalGrade.toFixed(1),
+                year: schoolYear
+            });
+            renderHistory();
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderHistory() {
+            const sec = document.getElementById('history-section');
+            const list = document.getElementById('history-list');
+            if (sessionHistory.length === 0) return;
+
+            sec.classList.remove('hidden');
+            list.innerHTML = sessionHistory.map(item => `
+                <div class="py-3 flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-700">U.D. ${item.ud} • ${item.year}° Anno</span>
+                        <p class="font-medium text-slate-800">${item.domanda}</p>
+                    </div>
+                    <span class="shrink-0 font-bold px-3 py-1.5 rounded-xl text-sm ${parseFloat(item.grade) >= 6 ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                        ${item.grade} / 10
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // Avvio iniziale
+        window.onload = function() {
+            drawNewQuestion();
+        };
+    </script>
+</body>
+</html>

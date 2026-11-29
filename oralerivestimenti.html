@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OdontoOral Coach - 4° Anno: Materiali da Rivestimento</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-main: #f4f7f9;
+            --bg-card: #ffffff;
+            --primary: #0f766e;
+            --primary-light: #ccfbf1;
+            --secondary: #1e40af;
+            --secondary-light: #dbeafe;
+            --accent: #b45309;
+            --accent-light: #fef3c7;
+            --danger: #b91c1c;
+            --danger-light: #fee2e2;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            --line-height: 1.6;
+            --letter-spacing: normal;
+        }
+
+        body.dsa-mode {
+            --bg-main: #fdfbf7;
+            --bg-card: #fffdf9;
+            --text-main: #1a1a1a;
+            --font-family: 'Atkinson Hyperlegible', Verdana, sans-serif;
+            --line-height: 1.85;
+            --letter-spacing: 0.04em;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: var(--line-height);
+            letter-spacing: var(--letter-spacing);
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .title-group h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .title-group p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .badge-4anno {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-dsa {
+            background: var(--accent-light);
+            color: var(--accent);
+            border-color: #f59e0b;
+        }
+
+        .btn-dsa.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #115e59;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #1e3a8a;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text-main);
+            border-color: var(--border);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: #f1f5f9;
+        }
+
+        .btn-mic {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-color: #ef4444;
+        }
+
+        .btn-mic.recording {
+            background: var(--danger);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        select {
+            font-family: inherit;
+            font-size: 0.95rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: white;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .question-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .topic-tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 8px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 14px 0 20px 0;
+            color: var(--text-main);
+        }
+
+        .timers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .timer-box {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .timer-box.active-prep {
+            border-color: #f59e0b;
+            background: var(--accent-light);
+        }
+
+        .timer-box.active-speak {
+            border-color: var(--secondary);
+            background: var(--secondary-light);
+        }
+
+        .timer-header {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .timer-display {
+            font-size: 2.1rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 10px;
+        }
+
+        .answer-area label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .hint-box {
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            line-height: inherit;
+            letter-spacing: inherit;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            resize: vertical;
+            margin-bottom: 14px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .status-msg {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .result-card {
+            display: none;
+            border-color: var(--primary);
+        }
+
+        .result-card.visible {
+            display: block;
+        }
+
+        .score-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--primary-light);
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            gap: 16px;
+        }
+
+        .score-number {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .feedback-section {
+            margin-bottom: 18px;
+        }
+
+        .feedback-section h3 {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .kw-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .kw-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .kw-found {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .kw-missing {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .model-answer-box {
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .question-text { font-size: 1.15rem; }
+            .timer-display { font-size: 1.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="title-group">
+            <h1>OdontoOral Coach <span class="badge-4anno">4° ANNO • ODONTOTECNICO</span></h1>
+            <p>Simulatore d'interrogazione orale • <strong>Modulo 4: Materiali da Rivestimento</strong></p>
+        </div>
+        <div class="controls-bar">
+            <button id="toggleDsaBtn" class="btn-dsa" onclick="toggleDSA()">
+                👁️ Font DSA: OFF
+            </button>
+        </div>
+    </header>
+
+    <div class="card">
+        <div class="filter-row">
+            <div>
+                <label for="topicFilter" style="font-weight:700; margin-right:8px;">Argomento:</label>
+                <select id="topicFilter" onchange="filterQuestions()">
+                    <option value="ALL">Tutti gli argomenti (50 domande)</option>
+                    <option value="1. Finalità, Requisiti e Classificazione Generale">1. Finalità, Requisiti e Classificazione Generale</option>
+                    <option value="2. Rivestimenti a Legante Gessoso: Composizione e Presa">2. Rivestimenti a Legante Gessoso: Composizione e Presa</option>
+                    <option value="3. Espansioni, Preriscaldamento e Silice">3. Espansioni, Preriscaldamento e Silice</option>
+                    <option value="4. Rivestimenti a Legante Fosfatico">4. Rivestimenti a Legante Fosfatico</option>
+                    <option value="5. Rivestimenti a Legante Siliceo (Etilsilicato)">5. Rivestimenti a Legante Siliceo (Etilsilicato)</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="nextQuestion()">
+                🔄 Cambia Domanda
+            </button>
+        </div>
+
+        <div class="question-meta">
+            <span id="questionTopic" class="topic-tag">Argomento</span>
+            <span id="questionCounter" style="font-weight:700; color:var(--text-muted);">Domanda 1 di 50</span>
+        </div>
+
+        <div id="questionText" class="question-text">
+            Caricamento domanda...
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <button class="btn-outline" onclick="speakText(currentQuestion.q)">
+                🔊 Ascolta la domanda
+            </button>
+            <button class="btn-outline" onclick="stopSpeech()">
+                ⏹️ Stop audio
+            </button>
+        </div>
+
+        <div class="timers-grid">
+            <div id="prepBox" class="timer-box active-prep">
+                <div>
+                    <div class="timer-header">1. Tempo di Riflessione (30s)</div>
+                    <div id="prepTimerDisplay" class="timer-display">00:30</div>
+                </div>
+                <button id="skipPrepBtn" class="btn-secondary" onclick="startSpeakingPhase()">
+                    ▶️ Rispondo subito
+                </button>
+            </div>
+
+            <div id="speakBox" class="timer-box">
+                <div>
+                    <div class="timer-header">2. Esposizione Orale (Max 5 min)</div>
+                    <div id="speakTimerDisplay" class="timer-display">05:00</div>
+                </div>
+                <div style="font-size:0.85rem; color:var(--text-muted);">
+                    Esponi con lessico chimico-tecnico da 4° anno
+                </div>
+            </div>
+        </div>
+
+        <div class="answer-area">
+            <label for="studentAnswer">La tua risposta (trascritta dal microfono o dettata da tastiera):</label>
+            <div class="hint-box">
+                💡 <strong>Come rispondere oralmente:</strong> Premi <strong>"Avvia Microfono"</strong> qui sotto per parlare direttamente al PC/tablet, oppure tocca il campo di testo e usa il <strong>microfono della tastiera</strong> del tuo dispositivo.
+            </div>
+            <textarea id="studentAnswer" placeholder="Premi 'Avvia Microfono' e inizia a esporre la tua risposta..."></textarea>
+
+            <div class="action-row">
+                <button id="micBtn" class="btn-mic" onclick="toggleMicrophone()">
+                    🎙️ Avvia Microfono
+                </button>
+                <button class="btn-primary" onclick="evaluateAnswer()">
+                    ✅ Valuta la mia Risposta
+                </button>
+                <button class="btn-outline" onclick="clearAnswer()">
+                    🗑️ Cancella testo
+                </button>
+                <span id="micStatus" class="status-msg"></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultCard" class="card result-card">
+        <div class="score-banner">
+            <div>
+                <div style="font-size:0.9rem; font-weight:700; text-transform:uppercase; color:var(--primary);">Valutazione Simulazione Orale (4° Anno)</div>
+                <div id="gradeComment" style="font-weight:600; margin-top:4px;">Ottima esposizione!</div>
+            </div>
+            <div class="score-number" id="scoreValue">8.5 / 10</div>
+        </div>
+
+        <div class="feedback-section">
+            <h3>📊 Analisi Contenuti e Lessico Tecnico</h3>
+            <p id="feedbackDetails"></p>
+        </div>
+
+        <div class="feedback-section">
+            <h3>✅ Termini tecnici utilizzati correttamente:</h3>
+            <div id="foundKeywords" class="kw-list"></div>
+        </div>
+
+        <div class="feedback-section">
+            <h3>⚠️ Concetti o termini chiave da integrare:</h3>
+            <div id="missingKeywords" class="kw-list"></div>
+        </div>
+
+        <div class="feedback-section">
+            <h3>🎓 Risposta Modello (dal Modulo 4):</h3>
+            <div class="model-answer-box">
+                <p id="modelAnswerText"></p>
+                <button class="btn-outline" style="margin-top:12px;" onclick="speakText(currentQuestion.model)">
+                    🔊 Ascolta la risposta modello
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const questionsDB = [
+    // 1. Finalità, Requisiti e Classificazione Generale (1-10)
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Quali sono le quattro finalità principali dei materiali da rivestimento in laboratorio odontotecnico?",
+        keywords: ["cera persa", "leghe", "ceramiche", "iniettate", "saldatura", "sostegno"],
+        model: "I materiali da rivestimento servono per preparare le forme refrattarie per la colata delle leghe dentali a cera persa, per la colata delle ceramiche a cera persa, per l'iniezione a caldo delle ceramiche pressofuse e per il sostegno delle parti metalliche durante le saldature."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Cosa si intende per 'messa in rivestimento' e quali sono i quattro stati di fornitura in commercio?",
+        keywords: ["messa in rivestimento", "cilindro", "polvere", "acqua distillata", "liquido", "due liquidi", "miscuglio fluido"],
+        model: "La messa in rivestimento è la colata del rivestimento fluido intorno al modellato in cera posto in un cilindro. In commercio si trova come: polvere da mescolare con acqua distillata; polvere con un liquido speciale; polvere con soluzione ottenuta unendo due liquidi; oppure miscuglio fluido pronto."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Elenca almeno sei requisiti fondamentali che deve possedere un buon materiale da rivestimento.",
+        keywords: ["porosi", "gas", "inerti", "espansione", "ritiro", "resistere", "smuffolatura", "dettagli"],
+        model: "Un buon materiale da rivestimento deve essere poroso (per far uscire i gas), chimicamente inerte verso la lega, dotato di adeguata espansione per compensare il ritiro metallico, termicamente stabile (non deve decomporsi), meccanicamente resistente alla colata, preciso nella riproduzione dei dettagli e facilmente frantumabile per la smuffolatura."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Perché la porosità è un requisito indispensabile per un materiale da rivestimento?",
+        keywords: ["porosità", "fuoriuscita", "gas", "colata", "lega"],
+        model: "La porosità è indispensabile perché permette la fuoriuscita dei gas e dell'aria presenti nella cavità dello stampo durante l'ingresso della lega fusa nella colata, evitando difetti di fusione o getti incompleti."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Che cos'è la smuffolatura e quale requisito del materiale da rivestimento la rende agevole?",
+        keywords: ["smuffolatura", "frantumabili", "recuperare", "getti"],
+        model: "La smuffolatura è l'operazione di rimozione del rivestimento dopo il raffreddamento per recuperare il getto metallico. Per agevolarla, il rivestimento deve essere facilmente frantumabile senza danneggiare il manufatto."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Qual è la composizione generale delle polveri dei materiali da rivestimento e che funzione ha ciascun componente?",
+        keywords: ["sostanza refrattaria", "quarzo", "cristobalite", "leganti", "indurire", "additivi"],
+        model: "Le polveri contengono: 1) una sostanza refrattaria (quarzo, cristobalite o loro miscele) per resistere alle alte temperature ed espandersi; 2) un legante che permette l'indurimento della massa; 3) degli additivi per regolare il tempo di presa, l'espansione o prevenire l'ossidazione."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Come si classificano i materiali da rivestimento in base al legante e quali sono le rispettive temperature massime di utilizzo?",
+        keywords: ["legante gessoso", "700", "legante fosfatico", "900", "legante siliceo", "1175"],
+        model: "In base al legante si distinguono: rivestimenti a legante gessoso (temperatura massima 700°C), rivestimenti a legante fosfatico (temperatura massima 900°C) e rivestimenti a legante siliceo o all'etilsilicato (temperatura massima 1175°C)."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Quali rivestimenti si usano per le leghe d'oro tradizionali e quali per le leghe ad alta temperatura di fusione (es. metallo-ceramica o leghe non nobili)?",
+        keywords: ["leghe d'oro", "gessoso", "alta temperatura", "fosfatico", "siliceo", "metallo ceramica", "non nobili"],
+        model: "Per le leghe d'oro tradizionali (fusione 850-1000°C) si usano i rivestimenti a legante gessoso. Per le leghe ad alta temperatura di fusione, come le leghe non nobili e le leghe nobili per metallo-ceramica, si usano i rivestimenti a legante fosfatico o siliceo."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Perché i rivestimenti a legante gessoso non sono adatti alla fusione di leghe per metallo-ceramica?",
+        keywords: ["700", "temperatura", "decomposizione", "anidride solforosa", "metallo ceramica"],
+        model: "Perché le leghe per metallo-ceramica fondono a temperature troppo elevate e richiedono preriscaldamenti superiori ai 700°C; oltre questa soglia il legante gessoso si contrae eccessivamente e si decompone liberando gas corrosivi."
+    },
+    {
+        topic: "1. Finalità, Requisiti e Classificazione Generale",
+        q: "Come si suddividono i rivestimenti a legante gessoso in Tipo 1, Tipo 2 e Tipo 3 secondo la normativa?",
+        keywords: ["Tipo 1", "espansione termica", "Tipo 2", "igroscopica", "Tipo 3", "scheletri", "resistenza"],
+        model: "Il Tipo 1 è per intarsi e corone con espansione termica; il Tipo 2 è per intarsi e corone con espansione igroscopica di presa; il Tipo 3 è per protesi totali o scheletrati, ha espansione termica ma richiede una resistenza meccanica minima superiore per sopportare la maggiore massa di lega fusa."
+    },
+
+    // 2. Rivestimenti a Legante Gessoso: Composizione e Presa (11-20)
+    {
+        topic: "2. Rivestimenti a Legante Gessoso: Composizione e Presa",
+        q: "Qual è la composizione percentuale tipica di un rivestimento a legante gessoso e quali additivi contiene?",
+        keywords: ["60%", "quarzo", "cristobalite", "35%", "gesso duro", "antiossidanti", "solfato di potassio", "acido borico"],
+        model: "Contiene circa il 60% di sostanza refrattaria (quarzo o cristobalite), circa il 35% di legante (gesso duro di tipo 3) e il 5% di additivi: antiossidanti, regolatori del tempo di presa (solfato di potassio) e sostanze per aumentare l'espansione termica (acido borico, cloruro di sodio, litio o potassio)."
+    },
+    {
+        topic: "2. Rivestimenti a Legante Gessoso: Composizione e Presa",
+        q: "Quali informazioni obbligatorie devono essere riportate sulla confezione di un materiale da rivestimento gessoso?",
+        keywords: ["classificazione", "espansione termica", "rapporto L/P", "temperatura", "preriscaldamento", "foderare"],
+        model: "La confezione deve indicare: classificazione del materiale, valori di espansione termica, rapporto liquido/polvere (L/P), temperatura massima della lega fusa, modalità di preriscaldamento ed eventuale materiale raccomandato per foderare il cilindro."
+    },
+    {
+        topic: "2. Rivestimenti a Legante Gessoso: Composizione e Presa",
+        q: "Come avviene la reazione di presa nei rivestimenti a legante gessoso e qual è il rapporto L/P tipico?",
+        keywords: ["acqua", "indurimento", "ingloba", "refrattario", "porosità", "0,30", "0,36"],
+        model: "Mescolando la polvere con acqua avviene l'idratazione del gesso (solfato di calcio emiidrato che diventa biidrato); durante l'indurimento la matrice cristallina del gesso ingloba le particelle refrattarie di silice. Il rapporto L/P tipico è 0,30 - 0,36."
+    },
+    {
+        topic: "2. Rivestimenti a Legante Gessoso: Composizione e Presa",
+        q: "Quali sono i tempi medi di miscelazione, lavorazione e presa di un rivestimento gessoso e con quale strumento si misura la presa?",
+        keywords: ["30-60 secondi", "2-6 minuti", "30 minuti", "ago di Vicat"],
+        model: "Il tempo di miscelazione (Tmix) è di 30-60 secondi, il tempo di lavorazione (Tlav) è di 2-6 minuti e il tempo di presa è di circa 30 minuti, determinato sperimentalmente mediante l'ago di Vicat."
+    },
+    {
+        topic: "2. Rivestimenti a Legante Gessoso: Composizione e Presa",
+        q: "Come influisce il rapporto L/P sulla porosità, sulla resistenza a compressione e sul rischio di sbavature nel getto?",
+        keywords: ["rapporto L/P", "porosità", "resistenza a compressione", "sbavature", "pressione"],
+        model: "Aumentando il rapporto L/P (più acqua) aumentano le porosità e diminuisce la resistenza a compressione del rivestimento. Una resistenza troppo bassa non sopporta la pressione della lega fusa sulle pareti dello stampo, causando il rischio di sbavature sul manufatto."
+    },
+    {
+        topic: "2. Rivestimenti a Legante Gessoso: Composizione e Presa",
+        q: "Qual è la causa chimico-fisica dell'espansione di presa all'aria nei rivestimenti gessosi e qual è il suo valore percentuale?",
+        keywords: ["interferenza", "cristalli di gesso", "silice", "0,3", "0,5%", "maggiore"],
+        model: "L'espansione di presa all'aria (pari allo 0,3 - 0,5%) si genera per l'interferenza meccanica di accrescimento dei cristalli di gesso tra loro e contro le particelle di silice, risultando superiore rispetto ai normali gessi per modelli."
+    },
+    {
+        topic: "2. Rivestimenti a Legante Gessoso: Composizione e Presa",
+        q: "Perché si fodera internamente il cilindro metallico e perché la fodera di carta deve essere isolata con vaselina?",
+        keywords: ["fodera", "carta", "fibra di vetro", "espansione", "vasellina", "assorba", "acqua", "semiigroscopica"],
+        model: "Il cilindro si fodera con carta o fibra di vetro per consentire la libera espansione radiale del rivestimento. La carta va isolata con vaselina affinché non assorba acqua dall'impasto alterando il rapporto L/P; se non isolata, il rivestimento può riassorbire acqua dalla fodera dando una espansione semiigroscopica."
+    },
+    {
+        topic: "2. Rivestimenti a Legante Gessoso: Composizione e Presa",
+        q: "Come influsce la finezza della polvere di silice sulla qualità superficiale del getto e sull'espansione?",
+        keywords: ["finezza", "particelle", "levigate", "superfici", "espansione"],
+        model: "Tanto più piccole e fini sono le particelle di SiO2, tanto più levigate risultano le pareti interne della forma refrattaria (e quindi la superficie del manufatto metallico colato) e tanto maggiore è l'espansione ottenuta."
+    },
+
+    // 3. Espansioni, Preriscaldamento e Silice (19-34)
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Che cos'è l'espansione igroscopica di presa e quale fenomeno fisico ne è alla base?",
+        keywords: ["igroscopica", "acqua", "infiltrazione capillare", "particelle di silice", "espansione maggiore"],
+        model: "L'espansione igroscopica è un'espansione di presa molto più elevata di quella all'aria che si verifica quando il rivestimento fa presa a contatto con l'acqua, a causa dell'infiltrazione capillare dell'acqua tra i cristalli di gesso e le particelle di silice."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Descrivi le due tecniche operative per ottenere l'espansione igroscopica di presa.",
+        keywords: ["immersione in acqua", "38°C", "aggiunta controllata", "quantitativo"],
+        model: "Le due tecniche sono: 1) Tecnica di immersione in acqua, dove il cilindro viene immerso in un bagno d'acqua a 38°C per tutto il periodo di presa; 2) Tecnica di aggiunta controllata di acqua, in cui si aggiunge sopra al cilindro un volume d'acqua esattamente misurato."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Quali fattori influenzano l'entità dell'espansione igroscopica nella tecnica di immersione in acqua?",
+        keywords: ["silice", "rapporto L/P", "tempo di mix", "momento immersione", "età rivestimento", "38°C"],
+        model: "L'espansione igroscopica aumenta se: il rivestimento ha maggiore contenuto di silice, il rapporto L/P è minore (impasto più denso), il tempo di miscelazione è maggiore, l'immersione avviene prima dell'inizio presa e il rivestimento è fresco (minore età). La temperatura del bagno (38°C) influenza invece la dilatazione della cera."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Quali sono i tre scopi principali del preriscaldamento del cilindro prima della colata?",
+        keywords: ["compensare il ritiro", "espansione termica", "allontanare la cera", "prematura solidificazione"],
+        model: "Il preriscaldamento serve per: a) compensare il ritiro della lega tramite l'espansione termica del rivestimento; b) eliminare completamente la cera per fusione e ossidazione; c) scaldare la forma per impedire una solidificazione prematura della lega fusa."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Che differenza c'è tra tecnica di colata ad alta temperatura e tecnica di colata a bassa temperatura nei rivestimenti gessosi?",
+        keywords: ["alta temperatura", "650", "700°C", "espansione termica", "bassa temperatura", "480°C", "igroscopica"],
+        model: "Nella tecnica ad alta temperatura (650-700°C) si sfrutta principalmente l'espansione termica del rivestimento per compensare il ritiro della lega. Nella tecnica a bassa temperatura (< 480°C) la compensazione si affida invece all'espansione igroscopica di presa."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Perché nella tecnica di colata a bassa temperatura (480°C) è necessario mantenere il cilindro in forno per almeno un'ora?",
+        keywords: ["480°C", "carbonio", "cera", "ossidato lentamente", "porosità", "un'ora", "difetti"],
+        model: "A 480°C l'ossidazione del carbonio residuo della cera avviene molto lentamente. Se non si mantiene il cilindro a 480°C per almeno un'ora, il carbonio ostruisce le porosità vicine alla cavità impedendo l'uscita dei gas e generando difetti inaccettabili nel getto."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Cosa accade chimicamente se un rivestimento a legante gessoso viene scaldato oltre i 700°C in presenza di carbonio residuo?",
+        keywords: ["700°C", "carbonio", "anidride solforosa", "SO2", "corrosivo", "rame", "argento", "solfuri", "fragile"],
+        model: "Oltre i 700°C, in presenza di carbonio (antiossidante o residuo di cera), il solfato di calcio reagisce liberando anidride solforosa (SO2), un gas molto corrosivo che attacca rame e argento della lega formando solfuri che rendono il manufatto fragile ed aggredibile."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Qual è l'unità strutturale della silice e quali sono le sue tre forme polimorfe con i relativi intervalli di stabilità?",
+        keywords: ["tetraedro", "quarzo", "870°C", "tridimite", "1470°C", "cristobalite", "1713°C"],
+        model: "L'unità strutturale è il tetraedro SiO4 con ossigeni condivisi tra due tetraedri. Le tre forme polimorfe sono: Quarzo (stabile fino a 870°C), Tridimite (tra 870°C e 1470°C) e Cristobalite (tra 1470°C e 1713°C, punto di fusione)."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Che differenza c'è tra trasformazioni di ricostruzione e trasformazioni di spostamento (inversioni) della silice?",
+        keywords: ["ricostruzione", "lente", "legami Si-O", "spostamento", "inversioni", "dilatazione", "densità"],
+        model: "Le trasformazioni di ricostruzione (es. da quarzo a tridimite) richiedono la rottura dei legami Si-O e sono molto lente. Le inversioni sono trasformazioni di spostamento rapide (varia solo l'angolo tra i tetraedri) che provocano una brusca dilatazione del materiale con diminuzione di densità."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Indica le temperature di inversione (forma alfa -> forma beta) di quarzo, tridimite e cristobalite.",
+        keywords: ["quarzo", "573°C", "tridimite", "105°C", "160°C", "cristobalite", "200", "270°C"],
+        model: "Le temperature di inversione sono: Quarzo alfa -> beta a 573°C; Tridimite alfa -> beta 1 a 105°C e beta 1 -> beta 2 a 160°C; Cristobalite alfa -> beta tra 200°C e 270°C."
+    },
+    {
+        topic: "3. Espansioni, Preriscaldamento e Silice",
+        q: "Confronta il comportamento in riscaldamento di un rivestimento gessoso a base di cristobalite rispetto a uno a base di quarzo.",
+        keywords: ["cristobalite", "230-250°C", "brusca espansione", "screpolature", "quarzo", "600°C"],
+        model: "I rivestimenti con cristobalite subiscono una brusca espansione già a 230-250°C (richiedendo attenzione nella fase iniziale per evitare screpolature) seguita da espansione lieve fino a 650°C. Quelli con quarzo hanno invece una lieve espansione iniziale e una brusca espansione intorno ai 600°C."
+    },
+
+    // 4. Rivestimenti a Legante Fosfatico (30-40)
+    {
+        topic: "4. Rivestimenti a Legante Fosfatico",
+        q: "Per quali leghe sono indicati i rivestimenti a legante fosfatico e perché si usano anche per gli scheletrati in lega non nobile?",
+        keywords: ["leghe nobili", "leghe non nobili", "protesi parziali rimovibili", "900°C", "resistenza meccanica"],
+        model: "I rivestimenti fosfatici sono ideali per leghe non nobili (es. cromo-cobalto per scheletrati di protesi parziali rimovibili) e leghe nobili ad alta fusione per metallo-ceramica, grazie all'elevata resistenza meccanica e alla temperatura massima di esercizio di 900°C."
+    },
+    {
+        topic: "4. Rivestimenti a Legante Fosfatico",
+        q: "Qual è la composizione della polvere e del liquido dei rivestimenti a legante fosfatico?",
+        keywords: ["cristobalite", "quarzo", "fosfato monoammonico", "ossido di magnesio", "silice colloidale", "acqua"],
+        model: "La polvere è composta da sostanza refrattaria (quarzo e/o cristobalite) e dal sistema legante formato da fosfato monoammonico (NH4H2PO4) e ossido di magnesio (MgO). Il liquido speciale fornito è una sospensione di silice colloidale in acqua."
+    },
+    {
+        topic: "4. Rivestimenti a Legante Fosfatico",
+        q: "Perché nei rivestimenti fosfatici non si deve usare la grafite come additivo quando si colano leghe non nobili o al palladio?",
+        keywords: ["grafite", "non nobili", "palladio", "carburi", "infragiliscono"],
+        model: "La grafite (carbonio) è controindicata con leghe non nobili o leghe nobili ad alto tenore di palladio perché ad alta temperatura reagisce formando carburi metallici che infragiliscono la lega."
+    },
+    {
+        topic: "4. Rivestimenti a Legante Fosfatico",
+        q: "Spiega la reazione di presa e le trasformazioni in riscaldamento dei rivestimenti a legante fosfatico.",
+        keywords: ["MgO", "fosfato monoammonico", "esotermica", "acqua di cristallizzazione", "MgP2O7", "900°C"],
+        model: "Durante la miscelazione avviene una reazione esotermica tra MgO e (NH4)H2PO4 che forma fosfato di magnesio e ammonio idrato, inglobando la silice. Col riscaldamento si libera acqua di cristallizzazione e si forma pirofosfato di magnesio (MgP2O7), che raggiunge la massima resistenza a 900°C."
+    },
+    {
+        topic: "4. Rivestimenti a Legante Fosfatico",
+        q: "Come si regola l'espansione nei rivestimenti fosfatici usando il liquido alla silice colloidale?",
+        keywords: ["silice colloidale", "diluito", "acqua", "maggiore espansione"],
+        model: "La silice colloidale facilita l'espansione della forma refrattaria: la massima espansione si ottiene utilizzando il liquido speciale puro (non diluito con acqua), mentre diluendolo con acqua distillata si riduce l'espansione per adattarla al ritiro della specifica lega."
+    },
+    {
+        topic: "4. Rivestimenti a Legante Fosfatico",
+        q: "Quali accorgimenti pratici si adottano nella lavorazione dei rivestimenti fosfatici riguardo a cilindri, miscelazione e temperatura del liquido?",
+        keywords: ["gomma", "plastica", "sottovuoto", "frigorifero", "rallentare", "tempo di presa", "smuffolatura"],
+        model: "Si possono usare cilindri in carta, gomma o plastica; si consiglia la miscelazione sottovuoto. Poiché ad alta temperatura fanno presa molto rapidamente, per rallentare il tempo di presa il liquido può essere conservato in frigorifero. Infine occorre molta cautela nella smuffolatura data la loro elevata resistenza meccanica."
+    },
+
+    // 5. Rivestimenti a Legante Siliceo (Etilsilicato) (36-50)
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Con quale altro nome sono noti i rivestimenti a legante siliceo e qual è la loro temperatura massima di utilizzo?",
+        keywords: ["etilsilicato", "1175°C", "tutti gli impieghi"],
+        model: "I rivestimenti a legante siliceo sono chiamati anche rivestimenti con legante all'etilsilicato. Sono adatti a tutti gli impieghi e possono raggiungere la temperatura massima di 1175°C."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Qual è lo stato di fornitura dei rivestimenti a legante siliceo (polvere e liquidi)?",
+        keywords: ["silice", "ossido di magnesio", "etilsilicato", "alcol etilico", "acido cloridrico"],
+        model: "La polvere è costituita da silice e ossido di magnesio (MgO). La parte liquida è fornita sotto forma di 2 o 3 liquidi (contenenti etilsilicato, alcol etilico e acido cloridrico diluito) da mescolare tra loro prima di unirli alla polvere."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Descrivi il meccanismo chimico della reazione di presa nei rivestimenti all'etilsilicato (passaggio da sol a gel).",
+        keywords: ["colloide", "sol", "acido silicico", "MgO", "alcalina", "gel", "acido polisilicico"],
+        model: "Mescolando i liquidi e lasciandoli a riposo si forma un colloide (sol) di acido silicico. Unendo poi la polvere, l'ossido di magnesio (MgO) rende alcalina la soluzione provocando la gelificazione in un gel di acido polisilicico che lega le particelle di silice."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Come si comporta dimensionalmente un rivestimento a legante siliceo durante la presa e il successivo riscaldamento?",
+        keywords: ["contrazione di presa", "gel", "riscaldamento", "espansione", "1,7%", "2,1%"],
+        model: "La formazione del gel provoca inizialmente una piccola contrazione di presa; tuttavia, durante il successivo riscaldamento si verifica una forte espansione che compensa sia la contrazione iniziale sia il ritiro della lega. L'espansione termica complessiva è compresa tra l'1,7% e il 2,1%."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Quali sono i limiti meccanici principali dei rivestimenti a legante siliceo?",
+        keywords: ["bassa resistenza meccanica", "bassa resistenza ad usura", "1175°C"],
+        model: "Nonostante l'altissima refrattarietà (fino a 1175°C), i rivestimenti a legante siliceo presentano bassa resistenza meccanica e bassa resistenza all'usura, richiedendo particolare attenzione nella manipolazione."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Confronta sinteticamente i tre tipi di rivestimento (gessoso, fosfatico, siliceo) per temperatura massima e resistenza meccanica.",
+        keywords: ["gessoso", "700", "fosfatico", "900", "alta resistenza", "siliceo", "1175", "bassa resistenza"],
+        model: "Il rivestimento gessoso arriva a 700°C con discreta resistenza; il fosfatico arriva a 900°C ed ha la resistenza meccanica più elevata (ottimo per scheletrati e metallo-ceramica); il siliceo arriva fino a 1175°C ma ha bassa resistenza meccanica e all'usura."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Quali sono le tre forme di espansione che concorrono a compensare il ritiro di solidificazione e raffreddamento di una lega colata?",
+        keywords: ["espansione di presa", "espansione igroscopica", "espansione termica", "ritiro"],
+        model: "Il ritiro della lega viene compensato dalla somma dell'espansione di presa all'aria, dell'eventuale espansione igroscopica di presa e dell'espansione termica ottenuta durante il preriscaldamento del cilindro."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Spiega perché un eccesso di acqua di miscelazione (rapporto L/P troppo alto) compromette sia la precisione dimensionale sia la qualità superficiale del getto.",
+        keywords: ["espansione", "minore", "porosità", "resistenza a compressione", "sbavature"],
+        model: "Un rapporto L/P troppo alto diluisce i cristalli di legante riducendo sia l'espansione di presa normale sia quella igroscopica (il getto risulterà più stretto); inoltre aumenta eccessivamente la porosità abbassando la resistenza a compressione e favorendo sbavature."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Perché la curva di preriscaldamento di un rivestimento gessoso contenente cristobalite deve essere particolarmente lenta intorno ai 230-250°C?",
+        keywords: ["cristobalite", "inversione", "200", "270°C", "brusca espansione", "screpolature"],
+        model: "Perché tra 200 e 270°C (picco a 230-250°C) avviene l'inversione da cristobalite alfa a beta, accompagnata da una brusca espansione volumetrica: un riscaldamento troppo rapido creerebbe gradienti termici e screpolature nella forma refrattaria."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Qual è la differenza tra gesso alfa e gesso beta in termini di contrazione termica a 700°C nei rivestimenti gessosi?",
+        keywords: ["gesso beta", "gesso alfa", "700", "3%", "1%", "contrazione"],
+        model: "A 700°C il gesso beta subisce una contrazione termica del 3%, molto superiore rispetto a quella del gesso alfa che si limita all'1%; per questo nei rivestimenti si impiega gesso duro alfa (tipo 3)."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Come devono essere conservate le polveri dei materiali da rivestimento a legante gessoso e perché?",
+        keywords: ["umidità", "ermeticamente", "gesso", "presa prematura"],
+        model: "Vanno conservate con le stesse precauzioni dei gessi, in contenitori ben chiusi e lontano dall'umidità ambientale, poiché l'assorbimento di umidità idrata parzialmente il gesso alterando il tempo di presa e le proprietà meccaniche."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "In quali casi clinico-odontotecnici si preferisce un rivestimento fosfatico rispetto a uno gessoso anche per leghe nobili?",
+        keywords: ["metallo ceramica", "alta temperatura", "700°C", "fosfatico", "decomposizione"],
+        model: "Si preferisce il rivestimento fosfatico ogni volta che si utilizzano leghe nobili per metallo-ceramica, poiché il loro intervallo di fusione richiede temperature di preriscaldamento superiori ai 700°C tollerati dal gesso."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Che ruolo svolge l'ossido di magnesio (MgO) sia nei rivestimenti fosfatici sia in quelli silicei?",
+        keywords: ["MgO", "fosfato monoammonico", "presa", "alcalina", "gel", "acido polisilicico"],
+        model: "Nei rivestimenti fosfatici l'MgO reagisce direttamente con il fosfato monoammonico formando il legante fosfato di magnesio e ammonio. Nei rivestimenti silicei l'MgO rende alcalino il sol di acido silicico innescando la gelificazione in acido polisilicico."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Quali sono i rischi se si eccede nell'isolamento con vaselina della fodera di carta o se, al contrario, non la si isola affatto?",
+        keywords: ["vasellina", "assorbe acqua", "rapporto L/P", "semiigroscopica", "espansione"],
+        model: "Se la carta non viene isolata, prima assorbe acqua dall'impasto alterando il rapporto L/P e poi, sotto vuoto, il rivestimento riassorbe acqua dalla fodera dando un'espansione semiigroscopica incontrollata. Se invece si eccede con la vaselina si può ostacolare lo scorrimento e l'espansione."
+    },
+    {
+        topic: "5. Rivestimenti a Legante Siliceo (Etilsilicato)",
+        q: "Riassumi il percorso completo di un cilindro da fusione dalla messa in rivestimento fino al recupero del getto.",
+        keywords: ["messa in rivestimento", "presa", "espansione", "preriscaldamento", "colata", "smuffolatura"],
+        model: "Si prepara il cilindro foderato, si esegue la messa in rivestimento sottovuoto, si attende la presa (all'aria o igroscopica), si esegue il preriscaldamento in forno per eliminare la cera e ottenere l'espansione termica, si effettua la colata della lega fusa e infine, dopo il raffreddamento, si procede alla smuffolatura."
+    }
+];
+
+let filteredQuestions = [...questionsDB];
+let currentIndex = 0;
+let currentQuestion = filteredQuestions[0];
+
+let prepSeconds = 30;
+let speakSeconds = 300;
+let timerInterval = null;
+let phase = "PREP"; // PREP | SPEAK | DONE
+
+let recognition = null;
+let isRecording = false;
+let finalTranscript = "";
+
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'it-IT';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+                finalTranscript += event.results[i][0].transcript + ' ';
+            } else {
+                interim += event.results[i][0].transcript;
+            }
+        }
+        const textarea = document.getElementById('studentAnswer');
+        textarea.value = finalTranscript + interim;
+    };
+
+    recognition.onerror = (event) => {
+        document.getElementById('micStatus').textContent = "⚠️ Errore microfono (" + event.error + "). Puoi usare il microfono della tastiera!";
+        stopMicrophone();
+    };
+
+    recognition.onend = () => {
+        if (isRecording) {
+            try { recognition.start(); } catch(e) {}
+        }
+    };
+} else {
+    document.getElementById('micBtn').disabled = true;
+    document.getElementById('micStatus').textContent = "Usa il microfono della tastiera nel riquadro di testo.";
+}
+
+function toggleDSA() {
+    document.body.classList.toggle('dsa-mode');
+    const btn = document.getElementById('toggleDsaBtn');
+    const active = document.body.classList.contains('dsa-mode');
+    btn.classList.toggle('active', active);
+    btn.textContent = active ? "👁️ Font DSA: ON" : "👁️ Font DSA: OFF";
+}
+
+function speakText(text) {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'it-IT';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+    }
+}
+
+function stopSpeech() {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+function formatTime(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+function startTimers() {
+    clearInterval(timerInterval);
+    prepSeconds = 30;
+    speakSeconds = 300;
+    phase = "PREP";
+
+    document.getElementById('prepBox').classList.add('active-prep');
+    document.getElementById('speakBox').classList.remove('active-speak');
+    document.getElementById('skipPrepBtn').disabled = false;
+    document.getElementById('prepTimerDisplay').textContent = formatTime(prepSeconds);
+    document.getElementById('speakTimerDisplay').textContent = formatTime(speakSeconds);
+
+    timerInterval = setInterval(() => {
+        if (phase === "PREP") {
+            prepSeconds--;
+            document.getElementById('prepTimerDisplay').textContent = formatTime(prepSeconds);
+            if (prepSeconds <= 0) {
+                startSpeakingPhase();
+            }
+        } else if (phase === "SPEAK") {
+            speakSeconds--;
+            document.getElementById('speakTimerDisplay').textContent = formatTime(speakSeconds);
+            if (speakSeconds <= 0) {
+                clearInterval(timerInterval);
+                phase = "DONE";
+                stopMicrophone();
+                evaluateAnswer();
+            }
+        }
+    }, 1000);
+}
+
+function startSpeakingPhase() {
+    phase = "SPEAK";
+    document.getElementById('prepBox').classList.remove('active-prep');
+    document.getElementById('speakBox').classList.add('active-speak');
+    document.getElementById('skipPrepBtn').disabled = true;
+}
+
+function loadQuestion(index) {
+    stopSpeech();
+    stopMicrophone();
+    currentIndex = index;
+    currentQuestion = filteredQuestions[currentIndex];
+
+    document.getElementById('questionTopic').textContent = currentQuestion.topic;
+    document.getElementById('questionCounter').textContent = `Domanda ${currentIndex + 1} di ${filteredQuestions.length}`;
+    document.getElementById('questionText').textContent = currentQuestion.q;
+
+    clearAnswer();
+    document.getElementById('resultCard').classList.remove('visible');
+    startTimers();
+}
+
+function filterQuestions() {
+    const selected = document.getElementById('topicFilter').value;
+    if (selected === "ALL") {
+        filteredQuestions = [...questionsDB];
+    } else {
+        filteredQuestions = questionsDB.filter(item => item.topic === selected);
+    }
+    loadQuestion(0);
+}
+
+function nextQuestion() {
+    let nextIdx = (currentIndex + 1) % filteredQuestions.length;
+    loadQuestion(nextIdx);
+}
+
+function toggleMicrophone() {
+    if (!recognition) return;
+    if (isRecording) {
+        stopMicrophone();
+    } else {
+        if (phase === "PREP") startSpeakingPhase();
+        finalTranscript = document.getElementById('studentAnswer').value;
+        if (finalTranscript && !finalTranscript.endsWith(' ')) finalTranscript += ' ';
+        isRecording = true;
+        try {
+            recognition.start();
+            const btn = document.getElementById('micBtn');
+            btn.classList.add('recording');
+            btn.textContent = "⏹️ Ferma Microfono";
+            document.getElementById('micStatus').textContent = "🔴 Ascolto in corso... Parla pure!";
+        } catch(e) {}
+    }
+}
+
+function stopMicrophone() {
+    isRecording = false;
+    if (recognition) {
+        try { recognition.stop(); } catch(e) {}
+    }
+    const btn = document.getElementById('micBtn');
+    btn.classList.remove('recording');
+    btn.textContent = "🎙️ Avvia Microfono";
+    document.getElementById('micStatus').textContent = "";
+}
+
+function clearAnswer() {
+    finalTranscript = "";
+    document.getElementById('studentAnswer').value = "";
+}
+
+function evaluateAnswer() {
+    stopMicrophone();
+    clearInterval(timerInterval);
+
+    const rawText = document.getElementById('studentAnswer').value.trim();
+    if (!rawText) {
+        alert("Inserisci o pronuncia prima una risposta per ricevere la valutazione!");
+        return;
+    }
+
+    const lowerText = rawText.toLowerCase();
+    const keywords = currentQuestion.keywords;
+    let found = [];
+    let missing = [];
+
+    keywords.forEach(kw => {
+        const cleanKw = kw.toLowerCase();
+        const root = cleanKw.length > 5 ? cleanKw.slice(0, -1) : cleanKw;
+        if (lowerText.includes(cleanKw) || lowerText.includes(root)) {
+            found.push(kw);
+        } else {
+            missing.push(kw);
+        }
+    });
+
+    // 4th-year calibration: 65% scientific terminology & concepts + 35% articulation & clarity
+    const kwRatio = found.length / keywords.length;
+    const wordCount = rawText.split(/\s+/).filter(w => w.length > 1).length;
+    const lengthBonus = Math.min(1, wordCount / 18);
+
+    let score = 3.5 + (kwRatio * 4.5) + (lengthBonus * 2.0);
+    if (found.length === 0) score = Math.min(4.5, 3.0 + lengthBonus);
+    score = Math.min(10, Math.max(2, Math.round(score * 2) / 2));
+
+    document.getElementById('scoreValue').textContent = `${score.toFixed(1)} / 10`;
+
+    let comment = "";
+    let details = "";
+    if (score >= 8.5) {
+        comment = "Ottimo lavoro! Ottima padronanza tecnica da 4° anno.";
+        details = `Hai centrato ${found.length} concetti chiave su ${keywords.length} con un'esposizione chiara (${wordCount} parole) e terminologia appropriata.`;
+    } else if (score >= 6.5) {
+        comment = "Buona esposizione! Puoi renderla ancora più precisa.";
+        details = `Hai individuato ${found.length} concetti chiave su ${keywords.length}. Integra i termini evidenziati in rosso per completare la spiegazione.`;
+    } else if (score >= 5.0) {
+        comment = "Esposizione sufficiente ma generica: cura il lessico specifico.";
+        details = `Hai colto ${found.length} parole chiave su ${keywords.length}. Nel 4° anno è importante usare i termini esatti (es. rapporto L/P, inversione della silice, etilsilicato, smuffolatura).`;
+    } else {
+        comment = "Risposta da rivedere.";
+        details = `Hai inserito ${found.length} concetti chiave su ${keywords.length}. Ascolta la risposta modello qui sotto e riprova la domanda.`;
+    }
+
+    document.getElementById('gradeComment').textContent = comment;
+    document.getElementById('feedbackDetails').textContent = details;
+
+    const foundDiv = document.getElementById('foundKeywords');
+    foundDiv.innerHTML = found.length
+        ? found.map(k => `<span class="kw-badge kw-found">✓ ${k}</span>`).join('')
+        : `<span style="color:var(--text-muted); font-size:0.9rem;">Nessun termine chiave rilevato.</span>`;
+
+    const missingDiv = document.getElementById('missingKeywords');
+    missingDiv.innerHTML = missing.length
+        ? missing.map(k => `<span class="kw-badge kw-missing">+ ${k}</span>`).join('')
+        : `<span class="kw-badge kw-found">Nessuno! Hai usato tutti i termini chiave.</span>`;
+
+    document.getElementById('modelAnswerText').textContent = currentQuestion.model;
+    document.getElementById('resultCard').classList.add('visible');
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+window.onload = () => {
+    const randomStart = Math.floor(Math.random() * questionsDB.length);
+    loadQuestion(randomStart);
+};
+</script>
+</body>
+</html>

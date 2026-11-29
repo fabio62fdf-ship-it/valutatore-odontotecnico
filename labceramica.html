@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Laboratorio Ceramiche Dentali - 5° Anno Odontotecnica</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & PALETTE ACCESSIBILE (ALTO CONTRASTO, MOBILE-FIRST & LIM)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f7;
+      --bg-accent-soft: #e6f0fa;
+      --border-color: #d0d9e4;
+      --text-primary: #132030;
+      --text-secondary: #435368;
+      --text-inverse: #ffffff;
+
+      --primary: #0f5298;
+      --primary-hover: #0a3c70;
+      --secondary: #0d7a6f;
+      --secondary-soft: #e3f5f2;
+
+      --success: #157347;
+      --success-bg: #e7f6ee;
+      --warning: #9a5b00;
+      --warning-bg: #fff5e5;
+      --danger: #b42318;
+      --danger-bg: #fef0ef;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(19, 32, 48, 0.06);
+      --shadow-md: 0 6px 18px rgba(19, 32, 48, 0.10);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      font-size: 16px;
+      padding-bottom: 84px; /* Spazio per barra fissa download offline */
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGAZIONE A SCHEDE TOUCH-FRIENDLY
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, #0c3b6e 0%, #0f5298 65%, #0d7a6f 100%);
+      color: var(--text-inverse);
+      padding: 18px 16px 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .badge-corso {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .nav-wrapper {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tabs-nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 8px 12px;
+    }
+
+    @media (min-width: 768px) {
+      .tabs-nav {
+        grid-template-columns: repeat(4, 1fr);
+        padding: 10px 16px;
+      }
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      background: var(--bg-accent-soft);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--text-inverse);
+      box-shadow: 0 2px 8px rgba(15, 82, 152, 0.28);
+    }
+
+    /* ==========================================================================
+       CONTENITORE PRINCIPALE E COMPONENTI RIUTILIZZABILI
+       ========================================================================== */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-subtitle {
+      margin: 0 0 16px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1 1 auto;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--text-inverse);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .info-grid.two-cols {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .info-grid.three-cols {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .info-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .info-box.teal {
+      border-left-color: var(--secondary);
+      background: var(--secondary-soft);
+    }
+
+    .info-box.amber {
+      border-left-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .info-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      color: var(--text-primary);
+    }
+
+    .info-box p, .info-box ul {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .info-box ul {
+      padding-left: 18px;
+    }
+
+    .info-box li {
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       SEZIONE 1: CONFRONTO DISILICATO VS ZIRCONIA & SELETTORE CLINICO
+       ========================================================================== */
+    .compare-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      background: var(--bg-surface);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.92rem;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-accent-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .clinical-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .clinical-btn {
+      min-height: 50px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .clinical-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .clinical-btn.selected {
+      border-color: var(--primary);
+      background: var(--bg-accent-soft);
+      font-weight: 700;
+    }
+
+    .verdict-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background: var(--bg-subtle);
+    }
+
+    .verdict-box.ok {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .verdict-box.no {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .tag-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .tag-ok {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .tag-no {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       SEZIONE 2: SIMULATORE CATENA DIAGNOSTICA DIFETTI (4 STEP)
+       ========================================================================== */
+    .case-selector-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .case-selector-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .case-chip {
+      min-height: 48px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .case-chip.active {
+      border-color: var(--primary);
+      background: var(--bg-accent-soft);
+    }
+
+    .case-chip.solved {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .chain-tracker {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .chain-tracker {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .chain-step-card {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--bg-subtle);
+      min-height: 86px;
+    }
+
+    .chain-step-card.current {
+      border-color: var(--primary);
+      background: var(--bg-accent-soft);
+    }
+
+    .chain-step-card.done {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .step-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .step-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg-accent-soft);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #0e4f31;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #841810;
+    }
+
+    .feedback-banner {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+      font-size: 0.94rem;
+      border-left: 5px solid var(--primary);
+      background: var(--bg-subtle);
+    }
+
+    .feedback-banner.ok {
+      border-left-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .feedback-banner.err {
+      border-left-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* ==========================================================================
+       SEZIONE 3: QUIZ & VERIFICA 5° ANNO
+       ========================================================================== */
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #dce3ec;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--secondary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .btn-action {
+      min-height: 48px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: var(--text-inverse);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-action:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-action.secondary {
+      background: var(--secondary);
+    }
+
+    /* ==========================================================================
+       SEZIONE 4: FISARMONICHE DOCENTE & SICUREZZA
+       ========================================================================== */
+    details.accordion {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    details.accordion summary {
+      min-height: 52px;
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      background: var(--bg-subtle);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.accordion summary::after {
+      content: "+";
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    details.accordion[open] summary::after {
+      content: "−";
+    }
+
+    .accordion-body {
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       BARRA FISSA INFERIORE PER DOWNLOAD OFFLINE
+       ========================================================================== */
+    .offline-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(19, 32, 48, 0.96);
+      backdrop-filter: blur(6px);
+      color: #ffffff;
+      padding: 10px 14px;
+      z-index: 50;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .offline-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .offline-hint {
+      font-size: 0.84rem;
+      color: #dbe6f2;
+    }
+
+    @media (max-width: 540px) {
+      .offline-hint {
+        display: none;
+      }
+      .offline-bar-inner {
+        justify-content: center;
+      }
+    }
+
+    .btn-download {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid #38b2ac;
+      background: #0d7a6f;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .btn-download:hover {
+      background: #0a6158;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTESTAZIONE -->
+  <header>
+    <div class="header-inner">
+      <span class="badge-corso">5° Anno Odontotecnica • Scienza dei Materiali Dentali</span>
+      <h1>Laboratorio Ceramiche Dentali</h1>
+      <p>Dalla struttura chimico-fisica alle scelte di banco, CAD/CAM, sinterizzazione e controllo difetti</p>
+    </div>
+  </header>
+
+  <!-- NAVIGAZIONE A SCHEDE -->
+  <div class="nav-wrapper">
+    <nav class="tabs-nav" aria-label="Sezioni principali dell'applicazione">
+      <button type="button" class="tab-btn active" data-tab="tab-strutture">1. Mappa Strutture & Materiali</button>
+      <button type="button" class="tab-btn" data-tab="tab-diagnosi">2. Diagnosi Difetti in Lab</button>
+      <button type="button" class="tab-btn" data-tab="tab-quiz">3. Quiz & Verifica 5° Anno</button>
+      <button type="button" class="tab-btn" data-tab="tab-docente">4. Scheda Docente & Sicurezza</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- ======================================================================
+         TAB 1: MAPPA STRUTTURE & MATERIALI
+         ====================================================================== -->
+    <section id="tab-strutture" class="tab-panel active">
+      <div class="card">
+        <h2 class="card-title">1. Categorie Strutturali delle Ceramiche Dentali</h2>
+        <p class="section-subtitle">
+          Seleziona una categoria strutturale per esplorare composizione chimica, comportamento termico (Tg), meccanismi di rafforzamento e ricadute operative in laboratorio.
+        </p>
+
+        <div class="pill-group" role="tablist" aria-label="Categorie strutturali">
+          <button type="button" class="pill-btn active" data-struct="amorfa">Struttura Amorfa (Vetrosa)</button>
+          <button type="button" class="pill-btn" data-struct="mista">Struttura Mista (Vetroceramica)</button>
+          <button type="button" class="pill-btn" data-struct="cristallina">Struttura Cristallina</button>
+        </div>
+
+        <div id="struct-detail-container"></div>
+      </div>
+
+      <!-- MECCANISMI DI MIGLIORAMENTO PROPRIETA' MECCANICHE -->
+      <div class="card">
+        <h2 class="card-title">2. Meccanismi di Rafforzamento & Controllo della Fragilità</h2>
+        <p class="section-subtitle">
+          Le ceramiche presentano legami ionici/covalenti forti, alta durezza e ottima resistenza a compressione, ma bassa resilienza e scarsa resistenza a trazione per via delle microfessure superficiali (fessure di Griffith: 0,2 - 10 micron).
+        </p>
+        <div class="info-grid two-cols">
+          <div class="info-box">
+            <h4>Tempra Termica</h4>
+            <p>Raffreddamento rapido da temperatura superiore alla Tg: la superficie irrigidisce prima mentre l'interno contraendosi genera uno <strong>stato di compressione superficiale</strong> che chiude le microfessure.</p>
+          </div>
+          <div class="info-box">
+            <h4>Tempra Chimica</h4>
+            <p>Scambio ionico nello strato esterno: ioni più piccoli (es. Na+) vengono sostituiti con ioni più voluminosi (es. K+), creando compressione superficiale senza distorsioni termiche.</p>
+          </div>
+          <div class="info-box teal">
+            <h4>Devetrificazione Controllata (Vetroceramiche)</h4>
+            <p>Trattamento termico a due stadi (nucleazione a T° moderata + accrescimento cristallino a T° più alta) che crea numerosi cristalli densamente impaccati capaci di deviare le cricche.</p>
+          </div>
+          <div class="info-box teal">
+            <h4>Trasformazione di Fase (Zirconia)</h4>
+            <p>Il passaggio da fase tetragonale a monoclina sotto stress comporta un'<strong>espansione volumetrica</strong> locale che comprime l'apice della cricca e ne arresta la propagazione.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOCUS COMPARATIVO DISILICATO VS ZIRCONIA -->
+      <div class="card">
+        <h2 class="card-title">3. Confronto Operativo: Disilicato di Litio vs Zirconia</h2>
+        <p class="section-subtitle">
+          Parametri tecnici e flussi di lavoro in laboratorio protesico.
+        </p>
+
+        <div class="compare-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parametro / Fase</th>
+                <th>Disilicato di Litio (Vetroceramica)</th>
+                <th>Zirconia (ZrO2 Policristallina)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Struttura chimica</strong></td>
+                <td>Struttura mista: fase vetrosa con elevata frazione di cristalli di disilicato di litio.</td>
+                <td>Ceramica speciale policristallina monofasica, priva di fase vetrosa, stabilizzata con Y2O3 (ossido di ittrio) e spesso 0,25% di Al2O3.</td>
+              </tr>
+              <tr>
+                <td><strong>Resistenza a flessione</strong></td>
+                <td><strong>350 - 400 MPa</strong> (adatta a restauri singoli e ponti brevi selezionati).</td>
+                <td>Molto elevata (800 - 1200+ MPa a seconda del grado di stabilizzazione) grazie al rafforzamento per trasformazione.</td>
+              </tr>
+              <tr>
+                <td><strong>Formati & Flusso Lab</strong></td>
+                <td>
+                  • <strong>Cilindretti:</strong> tecnica di pressofusione.<br>
+                  • <strong>Blocchetti CAD/CAM:</strong> fresatura in fase intermedia di <em>metasilicato precristallizzato</em> (più tenero) seguita da <strong>cottura di cristallizzazione</strong> finale.
+                </td>
+                <td>
+                  • <strong>Dischi/blocchetti CAD/CAM:</strong> fresatura allo stato presinterizzato (con fattore di ingrandimento) seguita da <strong>sinterizzazione ad alta temperatura</strong> con ritiro controllato.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Resa Estetica</strong></td>
+                <td>Vari gradi di traslucenza ed opacità; i grezzi <strong>HT (alta traslucenza)</strong> consentono faccette sottili fino a <strong>0,3 mm</strong>.</td>
+                <td>Da opaca (sottostrutture) a traslucida (versioni con maggiore contenuto di ittrio/fase cubica), eccellente per mascherare monconi discromici.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin: 18px 0 6px; font-size: 1.05rem;">Selettore Rapido Indicazioni Cliniche (Disilicato di Litio)</h3>
+        <p class="section-subtitle" style="margin-bottom: 8px;">
+          Tocca una situazione protesica per verificare se il disilicato di litio è indicato o controindicato secondo il protocollo del modulo:
+        </p>
+
+        <div class="clinical-grid" id="clinical-cases-grid"></div>
+        <div id="clinical-verdict" class="verdict-box">
+          <strong>Seleziona un caso clinico qui sopra</strong> per visualizzare immediatamente l'idoneità del disilicato di litio e la motivazione tecnica per il laboratorio.
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: DIAGNOSI DIFETTI IN LABORATORIO (4 STEP)
+         ====================================================================== -->
+    <section id="tab-diagnosi" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">Simulatore Catena Diagnostica dei Difetti (4 Step)</h2>
+        <p class="section-subtitle">
+          Ricostruisci l'analisi tecnica completa per ogni problema di banco o clinico: <strong>1. Difetto osservato &rarr; 2. Causa chimico-fisica &rarr; 3. Fase di laboratorio coinvolta &rarr; 4. Azione correttiva</strong>.
+        </p>
+
+        <div class="case-selector-bar" id="defect-case-buttons"></div>
+
+        <!-- TRACCIATORE 4 STEP -->
+        <div class="chain-tracker" id="chain-tracker"></div>
+
+        <!-- AREA INTERATTIVA STEP CORRENTE -->
+        <div id="step-interaction-area" class="card" style="background: var(--bg-subtle); margin-bottom: 0;"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: QUIZ & VERIFICA 5° ANNO
+         ====================================================================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">Verifica Interattiva — Modulo 4 Materiali Ceramici</h2>
+        <p class="section-subtitle">
+          Domande estratte in ordine casuale senza ripetizioni nella stessa sessione su tutto il programma del modulo.
+        </p>
+
+        <div class="quiz-topbar">
+          <span id="quiz-progress-text">Domanda 1 di 18</span>
+          <span id="quiz-score-text">Punteggio: 0 / 0</span>
+        </div>
+
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="quiz-progress-bar"></div>
+        </div>
+
+        <div id="quiz-stage"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: SCHEDA DOCENTE & SICUREZZA
+         ====================================================================== -->
+    <section id="tab-docente" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">Guida Docente, Sicurezza & Controllo Qualità in Laboratorio</h2>
+        <p class="section-subtitle">
+          Riferimenti metodologici per la conduzione della lezione in classe 5ª e protocolli operativi di sicurezza in laboratorio odontotecnico.
+        </p>
+
+        <details class="accordion" open>
+          <summary>1. Obiettivi Didattici & Articolazione della Lezione (90-120 min)</summary>
+          <div class="accordion-body">
+            <ul>
+              <li><strong>Obiettivo primario:</strong> collegare la struttura chimico-fisica dei materiali ceramici (legami ionici/covalenti, reticolo silicatico, fasi cristalline e vetrose) al comportamento meccanico e termico durante la lavorazione protesica.</li>
+              <li><strong>Fase 1 (35 min — Esplorazione guidata):</strong> analisi delle tre famiglie strutturali (Tab 1) e confronto operativo tra disilicato di litio (pressofusione vs CAD/CAM precristallizzato) e zirconia stabilizzata con ossido di ittrio.</li>
+              <li><strong>Fase 2 (40 min — Problem solving di laboratorio):</strong> risoluzione a coppie o sulla LIM dei 6 casi nella Tab 2 (Diagnosi Difetti), insistendo su fessure di Griffith, fatica statica e gestione della Tg.</li>
+              <li><strong>Fase 3 (25 min — Verifica formativa):</strong> svolgimento del quiz randomizzato (Tab 3) con discussione collegiale degli errori più frequenti.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="accordion" open>
+          <summary>2. Sicurezza sul Lavoro & DPI nelle Lavorazioni Ceramiche</summary>
+          <div class="accordion-body">
+            <div class="info-grid two-cols">
+              <div class="info-box amber">
+                <h4>Aspirazione Polveri & Protezione Vie Respiratorie</h4>
+                <p>Durante il molaggio, la rifinitura di blocchetti/dischi presinterizzati o la sabbiatura, attivare sempre l'<strong>aspirazione localizzata al banco</strong> e indossare mascherine filtranti idonee (FFP2/FFP3) per evitare l'inalazione di polveri fini di silice o ossidi metallici.</p>
+              </div>
+              <div class="info-box amber">
+                <h4>Protezione Oculare, Termica e Chimica</h4>
+                <p>Usare sempre <strong>occhiali protettivi</strong> contro schegge durante il taglio dei perni di pressatura o la rifinitura con frese diamantate; utilizzare guanti termici e pinze dedicate nella gestione di muffole e vassoi di sinterizzazione; maneggiare eventuali mordenzanti (es. acido fluoridrico per vetri/vetroceramiche) solo sotto cappa con DPI chimici specifici.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="accordion">
+          <summary>3. Controllo Qualità & Parametri Critici di Forno / Fresatura</summary>
+          <div class="accordion-body">
+            <ul>
+              <li><strong>Ciclo di cristallizzazione del disilicato di litio:</strong> dopo la fresatura CAD/CAM nello stato di metasilicato precristallizzato, rispettare rigorosamente curva di salita, temperatura di mantenimento e raffreddamento per completare la trasformazione cristallina senza indurre tensioni interne.</li>
+              <li><strong>Sinterizzazione della zirconia:</strong> verificare l'esatto fattore di ingrandimento impostato nel CAM rispetto al lotto del disco presinterizzato ed evitare raffreddamenti bruschi (bassa conducibilità termica del materiale).</li>
+              <li><strong>Rifinitura superficiale:</strong> impiegare frese diamantate a grana fine con pressione leggera e adeguato raffreddamento/lubrificazione per non introdurre nuove fessure di Griffith che ridurrebbero la resistenza a trazione e favorirebbero la fatica statica in bocca.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA FISSA INFERIORE PER SCARICARE L'APP OFFLINE -->
+  <div class="offline-bar">
+    <div class="offline-bar-inner">
+      <span class="offline-hint">Salva questa app sul tuo dispositivo o sulla LIM per usarla anche senza connessione Internet.</span>
+      <button type="button" class="btn-download" id="btn-download-offline">Scarica App Offline (.html)</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         DATI SEZIONE 1: STRUTTURE CERAMICHE & CASI CLINICI DISILICATO
+         ======================================================================== */
+      const STRUCTURES_DATA = {
+        amorfa: {
+          title: "Struttura Amorfa (Vetri Inorganici)",
+          badge: "Disposizione disordinata delle particelle",
+          composition: "Reticolo tridimensionale disordinato di tetraedri silicatici (SiO4). La silice pura (cristobalite beta fusa a 1713 °C) ha viscosità altissima; per abbassare l'intervallo di lavorabilità da 1600-1800 °C a 1000-1200 °C si aggiungono ossidi modificatori/fondenti (Na2O, K2O, Li2O, MgO, CaO, ZnO) ed ossidi intermedi (Al2O3).",
+          thermal: "Caratterizzata dalla Temperatura di Transizione Vetrosa (Tg, es. 1150 °C per vetro di silice puro). Sopra la Tg si comporta come liquido viscoso senza tensioni interne; sotto la Tg è un solido rigido elastico che può trattenere tensioni residue. Nei vetri idrotermici la presenza di gruppi OH legati al silicio abbassa la Tg a circa 450 °C senza ridurre la resistenza all'acqua.",
+          examples: "Vetro di silice, vetri ai silicati con modificatori, rivestimenti vetrosi/vetrine, vetri idrotermici a bassa temperatura di cottura.",
+          labImpact: "Un eccesso di ossidi modificatori rompe troppi ponti Si-O-Si: abbassa la viscosità ma aumenta eccessivamente il coefficiente di dilatazione termica e riduce la stabilità chimica e la resistenza all'acqua. Attenzione inoltre alla colorazione ionica (Cr, Co, Cu, Fe) o colloidale (Au, Ag)."
+        },
+        mista: {
+          title: "Struttura Mista (Fase Vetrosa + Fasi Microcristalline)",
+          badge: "Matrice amorfa che ingloba cristalli ben definiti",
+          composition: "Una fase liquida durante il raffreddamento vetrifica inglobando particelle cristalline preesistenti oppure cristalli nucleati e accresciuti tramite trattamento termico controllato (devetrificazione controllata con agenti nucleanti come TiO2).",
+          thermal: "Presenta sia una Tg della matrice vetrosa sia punti di trasformazione cristallina: ad esempio la leucite (KAlSi2O6) passa da struttura tetragonale a cubica a 615 °C con elevato coefficiente di dilatazione termica (20-27 x 10^-6 K^-1), ideale per l'accoppiamento metallo-ceramica.",
+          examples: "Ceramiche feldspatiche tradizionali, porcellane (50% caolino, 25% quarzo, 25% feldspato), ceramiche rinforzate con leucite, vetroceramiche al disilicato di litio.",
+          labImpact: "La presenza dei cristalli ostacola e devia la propagazione delle fessure di Griffith, innalzando tenacità e resistenza a flessione rispetto al vetro puro (fino a 350-400 MPa nel disilicato di litio) mantenendo un'ottima traslucenza naturale."
+        },
+        cristallina: {
+          title: "Struttura Cristallina (Ceramiche Speciali / Avanzate)",
+          badge: "Reticolo ordinato, assenza o scarsità di fase vetrosa",
+          composition: "Ossidi puri (Al2O3 corindone/allumina, ZrO2 zirconia), spinelli (MgAl2O4), carburi, nitruri. Le dislocazioni non scorrono facilmente come nei metalli a causa dei legami ionico-covalenti direzionali, rendendo il comportamento intrinsecamente rigido e fragile.",
+          thermal: "Elevatissime temperature di fusione/sinterizzazione, bassa conducibilità termica ed elettrica. La zirconia pura è polimorfa (monoclina a temperatura ambiente, tetragonale a caldo, cubica ad altissime T°): l'aggiunta di ossido di ittrio (Y2O3 < 6% parzialmente stabilizzata, > 6% completamente stabilizzata) e di Al2O3 (0,25%) stabilizza la fase tetragonale a temperatura ambiente.",
+          examples: "Zirconia stabilizzata con ittrio (Y-TZP), allumina densamente sinterizzata, spinelli.",
+          labImpact: "Massima resistenza meccanica in laboratorio; durante la sinterizzazione e il raffreddamento occorre evitare shock termici perché la bassa conducibilità termica può generare gradienti e tensioni interne."
+        }
+      };
+
+      const CLINICAL_CASES = [
+        {
+          id: "faccette",
+          label: "Faccette estetiche sottili (0,3 mm)",
+          indicated: true,
+          reason: "INDICATO: I grezzi HT (alta traslucenza) di disilicato di litio permettono di realizzare faccette sottili fino a 0,3 mm con eccellente mimetismo ottico."
+        },
+        {
+          id: "corone",
+          label: "Corone singole anteriori e posteriori",
+          indicated: true,
+          reason: "INDICATO: La resistenza a flessione di 350-400 MPa garantisce affidabilità clinica ed estetica sia nei settori anteriori che latero-posteriori."
+        },
+        {
+          id: "ponte3_ant",
+          label: "Ponte di 3 elementi (anteriore / fino al 2° premolare)",
+          indicated: true,
+          reason: "INDICATO: Consentito dal modulo nei settori anteriori e nel campo dei premolari fino al secondo premolare come pilastro distale."
+        },
+        {
+          id: "ponte_molari",
+          label: "Ponte con sostituzione del 1° molare (Pontic)",
+          indicated: false,
+          reason: "CONTROINDICATO: I carichi masticatori nel settore molare superano i limiti di sicurezza del disilicato di litio per ponti con elemento intermedio."
+        },
+        {
+          id: "ponte4",
+          label: "Ponti estesi di 4 o più elementi",
+          indicated: false,
+          reason: "CONTROINDICATO: L'elevata luce tra i pilastri induce sollecitazioni a trazione/flessione eccessive per una vetroceramica da 350-400 MPa (preferire zirconia)."
+        },
+        {
+          id: "bandiera",
+          label: "Ponti con elementi a bandiera (cantilever)",
+          indicated: false,
+          reason: "CONTROINDICATO: L'effetto leva genera intense tensioni di trazione sul connettore, innescando frattura fragile."
+        },
+        {
+          id: "maryland",
+          label: "Ponte incollato tipo Maryland Bridge",
+          indicated: false,
+          reason: "CONTROINDICATO: Le alette sottili incollate alle superfici interne dei denti adiacenti sono esposte a flessioni critiche non compatibili con il disilicato."
+        },
+        {
+          id: "bruxismo",
+          label: "Paziente con forte bruxismo / parafunzioni",
+          indicated: false,
+          reason: "CONTROINDICATO: I picchi ciclici di carico parafunzionale accelerano la propagazione delle microcricche e la frattura del restauro."
+        }
+      ];
+
+      /* ========================================================================
+         DATI SEZIONE 2: SIMULATORE CATENA DIAGNOSTICA A 4 STEP (6 CASI REALI)
+         ======================================================================== */
+      const DEFECT_CASES = [
+        {
+          id: "griffith",
+          shortTitle: "Caso 1: Scheggiatura in rifinitura",
+          steps: [
+            {
+              label: "1. Difetto Osservato",
+              correct: "Microscheggiature marginali e frattura fragile improvvisa sotto lieve carico di trazione.",
+              options: [
+                "Microscheggiature marginali e frattura fragile improvvisa sotto lieve carico di trazione.",
+                "Deformazione plastica permanente con allungamento del bordo cervicale.",
+                "Rammollimento e colatura del manufatto a temperatura ambiente."
+              ]
+            },
+            {
+              label: "2. Causa Chimico-Fisica",
+              correct: "Concentrazione delle tensioni all'apice di microfessure superficiali (fessure di Griffith: 0,2 - 10 micron) in assenza di scorrimento delle dislocazioni.",
+              options: [
+                "Eccessiva duttilità dei legami metallici che fa scorrere i piani cristallini.",
+                "Concentrazione delle tensioni all'apice di microfessure superficiali (fessure di Griffith: 0,2 - 10 micron) in assenza di scorrimento delle dislocazioni.",
+                "Dissoluzione completa del reticolo cristallino in acqua distillata."
+              ]
+            },
+            {
+              label: "3. Fase di Laboratorio Coinvolta",
+              correct: "Rifinitura e molaggio con frese aggressive, pressione eccessiva o mancanza di lucidatura/vetrinatura finale.",
+              options: [
+                "Rifinitura e molaggio con frese aggressive, pressione eccessiva o mancanza di lucidatura/vetrinatura finale.",
+                "Pesatura della polvere di alginato prima della colatura del modello.",
+                "Sterilizzazione in autoclave del modello in gesso."
+              ]
+            },
+            {
+              label: "4. Azione Correttiva",
+              correct: "Usare frese diamantate a grana fine con pressione leggera, eliminare i difetti superficiali con lucidatura accurata o ciclo di glasura/vetrinatura.",
+              options: [
+                "Aumentare la pressione della turbina a secco per spianare rapidamente la superficie.",
+                "Martellare leggermente il margine per incrudire la ceramica.",
+                "Usare frese diamantate a grana fine con pressione leggera, eliminare i difetti superficiali con lucidatura accurata o ciclo di glasura/vetrinatura."
+              ]
+            }
+          ],
+          summary: "Le ceramiche resistono molto bene a compressione ma malissimo a trazione: ogni graffio introdotto in rifinitura agisce da fessura di Griffith che amplifica lo sforzo locale."
+        },
+        {
+          id: "fatica_statica",
+          shortTitle: "Caso 2: Rottura differita in bocca",
+          steps: [
+            {
+              label: "1. Difetto Osservato",
+              correct: "Comparsa di incrinature e rottura ritardata nel tempo della protesi ceramica in cavo orale anche sotto carichi masticatori moderati.",
+              options: [
+                "Comparsa di incrinature e rottura ritardata nel tempo della protesi ceramica in cavo orale anche sotto carichi masticatori moderati.",
+                "Fusione istantanea della corona al contatto con bevande tiepide.",
+                "Espansione volumetrica del 40% della corona dopo una settimana."
+              ]
+            },
+            {
+              label: "2. Causa Chimico-Fisica",
+              correct: "Fatica statica (corrosione sotto tensione): l'umidità reagisce con i legami silossanici sul fondo delle fessure di Griffith (-Si-O-Si- + H2O -> 2 SiOH) approfondendo la cricca.",
+              options: [
+                "Fatica statica (corrosione sotto tensione): l'umidità reagisce con i legami silossanici sul fondo delle fessure di Griffith (-Si-O-Si- + H2O -> 2 SiOH) approfondendo la cricca.",
+                "Corrosione galvanica tra due leghe di oro e amalgama.",
+                "Sublimazione diretta dell'ossido di silicio a 37 °C."
+              ]
+            },
+            {
+              label: "3. Fase di Laboratorio Coinvolta",
+              correct: "Trattamento superficiale interno/esterno prima della consegna (difetti residui non sigillati o superficie interna non adeguatamente trattata/cementata).",
+              options: [
+                "Colatura del modello master in gesso di tipo IV.",
+                "Trattamento superficiale interno/esterno prima della consegna (difetti residui non sigillati o superficie interna non adeguatamente trattata/cementata).",
+                "Ceratura diagnostica preliminare."
+              ]
+            },
+            {
+              label: "4. Azione Correttiva",
+              correct: "Ridurre al minimo i difetti superficiali con lucidatura/glasura e garantire un corretto protocollo adesivo che sigilli le microirregolarità interne.",
+              options: [
+                "Lasciare l'interno del restauro ruvido con solchi profondi da fresa grossa.",
+                "Ridurre al minimo i difetti superficiali con lucidatura/glasura e garantire un corretto protocollo adesivo che sigilli le microirregolarità interne.",
+                "Immergere la ceramica in acido fluoridrico per 30 minuti prima della consegna."
+              ]
+            }
+          ],
+          summary: "La fatica statica spiega perché una ceramica può cedere mesi dopo la cementazione: acqua + tensione meccanica rompono progressivamente i ponti Si-O-Si all'apice della microfessura."
+        },
+        {
+          id: "modificatori",
+          shortTitle: "Caso 3: Vetro poco stabile chimicamente",
+          steps: [
+            {
+              label: "1. Difetto Osservato",
+              correct: "Opacizzazione superficiale, perdita di stabilità chimica in ambiente umido e dilatazione termica troppo elevata rispetto alla struttura sottostante.",
+              options: [
+                "Opacizzazione superficiale, perdita di stabilità chimica in ambiente umido e dilatazione termica troppo elevata rispetto alla struttura sottostante.",
+                "Aumento della temperatura di fusione oltre i 2000 °C.",
+                "Trasformazione del vetro in metallo conduttore."
+              ]
+            },
+            {
+              label: "2. Causa Chimico-Fisica",
+              correct: "Eccesso di ossidi modificatori/fondenti (es. Na2O, K2O) che interrompono eccessivamente la continuità dei tetraedri silicatici.",
+              options: [
+                "Mancanza totale di ossigeno nella formula chimica.",
+                "Eccesso di ossidi modificatori/fondenti (es. Na2O, K2O) che interrompono eccessivamente la continuità dei tetraedri silicatici.",
+                "Presenza di cristalli puri di corindone al 99%."
+              ]
+            },
+            {
+              label: "3. Fase di Laboratorio Coinvolta",
+              correct: "Selezione della massa ceramica / vetrina e stratificazione su sottostruttura con coefficiente di dilatazione termica (CTE) non compatibile.",
+              options: [
+                "Selezione della massa ceramica / vetrina e stratificazione su sottostruttura con coefficiente di dilatazione termica (CTE) non compatibile.",
+                "Scansione ottica del modello antagonista.",
+                "Rifinitura dei perni in cera."
+              ]
+            },
+            {
+              label: "4. Azione Correttiva",
+              correct: "Utilizzare ceramiche/vetrine con contenuto bilanciato di modificatori e verificare la compatibilità del CTE tra strato interno ed esterno.",
+              options: [
+                "Aggiungere carbonato di sodio puro alla polvere prima della cottura.",
+                "Utilizzare ceramiche/vetrine con contenuto bilanciato di modificatori e verificare la compatibilità del CTE tra strato interno ed esterno.",
+                "Cuocere a temperatura inferiore di 300 °C rispetto al ciclo indicato."
+              ]
+            }
+          ],
+          summary: "I fondenti abbassano la temperatura di lavorabilità, ma se sono troppi indeboliscono il reticolo silicatico, riducono la resistenza all'acqua e fanno impennare la dilatazione termica."
+        },
+        {
+          id: "tg_raffreddamento",
+          shortTitle: "Caso 4: Tensioni interne post-cottura",
+          steps: [
+            {
+              label: "1. Difetto Osservato",
+              correct: "Crepe spontanee o distacco dello strato vetroso/ceramico subito dopo l'uscita dal forno.",
+              options: [
+                "Crepe spontanee o distacco dello strato vetroso/ceramico subito dopo l'uscita dal forno.",
+                "Aumento della conducibilità elettrica del manufatto.",
+                "Colorazione verde brillante dovuta al silicio puro."
+              ]
+            },
+            {
+              label: "2. Causa Chimico-Fisica",
+              correct: "Raffreddamento rapido e disomogeneo attraverso la Temperatura di Transizione Vetrosa (Tg): sotto la Tg il vetro diventa rigido e accumula tensioni interne.",
+              options: [
+                "Raffreddamento rapido e disomogeneo attraverso la Temperatura di Transizione Vetrosa (Tg): sotto la Tg il vetro diventa rigido e accumula tensioni interne.",
+                "Evaporazione dell'allumina sopra i 100 °C.",
+                "Formazione di legami metallici tra gli ioni di calcio."
+              ]
+            },
+            {
+              label: "3. Fase di Laboratorio Coinvolta",
+              correct: "Fase di apertura muffola/forno e raffreddamento al termine del ciclo di cottura o glasura.",
+              options: [
+                "Fase di apertura muffola/forno e raffreddamento al termine del ciclo di cottura o glasura.",
+                "Miscelazione sotto vuoto del rivestimento fosfatico.",
+                "Fresatura a umido del blocchetto precristallizzato."
+              ]
+            },
+            {
+              label: "4. Azione Correttiva",
+              correct: "Rispettare il raffreddamento lento e controllato programmato nel forno prima di esporre il manufatto all'aria ambiente (soprattutto sotto la Tg).",
+              options: [
+                "Immergere la muffola incandescente in acqua fredda.",
+                "Aprire completamente il forno alla temperatura massima di cottura.",
+                "Rispettare il raffreddamento lento e controllato programmato nel forno prima di esporre il manufatto all'aria ambiente (soprattutto sotto la Tg)."
+              ]
+            }
+          ],
+          summary: "Sopra la Tg non esistono tensioni interne perché la struttura scorre viscosamente; è nell'attraversamento e al di sotto della Tg che un raffreddamento scorretto intrappola tensioni distruttive."
+        },
+        {
+          id: "controindicazione_disilicato",
+          shortTitle: "Caso 5: Frattura ponte esteso in disilicato",
+          steps: [
+            {
+              label: "1. Difetto Osservato",
+              correct: "Frattura netta a livello del connettore in un ponte posteriore esteso o su paziente bruxista realizzato in disilicato di litio.",
+              options: [
+                "Frattura netta a livello del connettore in un ponte posteriore esteso o su paziente bruxista realizzato in disilicato di litio.",
+                "Ossidazione verde del disilicato di litio.",
+                "Assorbimento d'acqua con rigonfiamento del ponte."
+              ]
+            },
+            {
+              label: "2. Causa Chimico-Fisica",
+              correct: "Superamento della resistenza a flessione del disilicato di litio (350-400 MPa) per carichi masticatori/parafunzionali e momenti flettenti eccessivi.",
+              options: [
+                "Mancanza di feldspato potassico nella zirconia.",
+                "Superamento della resistenza a flessione del disilicato di litio (350-400 MPa) per carichi masticatori/parafunzionali e momenti flettenti eccessivi.",
+                "Presenza di bolle d'aria nel gesso antagonista."
+              ]
+            },
+            {
+              label: "3. Fase di Laboratorio Coinvolta",
+              correct: "Progettazione CAD / scelta iniziale del materiale rispetto alle indicazioni cliniche del caso.",
+              options: [
+                "Progettazione CAD / scelta iniziale del materiale rispetto alle indicazioni cliniche del caso.",
+                "Lucidatura finale con gommini in silicone.",
+                "Imballaggio del manufatto per la spedizione."
+              ]
+            },
+            {
+              label: "4. Azione Correttiva",
+              correct: "Rispettare i limiti del disilicato (max 3 elementi fino al 2° premolare, no bruxismo, no cantilever/Maryland) e passare a zirconia nei casi ad alto carico.",
+              options: [
+                "Assottigliare ulteriormente i connettori a 1 mm per renderli elastici.",
+                "Rispettare i limiti del disilicato (max 3 elementi fino al 2° premolare, no bruxismo, no cantilever/Maryland) e passare a zirconia nei casi ad alto carico.",
+                "Ripetere lo stesso ponte in disilicato saltando la cottura di cristallizzazione."
+              ]
+            }
+          ],
+          summary: "La selezione corretta del materiale in fase di progettazione evita fallimenti clinici: il disilicato è eccellente entro i suoi limiti (350-400 MPa), ma non sostituisce la zirconia nei ponti lunghi o nei bruxisti."
+        },
+        {
+          id: "zirconia_trasformazione",
+          shortTitle: "Caso 6: Arresto cricca in zirconia",
+          steps: [
+            {
+              label: "1. Difetto Osservato",
+              correct: "Innesco di una microcricca superficiale in una sottostruttura ceramica policristallina sottoposta a stress locale.",
+              options: [
+                "Innesco di una microcricca superficiale in una sottostruttura ceramica policristallina sottoposta a stress locale.",
+                "Fusione della sottostruttura durante la prova in bocca.",
+                "Scolorimento blu-verde da ioni di rame."
+              ]
+            },
+            {
+              label: "2. Causa Chimico-Fisica",
+              correct: "Nella zirconia stabilizzata con Y2O3, lo stress innesca il passaggio cristallino da fase tetragonale a monoclina con espansione di volume che comprime e chiude la cricca.",
+              options: [
+                "La fase vetrosa fonde istantaneamente a temperatura ambiente saldando la crepa.",
+                "Nella zirconia stabilizzata con Y2O3, lo stress innesca il passaggio cristallino da fase tetragonale a monoclina con espansione di volume che comprime e chiude la cricca.",
+                "Gli ioni di sodio migrano all'interno del reticolo."
+              ]
+            },
+            {
+              label: "3. Fase di Laboratorio Coinvolta",
+              correct: "Scelta della zirconia stabilizzata (Y2O3 + 0,25% Al2O3) e corretta conduzione del ciclo di sinterizzazione per preservare la fase tetragonale metastabile.",
+              options: [
+                "Scelta della zirconia stabilizzata (Y2O3 + 0,25% Al2O3) e corretta conduzione del ciclo di sinterizzazione per preservare la fase tetragonale metastabile.",
+                "Impasto manuale di caolino e acqua.",
+                "Colata centrifuga a fiamma libera."
+              ]
+            },
+            {
+              label: "4. Azione Correttiva",
+              correct: "Mantenere parametri di sinterizzazione conformi e non surriscaldare localmente il manufatto con frese a secco, preservando la stabilizzazione dell'ittrio.",
+              options: [
+                "Sabbiare ad altissima pressione con corindone grosso e molare a secco ad alta velocità.",
+                "Mantenere parametri di sinterizzazione conformi e non surriscaldare localmente il manufatto con frese a secco, preservando la stabilizzazione dell'ittrio.",
+                "Aggiungere fondenti alcalini sulla superficie della zirconia."
+              ]
+            }
+          ],
+          summary: "Il rafforzamento per trasformazione rende la zirconia unica tra le ceramiche dentali: l'espansione volumetrica associata alla transizione tetragonale -> monoclina ostacola l'avanzamento della frattura."
+        }
+      ];
+
+      /* ========================================================================
+         DATI SEZIONE 3: POOL QUIZ DI VERIFICA (18 DOMANDE COPERTURA TOTALE MODULO 4)
+         ======================================================================== */
+      const QUIZ_POOL = [
+        {
+          q: "Quali legami chimici predominano nei materiali ceramici e determinano alta temperatura di fusione e bassa conducibilità termica ed elettrica?",
+          options: [
+            "Legami ionici e covalenti (o intermedi tra essi)",
+            "Legami metallici con nube elettronica delocalizzata",
+            "Esclusivamente legami deboli di Van der Waals"
+          ],
+          answer: 0,
+          explanation: "I legami ionici e covalenti sono molto forti e direzionali: trattengono gli elettroni (scarsa conducibilità) e richiedono elevata energia termica per essere rotti."
+        },
+        {
+          q: "Perché i materiali ceramici presentano comportamento fragile e non plastico rispetto ai metalli?",
+          options: [
+            "Perché non possiedono atomi di ossigeno",
+            "Perché le dislocazioni non possono scorrere facilmente sotto sollecitazione esterna",
+            "Perché hanno una densità superiore a 15 g/ml"
+          ],
+          answer: 1,
+          explanation: "A differenza dei metalli, nei reticoli ionico-covalenti delle ceramiche lo scorrimento delle dislocazioni è bloccato: superato il limite elastico avviene frattura fragile."
+        },
+        {
+          q: "Qual è l'unità strutturale fondamentale dei silicati e della silice?",
+          options: [
+            "Il tetraedro SiO4 con il silicio al centro",
+            "L'ottaedro FeO6 con il ferro al centro",
+            "L'anello benzenico C6H6"
+          ],
+          answer: 0,
+          explanation: "I silicati si basano sulla ripetizione nello spazio del tetraedro SiO4; quando ogni tetraedro condivide tutti e 4 gli ossigeni con tetraedri adiacenti si ottiene la silice."
+        },
+        {
+          q: "Qual è la funzione principale dei feldspati (es. ortoclasio, albite, anortite) nelle ceramiche tradizionali?",
+          options: [
+            "Fungono da fondenti grazie alla bassa temperatura di fusione, formando una fase liquida che vetrifica",
+            "Aumentano la porosità aperta come nei laterizi",
+            "Impediscono qualsiasi formazione di fase vetrosa"
+          ],
+          answer: 0,
+          explanation: "I feldspati fondono a temperature inferiori rispetto a quarzo e caolino, creando la matrice liquida che in raffreddamento vetrifica e rende compatto il manufatto."
+        },
+        {
+          q: "Quale caratteristica rende la leucite (KAlSi2O6) particolarmente utile nella metallo-ceramica e nelle vetroceramiche rinforzate?",
+          options: [
+            "L'elevato coefficiente di dilatazione termica (20-27 x 10^-6 K^-1) e la capacità di rinforzare la matrice vetrosa",
+            "La sua solubilità immediata in saliva",
+            "La capacità di condurre corrente elettrica come il rame"
+          ],
+          answer: 0,
+          explanation: "La leucite presenta un alto coefficiente di dilatazione termica compatibile con le leghe metalliche e, cristallizzando nel vetro, ne incrementa la resistenza."
+        },
+        {
+          q: "Qual è la composizione tipica della porcellana tradizionale?",
+          options: [
+            "50% caolino, 25% quarzo, 25% feldspato",
+            "80% zirconia, 15% titanio, 5% argento",
+            "50% gesso emiidrato, 50% cera d'api"
+          ],
+          answer: 0,
+          explanation: "La porcellana è una ceramica a pasta compatta composta da 50% caolino (plasticità), 25% quarzo (scheletro refrattario) e 25% feldspato (fondente vetrificante)."
+        },
+        {
+          q: "Cosa distingue una ceramica a pasta porosa da una a pasta compatta?",
+          options: [
+            "Nella pasta compatta una fase vetrosa isola le porosità rendendo il materiale impermeabile",
+            "La pasta porosa non contiene ossigeno",
+            "La pasta compatta non viene mai cotta in forno"
+          ],
+          answer: 0,
+          explanation: "Nelle ceramiche a pasta porosa (es. terracotte) le porosità sono comunicanti e permeabili; nella pasta compatta (gres, porcellana) la fase vetrosa sigilla i pori."
+        },
+        {
+          q: "Che cosa si intende per devetrificazione?",
+          options: [
+            "Il passaggio dalla stato vetroso amorfo metastabile allo stato cristallino",
+            "La fusione completa del vetro in gas",
+            "La rimozione degli ossidi metallici con acido nitrico"
+          ],
+          answer: 0,
+          explanation: "Il vetro è termodinamicamente metastabile: mediante riscaldamenti controllati può nucleare e accrescere cristalli (processo sfruttato intenzionalmente nelle vetroceramiche)."
+        },
+        {
+          q: "Qual è l'effetto principale dell'aggiunta di ossidi modificatori (es. Na2O, K2O) al vetro di silice?",
+          options: [
+            "Abbassano l'intervallo di lavorabilità e la viscosità, ma aumentano la dilatazione termica",
+            "Alzano la temperatura di fusione oltre i 2500 °C",
+            "Eliminano completamente i legami ionici"
+          ],
+          answer: 0,
+          explanation: "I modificatori interrompono la continuità dei ponti Si-O-Si abbassando la temperatura di rammollimento (1000-1200 °C), ma in eccesso riducono la stabilità chimica."
+        },
+        {
+          q: "Come si comporta un vetro al di sopra e al di sotto della Temperatura di Transizione Vetrosa (Tg)?",
+          options: [
+            "Sopra la Tg è un liquido ad alta viscosità privo di tensioni interne; sotto la Tg è un solido rigido che può essere tensionato",
+            "Sopra la Tg è un cristallo perfetto; sotto la Tg è un gas",
+            "La Tg riguarda esclusivamente le leghe auree"
+          ],
+          answer: 0,
+          explanation: "La Tg segna il confine tra comportamento viscoso rilassato (sopra Tg) e comportamento vetroso elastico rigido (sotto Tg)."
+        },
+        {
+          q: "Qual è la particolarità chimica e termica dei vetri idrotermici?",
+          options: [
+            "Possiedono gruppi OH legati al silicio che abbassano la Tg intorno a 450 °C senza ridurre la resistenza all'acqua",
+            "Fondono solo sopra i 1800 °C",
+            "Sono composti al 100% da carburo di silicio"
+          ],
+          answer: 0,
+          explanation: "Nei vetri idrotermici i gruppi ossidrilici legati al silicio abbassano notevolmente l'intervallo di lavorabilità e la Tg (~450 °C) mantenendo ottima stabilità chimica."
+        },
+        {
+          q: "Come si ottiene la colorazione ionica nei vetri inorganici?",
+          options: [
+            "Introducendo ioni di elementi di transizione o terre rare (es. Cr, Co, Cu, Fe) che assorbono selettivamente la luce",
+            "Aggiungendo bolle d'aria macroscopiche",
+            "Rivestendo il vetro con vernice acrilica a freddo"
+          ],
+          answer: 0,
+          explanation: "Gli ioni di metalli di transizione hanno orbitali incompleti i cui elettroni assorbono specifiche lunghezze d'onda del visibile, modificando il colore trasmesso."
+        },
+        {
+          q: "Che cosa sono le fessure di Griffith nei vetri e nelle ceramiche?",
+          options: [
+            "Microfessure superficiali (0,2 - 10 micron) che concentrano le tensioni e innescano la rottura a trazione",
+            "Canali di colata utilizzati nella fusione a cera persa",
+            "Cristalli di ossido di titanio aggiunti per opacizzare"
+          ],
+          answer: 0,
+          explanation: "Le fessure di Griffith agiscono da moltiplicatori locali dello sforzo: sotto trazione propagano rapidamente portando alla frattura fragile."
+        },
+        {
+          q: "Quale fenomeno chimico è alla base della fatica statica nelle protesi ceramiche?",
+          options: [
+            "L'interazione dell'umidità con i legami silossanici sul fondo delle fessure di Griffith (-Si-O-Si- + H2O -> 2 SiOH)",
+            "La magnetizzazione della zirconia",
+            "La solubilizzazione dell'allumina in olio di vaselina"
+          ],
+          answer: 0,
+          explanation: "L'acqua idrolizza i legami Si-O-Si all'apice della microfessura sotto tensione, facendola avanzare lentamente fino a rottura differita."
+        },
+        {
+          q: "In cosa consiste la tempra chimica di un vetro?",
+          options: [
+            "Nella sostituzione nello strato superficiale di ioni più piccoli (es. Na+) con ioni più grossi (es. K+) per generare compressione superficiale",
+            "Nel raffreddamento in azoto liquido a -196 °C",
+            "Nella cottura in atmosfera di idrogeno puro"
+          ],
+          answer: 0,
+          explanation: "Lo scambio ionico con ioni di raggio maggiore mette lo strato esterno in stato di compressione, ostacolando l'apertura delle microcricche."
+        },
+        {
+          q: "Qual è la funzione dell'ossido di ittrio (Y2O3) e dell'allumina (Al2O3 0,25%) nella zirconia dentale?",
+          options: [
+            "Y2O3 stabilizza la fase tetragonale abbassando la T° di trasformazione; Al2O3 previene la dispersione dell'ossido di ittrio",
+            "Servono entrambi a rendere la zirconia trasparente come il vetro di finestra",
+            "Abbassano il punto di fusione della zirconia a 500 °C"
+          ],
+          answer: 0,
+          explanation: "La stabilizzazione parziale con Y2O3 (< 6%) consente il meccanismo di rafforzamento per trasformazione tetragonale -> monoclina; Al2O3 stabilizza la distribuzione dell'ittrio."
+        },
+        {
+          q: "In quale stato cristallino viene fresato il blocchetto CAD/CAM di disilicato di litio prima della cottura finale?",
+          options: [
+            "In fase di metasilicato precristallizzato (più tenero e fresabile), poi convertito in disilicato di litio tramite cottura di cristallizzazione",
+            "Allo stato liquido viscoso sopra i 1500 °C",
+            "Già completamente cristallizzato a 1200 MPa"
+          ],
+          answer: 0,
+          explanation: "La fase intermedia di metasilicato permette una fresatura rapida senza usurare eccessivamente le frese; la cottura finale completa la cristallizzazione e porta la resistenza a 350-400 MPa."
+        },
+        {
+          q: "Quale delle seguenti applicazioni è CONTROINDICATA per il disilicato di litio?",
+          options: [
+            "Ponte Maryland (ponte incollato con alette laterali) o ponte esteso su molari / pazienti bruxisti",
+            "Faccetta estetica sottile da 0,3 mm in grezzo HT",
+            "Corona singola su incisivo centrale o premolare"
+          ],
+          answer: 0,
+          explanation: "Il modulo esclude esplicitamente ponti Maryland, elementi a bandiera, ponti di 4+ elementi, sostituzione del primo molare e pazienti con bruxismo."
+        }
+      ];
+
+      /* ========================================================================
+         1. GESTIONE NAVIGAZIONE A SCHEDE (TAB)
+         ======================================================================== */
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-tab");
+          tabButtons.forEach((b) => b.classList.remove("active"));
+          tabPanels.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(targetId).classList.add("active");
+        });
+      });
+
+      /* ========================================================================
+         2. RENDER SEZIONE 1: STRUTTURE & CASI CLINICI
+         ======================================================================== */
+      const structContainer = document.getElementById("struct-detail-container");
+      const structButtons = document.querySelectorAll("[data-struct]");
+
+      function renderStructure(key) {
+        const data = STRUCTURES_DATA[key];
+        structContainer.innerHTML = `
+          <div style="margin-bottom: 12px;">
+            <h3 style="margin: 0 0 4px; font-size: 1.12rem; color: var(--secondary);">${data.title}</h3>
+            <span style="display:inline-block; background: var(--bg-accent-soft); color: var(--primary); font-weight:700; font-size:0.84rem; padding:3px 10px; border-radius:999px;">
+              ${data.badge}
+            </span>
+          </div>
+          <div class="info-grid two-cols">
+            <div class="info-box">
+              <h4>Composizione & Reticolo</h4>
+              <p>${data.composition}</p>
+            </div>
+            <div class="info-box">
+              <h4>Comportamento Termico & Tg</h4>
+              <p>${data.thermal}</p>
+            </div>
+            <div class="info-box teal">
+              <h4>Esempi & Materiali del Modulo</h4>
+              <p>${data.examples}</p>
+            </div>
+            <div class="info-box amber">
+              <h4>Impatto Operativo in Laboratorio</h4>
+              <p>${data.labImpact}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      structButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          structButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderStructure(btn.getAttribute("data-struct"));
+        });
+      });
+      renderStructure("amorfa");
+
+      // Selettore casi clinici Disilicato di Litio
+      const clinicalGrid = document.getElementById("clinical-cases-grid");
+      const clinicalVerdict = document.getElementById("clinical-verdict");
+
+      CLINICAL_CASES.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "clinical-btn";
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".clinical-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          clinicalVerdict.className = "verdict-box " + (item.indicated ? "ok" : "no");
+          clinicalVerdict.innerHTML = `
+            <span class="tag-status ${item.indicated ? "tag-ok" : "tag-no"}">
+              ${item.indicated ? "Idoneo / Indicato" : "Non Idoneo / Controindicato"}
+            </span>
+            <p style="margin: 4px 0 0; font-weight: 600;">${item.reason}</p>
+          `;
+        });
+        clinicalGrid.appendChild(btn);
+      });
+
+      /* ========================================================================
+         3. RENDER SEZIONE 2: SIMULATORE CATENA DIAGNOSTICA DIFETTI
+         ======================================================================== */
+      let currentCaseIndex = 0;
+      let currentStepIndex = 0;
+      const solvedCases = new Set();
+      let stepFeedback = null;
+      let shuffledStepOptions = [];
+
+      const defectCaseButtonsEl = document.getElementById("defect-case-buttons");
+      const chainTrackerEl = document.getElementById("chain-tracker");
+      const stepInteractionEl = document.getElementById("step-interaction-area");
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function loadDefectCase(index) {
+        currentCaseIndex = index;
+        currentStepIndex = 0;
+        stepFeedback = null;
+        shuffledStepOptions = shuffleArray(DEFECT_CASES[currentCaseIndex].steps[0].options);
+        renderDefectSimulator();
+      }
+
+      function renderDefectSimulator() {
+        const activeCase = DEFECT_CASES[currentCaseIndex];
+
+        // Pulsanti selezione caso
+        defectCaseButtonsEl.innerHTML = "";
+        DEFECT_CASES.forEach((c, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "case-chip" +
+            (idx === currentCaseIndex ? " active" : "") +
+            (solvedCases.has(c.id) ? " solved" : "");
+          btn.innerHTML = `<span>${c.shortTitle}</span><span>${solvedCases.has(c.id) ? "✓" : ""}</span>`;
+          btn.addEventListener("click", () => loadDefectCase(idx));
+          defectCaseButtonsEl.appendChild(btn);
+        });
+
+        // Tracciatore 4 step
+        chainTrackerEl.innerHTML = "";
+        activeCase.steps.forEach((st, sIdx) => {
+          const isDone = sIdx < currentStepIndex || solvedCases.has(activeCase.id);
+          const isCurrent = sIdx === currentStepIndex && !solvedCases.has(activeCase.id);
+          const card = document.createElement("div");
+          card.className = "chain-step-card" + (isDone ? " done" : isCurrent ? " current" : "");
+          card.innerHTML = `
+            <div class="step-label">${st.label}</div>
+            <div class="step-value">${isDone ? st.correct : isCurrent ? "In corso..." : "In attesa"}</div>
+          `;
+          chainTrackerEl.appendChild(card);
+        });
+
+        // Area interazione
+        if (solvedCases.has(activeCase.id) && currentStepIndex >= activeCase.steps.length) {
+          const nextIdx = (currentCaseIndex + 1) % DEFECT_CASES.length;
+          stepInteractionEl.innerHTML = `
+            <div class="feedback-banner ok" style="margin-top:0;">
+              <strong>Catena diagnostica completata con successo!</strong>
+              <p style="margin: 6px 0 12px;">${activeCase.summary}</p>
+              <button type="button" class="btn-action secondary" id="btn-next-defect-case">
+                Passa al caso successivo (${DEFECT_CASES[nextIdx].shortTitle}) &rarr;
+              </button>
+            </div>
+          `;
+          document.getElementById("btn-next-defect-case").addEventListener("click", () => loadDefectCase(nextIdx));
+          return;
+        }
+
+        const stepObj = activeCase.steps[currentStepIndex];
+        let optionsHtml = shuffledStepOptions
+          .map(
+            (opt, i) =>
+              `<button type="button" class="option-btn" data-opt-idx="${i}">${opt}</button>`
+          )
+          .join("");
+
+        stepInteractionEl.innerHTML = `
+          <h3 style="margin: 0 0 10px; font-size: 1.05rem; color: var(--primary);">
+            Seleziona l'elemento corretto per: ${stepObj.label}
+          </h3>
+          <div>${optionsHtml}</div>
+          ${
+            stepFeedback
+              ? `<div class="feedback-banner ${stepFeedback.ok ? "ok" : "err"}">${stepFeedback.msg}</div>`
+              : ""
+          }
+        `;
+
+        stepInteractionEl.querySelectorAll(".option-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosenText = shuffledStepOptions[Number(btn.getAttribute("data-opt-idx"))];
+            if (chosenText === stepObj.correct) {
+              currentStepIndex++;
+              stepFeedback = null;
+              if (currentStepIndex >= activeCase.steps.length) {
+                solvedCases.add(activeCase.id);
+              } else {
+                shuffledStepOptions = shuffleArray(activeCase.steps[currentStepIndex].options);
+              }
+              renderDefectSimulator();
+            } else {
+              stepFeedback = {
+                ok: false,
+                msg: "Non corrisponde alla catena tecnica di questo caso. Rileggi lo step precedente e riprova."
+              };
+              renderDefectSimulator();
+            }
+          });
+        });
+      }
+
+      loadDefectCase(0);
+
+      /* ========================================================================
+         4. RENDER SEZIONE 3: QUIZ CASUALE SENZA RIPETIZIONI
+         ======================================================================== */
+      let quizDeck = [];
+      let quizPos = 0;
+      let quizScore = 0;
+      let quizAnswered = false;
+      let currentQuizOptions = [];
+
+      const quizProgressText = document.getElementById("quiz-progress-text");
+      const quizScoreText = document.getElementById("quiz-score-text");
+      const quizProgressBar = document.getElementById("quiz-progress-bar");
+      const quizStage = document.getElementById("quiz-stage");
+
+      function startNewQuizSession() {
+        quizDeck = shuffleArray(QUIZ_POOL);
+        quizPos = 0;
+        quizScore = 0;
+        quizAnswered = false;
+        prepareQuizQuestion();
+      }
+
+      function prepareQuizQuestion() {
+        quizAnswered = false;
+        const total = quizDeck.length;
+
+        if (quizPos >= total) {
+          quizProgressText.textContent = "Verifica completata";
+          quizScoreText.textContent = `Punteggio finale: ${quizScore} / ${total}`;
+          quizProgressBar.style.width = "100%";
+
+          const pct = Math.round((quizScore / total) * 100);
+          let judgment =
+            pct >= 85
+              ? "Ottima padronanza! Sei pronto per collegare chimica dei materiali e scelte protesiche di 5° anno."
+              : pct >= 60
+              ? "Buona base, ma rivedi i passaggi su fatica statica, Tg, zirconia e controindicazioni del disilicato di litio."
+              : "Ripassa la Mappa Strutture (Tab 1) e il Simulatore Difetti (Tab 2), poi riprova il test.";
+
+          quizStage.innerHTML = `
+            <div class="info-box teal" style="padding: 18px;">
+              <h3 style="margin: 0 0 8px;">Risultato Finale: ${quizScore} su ${total} (${pct}%)</h3>
+              <p style="margin-bottom: 14px;">${judgment}</p>
+              <button type="button" class="btn-action" id="btn-restart-quiz">
+                Ricomincia con nuovo ordine casuale
+              </button>
+            </div>
+          `;
+          document.getElementById("btn-restart-quiz").addEventListener("click", startNewQuizSession);
+          return;
+        }
+
+        const item = quizDeck[quizPos];
+        currentQuizOptions = shuffleArray(
+          item.options.map((text, idx) => ({ text, isCorrect: idx === item.answer }))
+        );
+
+        quizProgressText.textContent = `Domanda ${quizPos + 1} di ${total}`;
+        quizScoreText.textContent = `Punteggio: ${quizScore} / ${quizPos}`;
+        quizProgressBar.style.width = `${Math.round((quizPos / total) * 100)}%`;
+
+        const optsHtml = currentQuizOptions
+          .map(
+            (opt, idx) =>
+              `<button type="button" class="option-btn" data-qopt="${idx}">${opt.text}</button>`
+          )
+          .join("");
+
+        quizStage.innerHTML = `
+          <h3 style="margin: 0 0 14px; font-size: 1.08rem; line-height: 1.4;">${item.q}</h3>
+          <div id="quiz-options-list">${optsHtml}</div>
+          <div id="quiz-feedback-area"></div>
+        `;
+
+        quizStage.querySelectorAll("[data-qopt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const chosenIdx = Number(btn.getAttribute("data-qopt"));
+            const chosenObj = currentQuizOptions[chosenIdx];
+
+            if (chosenObj.isCorrect) {
+              quizScore++;
+            }
+
+            quizStage.querySelectorAll("[data-qopt]").forEach((b, i) => {
+              b.disabled = true;
+              if (currentQuizOptions[i].isCorrect) {
+                b.classList.add("correct");
+              } else if (i === chosenIdx) {
+                b.classList.add("wrong");
+              }
+            });
+
+            quizScoreText.textContent = `Punteggio: ${quizScore} / ${quizPos + 1}`;
+            const fbArea = document.getElementById("quiz-feedback-area");
+            fbArea.innerHTML = `
+              <div class="feedback-banner ${chosenObj.isCorrect ? "ok" : "err"}">
+                <strong>${chosenObj.isCorrect ? "Risposta corretta!" : "Risposta non corretta."}</strong>
+                <p style="margin: 6px 0 12px;">${item.explanation}</p>
+                <button type="button" class="btn-action" id="btn-next-question">
+                  ${quizPos + 1 < total ? "Prossima domanda &rarr;" : "Vedi risultato finale"}
+                </button>
+              </div>
+            `;
+            document.getElementById("btn-next-question").addEventListener("click", () => {
+              quizPos++;
+              prepareQuizQuestion();
+            });
+          });
+        });
+      }
+
+      startNewQuizSession();
+
+      /* ========================================================================
+         5. DOWNLOAD APP OFFLINE (.HTML AUTO-CONTENUTO)
+         ======================================================================== */
+      const btnDownload = document.getElementById("btn-download-offline");
+      btnDownload.addEventListener("click", () => {
+        try {
+          const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+          const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "laboratorio-ceramiche-dentali-5anno.html";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } catch (err) {
+          console.error("Errore durante il download offline:", err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

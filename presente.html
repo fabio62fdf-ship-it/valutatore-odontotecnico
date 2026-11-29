@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Presente de Indicativo y sus Irregulares (A1–B1) · Guida per italofoni</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFFFF;
+      --surface-alt: #F3ECE1;
+      --ink: #221E1B;
+      --ink-soft: #5C534A;
+      --accent: #C04A2B;
+      --accent-soft: #FBECE8;
+      --teal: #1F6E68;
+      --teal-soft: #E5F2F0;
+      --amber: #B47418;
+      --amber-soft: #FDF4E3;
+      --border: #E4DACB;
+      --shadow: 0 4px 18px rgba(34, 30, 27, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      padding-bottom: 4rem;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .brand h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+
+    .btn-download {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-download:hover { background: #185752; }
+    .btn-download:active { transform: scale(0.98); }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      max-width: 1180px;
+      margin: 1.25rem auto 0;
+      padding: 0 1.25rem;
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-soft);
+      padding: 0.7rem 1.2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(192, 74, 43, 0.22);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      margin: 1.5rem auto 0;
+      padding: 0 1.25rem;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.4rem;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      color: var(--ink);
+    }
+
+    .subtitle-it {
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tag-it {
+      display: inline-block;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Regulars & Boot Rule Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    table.gram-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 0.6rem;
+    }
+
+    table.gram-table th, table.gram-table td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+    }
+
+    table.gram-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .bota-box {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      margin-top: 0.8rem;
+    }
+
+    .bota-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .bota-in {
+      background: var(--accent-soft);
+      border: 1px solid #EBC2B7;
+      color: var(--accent);
+      font-weight: 700;
+      padding: 0.4rem 0.65rem;
+      border-radius: 7px;
+    }
+
+    .bota-out {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-soft);
+      padding: 0.4rem 0.65rem;
+      border-radius: 7px;
+    }
+
+    /* 6 Groups Cards */
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .group-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-right: 0.45rem;
+    }
+
+    .alert-contrast {
+      background: var(--teal-soft);
+      color: #144A46;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 0.85rem;
+    }
+
+    /* Dictionary Filter & Cards */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: var(--bg);
+    }
+
+    .pill-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 0.48rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    .verbs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 1rem;
+    }
+
+    .verb-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      background: var(--bg);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .verb-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .verb-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .verb-inf {
+      font-family: Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .verb-it {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+
+    .verb-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 0.55rem;
+      color: var(--teal);
+    }
+
+    .conj-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    .conj-list span b { color: var(--accent); }
+
+    /* Dialogues Layout */
+    .dialogues-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .dialogues-layout { grid-template-columns: 1fr; }
+    }
+
+    .dialogue-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .dlg-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink-soft);
+    }
+
+    .dlg-chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .bubble {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.05rem;
+    }
+
+    .bubble.alt {
+      background: #F4EFE6;
+    }
+
+    .speaker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--teal);
+      margin-bottom: 0.25rem;
+    }
+
+    .line-es { font-size: 1rem; color: var(--ink); }
+
+    .line-it {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      font-style: italic;
+      margin-top: 0.35rem;
+      padding-top: 0.35rem;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+
+    .line-it.visible { display: block; }
+
+    .verb-hit {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 0.08rem 0.35rem;
+      border-radius: 5px;
+      border-bottom: 2px solid var(--accent);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .verb-hit:hover, .verb-hit.selected {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .inspector-card {
+      position: sticky;
+      top: 84px;
+      background: var(--surface);
+      border: 2px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .inspector-field {
+      margin-top: 0.7rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .inspector-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--ink-soft);
+      display: block;
+    }
+
+    /* Quiz Section */
+    .quiz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface-alt);
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .score-pill {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--teal);
+    }
+
+    .btn-shuffle {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.05rem;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn-shuffle:hover { background: #A33B20; }
+
+    .quiz-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .opt-btn.correct {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #14532D;
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #7F1D1D;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: #F0FDF4; color: #166534; border-left: 4px solid #16A34A; }
+    .quiz-feedback.ko { background: #FEF2F2; color: #991B1B; border-left: 4px solid #DC2626; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-badge">ELE · A1–B1</span>
+      <div>
+        <h1>El Presente de Indicativo y sus Irregulares</h1>
+        <p>Guida grammaticale contrastiva in italiano, 10 dialoghi e 30 quiz dinamici</p>
+      </div>
+    </div>
+    <button class="btn-download" onclick="downloadOfflineHTML()">
+      ⬇ Descargar App (.html)
+    </button>
+  </div>
+</header>
+
+<nav class="tabs-bar">
+  <button class="tab-btn active" onclick="switchTab('reglas', this)">1. Reglas e Irregulares (IT)</button>
+  <button class="tab-btn" onclick="switchTab('dialogos', this)">2. 10 Diálogos Interactivos</button>
+  <button class="tab-btn" onclick="switchTab('quiz', this)">3. Test Final (30 Quiz Aleatorios)</button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: REGLAS E IRREGULARES ==================== -->
+  <section id="tab-reglas" class="view-section active">
+    <div class="card">
+      <span class="tag-it">Fondamenti per italofoni</span>
+      <h2>1. Come funziona il Presente Indicativo in spagnolo</h2>
+      <p class="subtitle-it">
+        In spagnolo esistono tre coniugazioni regolari (<b>-AR</b>, <b>-ER</b>, <b>-IR</b>). A differenza dell'italiano, lo spagnolo distingue chiaramente tra <b>tú</b> (tu singolare) e <b>vosotros/as</b> (voi plurale), e usa <b>usted / ustedes</b> (terza persona) per il registro formale (il <i>Lei / Loro</i> italiano).
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <h3>Coniugazioni Regolari (Modello)</h3>
+          <table class="gram-table">
+            <thead>
+              <tr>
+                <th>Persona</th>
+                <th>-AR (hablar)</th>
+                <th>-ER (comer)</th>
+                <th>-IR (vivir)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>yo</b></td><td>habl<b>o</b></td><td>com<b>o</b></td><td>viv<b>o</b></td></tr>
+              <tr><td><b>tú</b></td><td>habl<b>as</b></td><td>com<b>es</b></td><td>viv<b>es</b></td></tr>
+              <tr><td><b>él / ella / usted</b></td><td>habl<b>a</b></td><td>com<b>e</b></td><td>viv<b>e</b></td></tr>
+              <tr><td><b>nosotros/as</b></td><td>habl<b>amos</b></td><td>com<b>emos</b></td><td>viv<b>imos</b></td></tr>
+              <tr><td><b>vosotros/as</b></td><td>habl<b>áis</b></td><td>com<b>éis</b></td><td>viv<b>ís</b></td></tr>
+              <tr><td><b>ellos / ellas / ustedes</b></td><td>habl<b>an</b></td><td>com<b>en</b></td><td>viv<b>en</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h3>La Regola d'Oro: "La Bota" (Lo Stivale)</h3>
+          <p style="font-size:0.9rem; color:var(--ink-soft);">
+            Nei verbi con cambio vocalico (<b>E→IE, O→UE, E→I, U→UE</b>), la radice cambia <b>SOLO</b> nelle persone in cui cade l'accento tonico (1ª, 2ª, 3ª singolare e 3ª plurale), formando visivamente uno stivale. <b>Nosotros</b> e <b>vosotros</b> restano sempre regolari!
+          </p>
+          <div class="bota-box">
+            <strong>Esempio: QUERER (E → IE)</strong>
+            <div class="bota-grid">
+              <div class="bota-in">yo qu<b>ie</b>ro</div>
+              <div class="bota-out">nosotros qu<b>e</b>remos (reg.)</div>
+              <div class="bota-in">tú qu<b>ie</b>res</div>
+              <div class="bota-out">vosotros qu<b>e</b>réis (reg.)</div>
+              <div class="bota-in">él/ella qu<b>ie</b>re</div>
+              <div class="bota-in">ellos/as qu<b>ie</b>ren</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>2. I 6 Grandi Gruppi di Verbi Irregolari</h2>
+    <p class="subtitle-it">Tutti i verbi irregolari del presente spagnolo si organizzano in 6 schemi logici facili da memorizzare.</p>
+
+    <div class="groups-grid">
+      <div class="group-card">
+        <div>
+          <h3><span class="group-num">1</span>Dittongazione (E→IE, O→UE, U→UE)</h3>
+          <p style="font-size:0.88rem; color:var(--ink-soft); margin-top:0.4rem;">
+            La vocale della radice si sdoppia nello "stivale" (<i>nosotros</i> e <i>vosotros</i> non dittongano).<br>
+            • <b>E → IE:</b> pensar (<i>pienso</i>), cerrar (<i>cierro</i>), empezar (<i>empiezo</i>), entender (<i>entiendo</i>), preferir (<i>prefiero</i>).<br>
+            • <b>O → UE:</b> poder (<i>puedo</i>), volver (<i>vuelvo</i>), dormir (<i>duermo</i>), encontrar (<i>encuentro</i>), costar (<i>cuesta</i>).<br>
+            • <b>U → UE:</b> jugar (<i>juego</i> — unico verbo con U→UE).
+          </p>
+        </div>
+        <div class="alert-contrast">
+          <b>Attenzione italofoni:</b> In italiano molti di questi verbi NON dittongano (es. <i>penso</i> → <i>p<b>ie</b>nso</i>; <i>posso</i> → <i>p<b>ue</b>do</i>; <i>torno</i> → <i>v<b>ue</b>lvo</i>).
+        </div>
+      </div>
+
+      <div class="group-card">
+        <div>
+          <h3><span class="group-num">2</span>Indebolimento Vocalico (E → I)</h3>
+          <p style="font-size:0.88rem; color:var(--ink-soft); margin-top:0.4rem;">
+            Riguarda esclusivamente verbi della 3ª coniugazione (<b>-IR</b>). La <b>E</b> della radice diventa <b>I</b> dentro lo stivale.<br>
+            • <b>Esempi chiave:</b> pedir (<i>pido, pides, pide, pedimos, pedís, piden</i>), servir (<i>sirvo</i>), repetir (<i>repito</i>), seguir (<i>sigo</i>), vestir (<i>visto</i>), elegir (<i>elijo</i>), medir (<i>mido</i>).
+          </p>
+        </div>
+        <div class="alert-contrast">
+          <b>Attenzione italofoni:</b> <i>Pedir</i> significa "chiedere per ottenere" (<i>pido un café</i>), mentre <i>preguntar</i> significa "fare una domanda".
+        </div>
+      </div>
+
+      <div class="group-card">
+        <div>
+          <h3><span class="group-num">3</span>Solo 1ª Persona Irregolare (YO)</h3>
+          <p style="font-size:0.88rem; color:var(--ink-soft); margin-top:0.4rem;">
+            Solo la forma <b>yo</b> è irregolare; tutte le altre persone seguono le desinenze regolari:<br>
+            • <b>-GO:</b> hacer (<i>hago</i>), poner (<i>pongo</i>), salir (<i>salgo</i>), traer (<i>traigo</i>), caer (<i>caigo</i>), valer (<i>valgo</i>).<br>
+            • <b>-ZCO (verbi in -acer, -ecer, -ocer, -ucir):</b> conocer (<i>conozco</i>), parecer (<i>parezco</i>), traducir (<i>traduzco</i>), conducir (<i>conduzco</i>).<br>
+            • <b>-OY / Altri:</b> dar (<i>doy</i>), estar (<i>estoy</i>), saber (<i>sé</i>), caber (<i>quepo</i>), ver (<i>veo</i>).
+          </p>
+        </div>
+        <div class="alert-contrast">
+          <b>Contrasto IT/ES:</b> In italiano diciamo <i>conosco / conosci</i> (suono duro/dolce), in spagnolo solo <i>yo cono<b>zc</b>o</i> cambia grafia; <i>tú conoces</i> è regolare.
+        </div>
+      </div>
+
+      <div class="group-card">
+        <div>
+          <h3><span class="group-num">4</span>Doppia Irregolarità (-GO + Stivale)</h3>
+          <p style="font-size:0.88rem; color:var(--ink-soft); margin-top:0.4rem;">
+            Questi verbi combinano la 1ª persona in <b>-GO</b> con un cambio vocalico nello stivale (tranne <i>nosotros</i> e <i>vosotros</i>):<br>
+            • <b>TENER:</b> <i>tengo, tienes, tiene, tenemos, tenéis, tienen</i>.<br>
+            • <b>VENIR:</b> <i>vengo, vienes, viene, venimos, venís, vienen</i>.<br>
+            • <b>DECIR (E→I):</b> <i>digo, dices, dice, decimos, decís, dicen</i>.<br>
+            • <b>OÍR (aggiunge Y):</b> <i>oigo, oyes, oye, oímos, oís, oyen</i>.
+          </p>
+        </div>
+        <div class="alert-contrast">
+          <b>Nota prosodica:</b> <i>Oímos</i> porta l'accento grafico sulla <b>í</b> per rompere lo iato (o-í-mos).
+        </div>
+      </div>
+
+      <div class="group-card">
+        <div>
+          <h3><span class="group-num">5</span>Gruppo -UIR (Aggiunta di Y)</h3>
+          <p style="font-size:0.88rem; color:var(--ink-soft); margin-top:0.4rem;">
+            I verbi che terminano in <b>-UIR</b> (tranne <i>-guir</i>) aggiungono una <b>Y</b> tra la radice e la desinenza dentro lo stivale (1ª, 2ª, 3ª sing. e 3ª plur.):<br>
+            • <b>CONSTRUIR:</b> <i>construyo, construyes, construye, construimos, construís, construyen</i>.<br>
+            • Altri: incluir (<i>incluyo</i>), huir (<i>huyo</i>), destruir (<i>destruyo</i>), influir (<i>influyo</i>), concluir (<i>concluyo</i>).
+          </p>
+        </div>
+        <div class="alert-contrast">
+          <b>Confronto:</b> In italiano questi verbi prendono <i>-isc-</i> (<i>costruisco</i>), mentre in spagnolo prendono la <b>-y-</b> (<i>construyo</i>).
+        </div>
+      </div>
+
+      <div class="group-card">
+        <div>
+          <h3><span class="group-num">6</span>Totalmente Irregolari e Ortografici</h3>
+          <p style="font-size:0.88rem; color:var(--ink-soft); margin-top:0.4rem;">
+            • <b>SER:</b> <i>soy, eres, es, somos, sois, son</i>.<br>
+            • <b>IR:</b> <i>voy, vas, va, vamos, vais, van</i>.<br>
+            • <b>HABER:</b> <i>he, has, ha (hay impersonale), hemos, habéis, han</i>.<br>
+            • <b>OLER (O→HUE):</b> <i>huelo, hueles, huele, olemos, oléis, huelen</i> (si aggiunge <b>H</b> iniziale perché in spagnolo nessuna parola inizia con <i>ue-</i>).<br>
+            • <b>Ortografici in YO:</b> coger (<i>cojo</i>), elegir (<i>elijo</i>), vencer (<i>venzo</i>).
+          </p>
+        </div>
+        <div class="alert-contrast">
+          <b>Falso amico:</b> <i>Coger</i> in Spagna significa "prendere" (<i>cojo el autobús</i>); in gran parte dell'America Latina ha senso sessuale (si preferisce <i>tomar</i> o <i>agarrar</i>).
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Verb Dictionary -->
+    <div class="card">
+      <span class="tag-it">Prontuario interattivo</span>
+      <h2>3. Dizionario degli Irregolari del Presente (42 verbi essenziali)</h2>
+      <p class="subtitle-it">Cerca per infinito o traduzione italiana, oppure filtra per gruppo di irregolarità.</p>
+
+      <div class="filter-bar">
+        <input type="text" id="verbSearch" class="search-input" placeholder="Cerca verbo (es. tener, chiedere, poder, uscire...)" oninput="renderVerbs()">
+        <button class="pill-btn active" onclick="setVerbFilter('all', this)">Tutti (42)</button>
+        <button class="pill-btn" onclick="setVerbFilter('dittongo', this)">Dittonghi (IE/UE)</button>
+        <button class="pill-btn" onclick="setVerbFilter('ei', this)">Cambio E→I</button>
+        <button class="pill-btn" onclick="setVerbFilter('yo', this)">1ª Persona (-GO/-ZCO)</button>
+        <button class="pill-btn" onclick="setVerbFilter('doppia', this)">Doppia / -UIR / Totali</button>
+      </div>
+
+      <div id="verbsGrid" class="verbs-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 10 DIALOGOS ==================== -->
+  <section id="tab-dialogos" class="view-section">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+        <div>
+          <span class="tag-it">Pratica contestualizzata</span>
+          <h2>10 Dialoghi Quotidiani con Verbi Irregolari</h2>
+        </div>
+        <button class="pill-btn" id="toggleItBtn" onclick="toggleItalianTranslations()">👁 Mostra traduzione italiana</button>
+      </div>
+      <p class="subtitle-it">
+        Seleziona un dialogo e <b>clicca su qualsiasi verbo evidenziato in terracotta</b> per analizzarne l'infinito, la persona e la regola grammaticale in italiano.
+      </p>
+
+      <div id="dialogueSelector" class="dialogue-selector"></div>
+
+      <div class="dialogues-layout">
+        <div class="card" style="margin-bottom:0; background:var(--surface);">
+          <h3 id="dlgTitle" style="color:var(--accent); margin-bottom:0.2rem;"></h3>
+          <p id="dlgContext" style="font-size:0.86rem; color:var(--ink-soft); margin-bottom:1rem;"></p>
+          <div id="chatBox" class="chat-box"></div>
+        </div>
+
+        <aside class="inspector-card" id="inspectorCard">
+          <span class="tag-it">Ispettore Morfologico</span>
+          <h3 id="inspForm" style="font-size:1.35rem; color:var(--accent);">Clicca su un verbo</h3>
+          <p id="inspHint" style="font-size:0.88rem; color:var(--ink-soft);">
+            Seleziona una parola evidenziata nel dialogo a sinistra per vedere la spiegazione della sua irregolarità in italiano.
+          </p>
+          <div id="inspDetails" style="display:none;">
+            <div class="inspector-field">
+              <span class="inspector-label">Infinitivo e Traduzione</span>
+              <strong id="inspInf"></strong>
+            </div>
+            <div class="inspector-field">
+              <span class="inspector-label">Persona grammaticale</span>
+              <span id="inspPers"></span>
+            </div>
+            <div class="inspector-field">
+              <span class="inspector-label">Tipo di irregolarità</span>
+              <strong id="inspRule" style="color:var(--teal);"></strong>
+            </div>
+            <div class="inspector-field">
+              <span class="inspector-label">Spiegazione per italofoni</span>
+              <p id="inspDesc" style="margin-top:0.25rem; line-height:1.45;"></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 30 QUIZ ==================== -->
+  <section id="tab-quiz" class="view-section">
+    <div class="card">
+      <span class="tag-it">Verifica finale dinamica</span>
+      <h2>Test Finale: 30 Quiz sui Verbi Irregolari</h2>
+      <p class="subtitle-it">
+        Ad ogni avvio o clic sul pulsante di mescolamento, le 4 opzioni di risposta cambiano posizione in modo completamente casuale (algoritmo Fisher-Yates).
+      </p>
+
+      <div class="quiz-controls">
+        <div class="score-pill" id="scoreDisplay">Punteggio: 0 / 30 · Risposte date: 0 / 30</div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="pill-btn" onclick="initQuiz(true)">🔀 Mescola anche le domande</button>
+          <button class="btn-shuffle" onclick="initQuiz(false)">↻ Mescola opzioni e ricomincia</button>
+        </div>
+      </div>
+
+      <div id="quizContainer"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  /* ==================== DATABASE VERBI IRREGOLARI (42) ==================== */
+  const VERBS_DB = [
+    { inf: "pensar", it: "pensare", cat: "dittongo", rule: "Dittongo E → IE", forms: ["pienso","piensas","piensa","pensamos","pensáis","piensan"] },
+    { inf: "querer", it: "volere / amare", cat: "dittongo", rule: "Dittongo E → IE", forms: ["quiero","quieres","quiere","queremos","queréis","quieren"] },
+    { inf: "empezar", it: "iniziare", cat: "dittongo", rule: "Dittongo E → IE", forms: ["empiezo","empiezas","empieza","empezamos","empezáis","empiezan"] },
+    { inf: "cerrar", it: "chiudere", cat: "dittongo", rule: "Dittongo E → IE", forms: ["cierro","cierras","cierra","cerramos","cerráis","cierran"] },
+    { inf: "entender", it: "capire", cat: "dittongo", rule: "Dittongo E → IE", forms: ["entiendo","entiendes","entiende","entendemos","entendéis","entienden"] },
+    { inf: "preferir", it: "preferire", cat: "dittongo", rule: "Dittongo E → IE", forms: ["prefiero","prefieres","prefiere","preferimos","preferís","prefieren"] },
+    { inf: "sentir", it: "sentire / dispiacersi", cat: "dittongo", rule: "Dittongo E → IE", forms: ["siento","sientes","siente","sentimos","sentís","sienten"] },
+    { inf: "mentir", it: "mentire", cat: "dittongo", rule: "Dittongo E → IE", forms: ["miento","mientes","miente","mentimos","mentís","mienten"] },
+    { inf: "perder", it: "perdere", cat: "dittongo", rule: "Dittongo E → IE", forms: ["pierdo","pierdes","pierde","perdemos","perdéis","pierden"] },
+    { inf: "poder", it: "potere", cat: "dittongo", rule: "Dittongo O → UE", forms: ["puedo","puedes","puede","podemos","podéis","pueden"] },
+    { inf: "volver", it: "tornare", cat: "dittongo", rule: "Dittongo O → UE", forms: ["vuelvo","vuelves","vuelve","volvemos","volvéis","vuelven"] },
+    { inf: "dormir", it: "dormire", cat: "dittongo", rule: "Dittongo O → UE", forms: ["duermo","duermes","duerme","dormimos","dormís","duermen"] },
+    { inf: "encontrar", it: "trovare", cat: "dittongo", rule: "Dittongo O → UE", forms: ["encuentro","encuentras","encuentra","encontramos","encontráis","encuentran"] },
+    { inf: "recordar", it: "ricordare", cat: "dittongo", rule: "Dittongo O → UE", forms: ["recuerdo","recuerdas","recuerda","recordamos","recordáis","recuerdan"] },
+    { inf: "contar", it: "raccontare / contare", cat: "dittongo", rule: "Dittongo O → UE", forms: ["cuento","cuentas","cuenta","contamos","contáis","cuentan"] },
+    { inf: "costar", it: "costare", cat: "dittongo", rule: "Dittongo O → UE", forms: ["cuesto","cuestas","cuesta","costamos","costáis","cuestan"] },
+    { inf: "jugar", it: "giocare", cat: "dittongo", rule: "Dittongo U → UE", forms: ["juego","juegas","juega","jugamos","jugáis","juegan"] },
+    { inf: "pedir", it: "chiedere (per avere)", cat: "ei", rule: "Indebolimento E → I", forms: ["pido","pides","pide","pedimos","pedís","piden"] },
+    { inf: "servir", it: "servire", cat: "ei", rule: "Indebolimento E → I", forms: ["sirvo","sirves","sirve","servimos","servís","sirven"] },
+    { inf: "repetir", it: "ripetere", cat: "ei", rule: "Indebolimento E → I", forms: ["repito","repites","repite","repetimos","repetís","repiten"] },
+    { inf: "seguir", it: "seguire / continuare", cat: "ei", rule: "E → I + ortografia (-go)", forms: ["sigo","sigues","sigue","seguimos","seguís","siguen"] },
+    { inf: "vestirse", it: "vestirsi", cat: "ei", rule: "Indebolimento E → I", forms: ["me visto","te vistes","se viste","nos vestimos","os vestís","se visten"] },
+    { inf: "elegir", it: "scegliere", cat: "ei", rule: "E → I + ortografia (g→j)", forms: ["elijo","eliges","elige","elegimos","elegís","eligen"] },
+    { inf: "hacer", it: "fare", cat: "yo", rule: "1ª persona in -GO", forms: ["hago","haces","hace","hacemos","hacéis","hacen"] },
+    { inf: "poner", it: "mettere", cat: "yo", rule: "1ª persona in -GO", forms: ["pongo","pones","pone","ponemos","ponéis","ponen"] },
+    { inf: "salir", it: "uscire", cat: "yo", rule: "1ª persona in -GO", forms: ["salgo","sales","sale","salimos","salís","salen"] },
+    { inf: "traer", it: "portare (qui)", cat: "yo", rule: "1ª persona in -IGO", forms: ["traigo","traes","trae","traemos","traéis","traen"] },
+    { inf: "conocer", it: "conoscere", cat: "yo", rule: "1ª persona in -ZCO", forms: ["conozco","conoces","conoce","conocemos","conocéis","conocen"] },
+    { inf: "traducir", it: "tradurre", cat: "yo", rule: "1ª persona in -ZCO", forms: ["traduzco","traduces","traduce","traducimos","traducís","traducen"] },
+    { inf: "conducir", it: "guidare", cat: "yo", rule: "1ª persona in -ZCO", forms: ["conduzco","conduces","conduce","conducimos","conducís","conducen"] },
+    { inf: "dar", it: "dare", cat: "yo", rule: "1ª persona in -OY", forms: ["doy","das","da","damos","dais","dan"] },
+    { inf: "estar", it: "stare / essere (luogo/stato)", cat: "yo", rule: "1ª persona -OY + accenti", forms: ["estoy","estás","está","estamos","estáis","están"] },
+    { inf: "saber", it: "sapere", cat: "yo", rule: "1ª persona irregolare (sé)", forms: ["sé","sabes","sabe","sabemos","sabéis","saben"] },
+    { inf: "ver", it: "vedere", cat: "yo", rule: "1ª persona irregolare (veo)", forms: ["veo","ves","ve","vemos","veis","ven"] },
+    { inf: "tener", it: "avere (possesso)", cat: "doppia", rule: "Doppia: -GO + E→IE", forms: ["tengo","tienes","tiene","tenemos","tenéis","tienen"] },
+    { inf: "venir", it: "venire", cat: "doppia", rule: "Doppia: -GO + E→IE", forms: ["vengo","vienes","viene","venimos","venís","vienen"] },
+    { inf: "decir", it: "dire", cat: "doppia", rule: "Doppia: -GO + E→I", forms: ["digo","dices","dice","decimos","decís","dicen"] },
+    { inf: "oír", it: "sentire / udire", cat: "doppia", rule: "Doppia: -IGO + Y", forms: ["oigo","oyes","oye","oímos","oís","oyen"] },
+    { inf: "construir", it: "costruire", cat: "doppia", rule: "Gruppo -UIR (aggiunge Y)", forms: ["construyo","construyes","construye","construimos","construís","construyen"] },
+    { inf: "incluir", it: "includere", cat: "doppia", rule: "Gruppo -UIR (aggiunge Y)", forms: ["incluyo","incluyes","incluye","incluimos","incluís","incluyen"] },
+    { inf: "ser", it: "essere (identità/qualità)", cat: "doppia", rule: "Totalmente irregolare", forms: ["soy","eres","es","somos","sois","son"] },
+    { inf: "ir", it: "andare", cat: "doppia", rule: "Totalmente irregolare", forms: ["voy","vas","va","vamos","vais","van"] }
+  ];
+
+  let currentVerbFilter = "all";
+
+  function setVerbFilter(cat, btn) {
+    currentVerbFilter = cat;
+    document.querySelectorAll(".filter-bar .pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderVerbs();
+  }
+
+  function renderVerbs() {
+    const query = document.getElementById("verbSearch").value.toLowerCase().trim();
+    const grid = document.getElementById("verbsGrid");
+    const pronouns = ["yo", "tú", "él/ella", "nos.", "vos.", "ellos"];
+
+    const filtered = VERBS_DB.filter(v => {
+      const matchCat = currentVerbFilter === "all" || v.cat === currentVerbFilter;
+      const matchText = v.inf.includes(query) || v.it.toLowerCase().includes(query) || v.rule.toLowerCase().includes(query);
+      return matchCat && matchText;
+    });
+
+    grid.innerHTML = filtered.map(v => `
+      <div class="verb-card">
+        <div class="verb-head">
+          <span class="verb-inf">${v.inf}</span>
+          <span class="verb-it">${v.it}</span>
+        </div>
+        <span class="verb-badge">${v.rule}</span>
+        <div class="conj-list">
+          ${v.forms.map((f, idx) => `<span>${pronouns[idx]} <b>${f}</b></span>`).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  /* ==================== 10 DIALOGOS INTERACTIVOS ==================== */
+  const DIALOGUES = [
+    {
+      title: "1. En la cafetería del barrio",
+      context: "Due amici fanno colazione insieme a Madrid prima di andare al lavoro.",
+      lines: [
+        {
+          sp: "Lucía",
+          es: "¡Buenos días, Marco! ¿Qué [v0] hoy? Yo [v1] un café con leche bien caliente porque [v2] mucho frío.",
+          it: "Buongiorno, Marco! Cosa ordini oggi? Io prendo un caffellatte ben caldo perché fa molto freddo.",
+          verbs: [
+            { form: "pides", inf: "pedir (chiedere/ordinare)", pers: "tú (2ª sing.)", rule: "Indebolimento E → I", desc: "Pedir cambia la E della radice in I dentro lo stivale (pido, pides, pide, piden). Ricorda: in spagnolo per ordinare al bar si usa pedir o tomar." },
+            { form: "quiero", inf: "querer (volere)", pers: "yo (1ª sing.)", rule: "Dittongo E → IE", desc: "La E tonica della radice dittonga in IE (quiero). A differenza dell'italiano 'voglio', querer è la forma standard e cortese per ordinare." },
+            { form: "hace", inf: "hacer (fare)", pers: "él/impersonale (3ª sing.)", rule: "1ª persona in -GO (hago)", desc: "La 3ª persona 'hace' è regolare nella radice; solo 'yo hago' è irregolare. Con il meteo si usa siempre hacer (hace frío/calor)." }
+          ]
+        },
+        {
+          sp: "Marco",
+          es: "Pues yo [v0] tostadas con tomate. Oye, ¿a qué hora [v1] tu reunión con el cliente italiano?",
+          it: "Beh, io preferisco pane tostato con pomodoro. Senti, a che ora inizia la tua riunione con il cliente italiano?",
+          verbs: [
+            { form: "prefiero", inf: "preferir (preferire)", pers: "yo (1ª sing.)", rule: "Dittongo E → IE", desc: "La seconda E della radice (prefer-) dittonga in IE (prefiero), mentre nosotros preferimos rimane regolare." },
+            { form: "empieza", inf: "empezar (iniziare)", pers: "ella (3ª sing.)", rule: "Dittongo E → IE", desc: "La E della radice diventa IE dentro lo stivale (empiezo, empiezas, empieza, empiezan)." }
+          ]
+        },
+        {
+          sp: "Lucía",
+          es: "[v0] a las diez, pero [v1] que salir ya porque el metro siempre [v2] lleno a esta hora.",
+          it: "Inizia alle dieci, ma devo uscire subito perché la metropolitana viene/arriva sempre piena a quest'ora.",
+          verbs: [
+            { form: "Empieza", inf: "empezar (iniziare)", pers: "ella (3ª sing.)", rule: "Dittongo E → IE", desc: "Stesso schema di dittongazione E → IE." },
+            { form: "tengo", inf: "tener (avere / dovere)", pers: "yo (1ª sing.)", rule: "Doppia irregolarità (-GO + IE)", desc: "'Tener que + infinito' traduce l'italiano 'dovere'. La 1ª persona prende -GO (tengo), mentre tú tienes dittonga." },
+            { form: "viene", inf: "venir (venire)", pers: "él (3ª sing.)", rule: "Doppia irregolarità (-GO + IE)", desc: "Venir ha 'yo vengo' in -GO e dittonga E → IE nella 2ª, 3ª sing. e 3ª plur. (vienes, viene, vienen)." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "2. Buscando piso compartido",
+      context: "Elena visita un appartamento e parla con il coinquilino Pablo.",
+      lines: [
+        {
+          sp: "Elena",
+          es: "¡Qué salón tan luminoso! ¿Cuánto [v0] el alquiler al mes y qué gastos [v1] el precio?",
+          it: "Che salotto luminoso! Quanto costa l'affitto al mese e quali spese include il prezzo?",
+          verbs: [
+            { form: "cuesta", inf: "costar (costare)", pers: "él (3ª sing.)", rule: "Dittongo O → UE", desc: "In italiano diciamo 'costa', mentre in spagnolo la O tonica dittonga in UE (cuesta, cuestan)." },
+            { form: "incluye", inf: "incluir (includere)", pers: "él (3ª sing.)", rule: "Gruppo -UIR (aggiunge Y)", desc: "Tutti i verbi in -UIR aggiungono una Y prima della desinenza nello stivale (incluyo, incluyes, incluye, incluyen)." }
+          ]
+        },
+        {
+          sp: "Pablo",
+          es: "[v0] 450 euros y nosotros [v1] el wifi y el agua. Si [v2] ver la habitación, [v3] por aquí.",
+          it: "Costa 450 euro e noi mettiamo il wifi e l'acqua. Se vuoi vedere la stanza, vieni da questa parte.",
+          verbs: [
+            { form: "Cuesta", inf: "costar (costare)", pers: "él (3ª sing.)", rule: "Dittongo O → UE", desc: "Dittongo O → UE alla 3ª persona singolare." },
+            { form: "ponemos", inf: "poner (mettere)", pers: "nosotros (1ª plur.)", rule: "1ª persona in -GO (pongo)", desc: "Solo 'yo pongo' è irregolare; nosotros ponemos è completamente regolare!" },
+            { form: "quieres", inf: "querer (volere)", pers: "tú (2ª sing.)", rule: "Dittongo E → IE", desc: "Dittongo E → IE nella 2ª persona singolare." },
+            { form: "ven", inf: "venir (venire) — nota: imperativo/presente", pers: "tú (imperativo)", rule: "Forma breve dell'imperativo", desc: "Piccola nota extra: 'ven' è l'imperativo di venir (al presente indicativo è 'vienes')." }
+          ]
+        },
+        {
+          sp: "Elena",
+          es: "Me encanta. Además, yo [v0] muy bien por la noche si la calle no [v1] ruido.",
+          it: "Mi piace moltissimo. Inoltre, io dormo benissimo di notte se la strada non fa rumore.",
+          verbs: [
+            { form: "duermo", inf: "dormir (dormire)", pers: "yo (1ª sing.)", rule: "Dittongo O → UE", desc: "Dormir dittonga O → UE in tutto lo stivale (duermo, duermes, duerme, duermen), tranne dormimos / dormís." },
+            { form: "hace", inf: "hacer (fare)", pers: "ella (3ª sing.)", rule: "1ª persona in -GO", desc: "3ª persona regolare di hacer." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "3. Planes para el fin de semana",
+      context: "Carlos e Sofía organizzano il sabato sera.",
+      lines: [
+        {
+          sp: "Carlos",
+          es: "¿Qué [v0] este sábado? Mis amigos y yo [v1] al cine y luego [v2] a cenar tapas.",
+          it: "Cosa fate questo sabato? I miei amici ed io andiamo al cinema e poi usciamo a cenare tapas.",
+          verbs: [
+            { form: "hacéis", inf: "hacer (fare)", pers: "vosotros (2ª plur.)", rule: "1ª persona in -GO (hago)", desc: "Vosotros hacéis è regolare; solo 'yo hago' cambia consonante." },
+            { form: "vamos", inf: "ir (andare)", pers: "nosotros (1ª plur.)", rule: "Totalmente irregolare", desc: "Il verbo IR cambia completamente radice in V- (voy, vas, va, vamos, vais, van)." },
+            { form: "salimos", inf: "salir (uscire)", pers: "nosotros (1ª plur.)", rule: "1ª persona in -GO (salgo)", desc: "Salir è irregolare solo alla 1ª singolare (yo salgo); nosotros salimos è regolare." }
+          ]
+        },
+        {
+          sp: "Sofía",
+          es: "No [v0] si [v1] ir, porque el domingo [v2] al tenis temprano con mi hermano.",
+          it: "Non so se posso venire, perché domenica gioco a tennis presto con mio fratello.",
+          verbs: [
+            { form: "sé", inf: "saber (sapere)", pers: "yo (1ª sing.)", rule: "1ª persona irregolare (sé)", desc: "Saber è regolare in tutte le persone (sabes, sabe...) tranne 'yo sé' (con accento grafico per distinguerlo dal pronome 'se')." },
+            { form: "puedo", inf: "poder (potere)", pers: "yo (1ª sing.)", rule: "Dittongo O → UE", desc: "Poder dittonga O → UE in yo puedo, tú puedes, él puede, ellos pueden." },
+            { form: "juego", inf: "jugar (giocare)", pers: "yo (1ª sing.)", rule: "Dittongo U → UE", desc: "Jugar è l'unico verbo spagnolo in cui la U dittonga in UE (juego, juegas, juega, juegan). Si usa sempre 'jugar a + sport'." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "4. En la consulta del médico",
+      context: "Javier va dal medico perché non si sente bene.",
+      lines: [
+        {
+          sp: "Doctora",
+          es: "Cuénteme, Javier, ¿qué le [v0] y desde cuándo se [v1] así?",
+          it: "Mi racconti, Javier, cosa le fa male e da quando si sente così?",
+          verbs: [
+            { form: "duele", inf: "doler (fare male)", pers: "él (3ª sing.)", rule: "Dittongo O → UE", desc: "Funziona come gustar (me duele la cabeza / me duelen los ojos) e dittonga O → UE." },
+            { form: "siente", inf: "sentirse (sentirsi)", pers: "usted (3ª sing.)", rule: "Dittongo E → IE", desc: "La E della radice dittonga in IE (me siento, te sientes, se siente)." }
+          ]
+        },
+        {
+          sp: "Javier",
+          es: "Me [v0] mucho la garganta, no [v1] bien por la nariz y cuando [v2], apenas [v3] mi propia voz.",
+          it: "Mi fa molto male la gola, non sento bene gli odori dal naso e quando parlo sento a malapena la mia voce.",
+          verbs: [
+            { form: "duele", inf: "doler (fare male)", pers: "ella (3ª sing.)", rule: "Dittongo O → UE", desc: "Dittongazione O → UE alla 3ª persona." },
+            { form: "huelo", inf: "oler (odorare / sentire odore)", pers: "yo (1ª sing.)", rule: "Dittongo O → HUE", desc: "Oler dittonga O → UE e aggiunge una H iniziale perché in spagnolo nessuna parola comincia con 'ue-' (huelo, hueles, huele, huelen)." },
+            { form: "hablo", inf: "hablar (parlare)", pers: "yo (1ª sing.)", rule: "Regolare (-AR)", desc: "Verbo modello della 1ª coniugazione regolare." },
+            { form: "oigo", inf: "oír (udire / sentire)", pers: "yo (1ª sing.)", rule: "Doppia irregolarità (-IGO + Y)", desc: "Oír aggiunge -IG- alla 1ª persona (oigo) e -Y- nelle altre persone dello stivale (oyes, oye, oyen)." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "5. En una entrevista de trabajo",
+      context: "Marta sostiene un colloquio per un posto internazionale.",
+      lines: [
+        {
+          sp: "Entrevistador",
+          es: "Veo en su currículum que usted [v0] tres idiomas. ¿Qué funciones [v1] actualmente en su empresa?",
+          it: "Vedo nel suo curriculum che lei traduce tre lingue. Quali funzioni svolge attualmente nella sua azienda?",
+          verbs: [
+            { form: "traduce", inf: "traducir (tradurre)", pers: "usted (3ª sing.)", rule: "1ª persona in -ZCO (traduzco)", desc: "I verbi in -UCIR prendono -ZCO solo nella 1ª persona (yo traduzco), mentre usted traduce è regolare nella radice." },
+            { form: "hace", inf: "hacer (fare / svolgere)", pers: "usted (3ª sing.)", rule: "1ª persona in -GO", desc: "3ª persona singolare regolare di hacer." }
+          ]
+        },
+        {
+          sp: "Marta",
+          es: "Yo [v0] documentos técnicos, [v1] al equipo comercial y [v2] muy bien el mercado italiano.",
+          it: "Io traduco documenti tecnici, dirigo il team commerciale e conosco molto bene il mercato italiano.",
+          verbs: [
+            { form: "traduzco", inf: "traducir (tradurre)", pers: "yo (1ª sing.)", rule: "1ª persona in -ZCO", desc: "Irregolarità tipica dei verbi terminanti in -ducir (traduzco, conduzco, produzco)." },
+            { form: "dirijo", inf: "dirigir (dirigere)", pers: "yo (1ª sing.)", rule: "Cambio ortografico G → J", desc: "Per mantenere il suono dolce /x/ davanti alla -O di 'yo', la G diventa J (dirijo), mentre diriges, dirige mantengono la G." },
+            { form: "conozco", inf: "conocer (conoscere)", pers: "yo (1ª sing.)", rule: "1ª persona in -ZCO", desc: "La C diventa ZC davanti alla -O della 1ª persona singolare (conozco)." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "6. De compras en una tienda de ropa",
+      context: "Diego cerca una giacca per un matrimonio.",
+      lines: [
+        {
+          sp: "Dependienta",
+          es: "Hola, ¿qué talla [v0]? Si quiere, yo le [v1] ese modelo en azul marino.",
+          it: "Salve, che taglia porta? Se vuole, le porto quel modello in blu scuro.",
+          verbs: [
+            { form: "usa", inf: "usar / llevar (portare taglia)", pers: "usted (3ª sing.)", rule: "Regolare (-AR)", desc: "Forma regolare con trattamento formale 'usted'." },
+            { form: "traigo", inf: "traer (portare verso chi parla)", pers: "yo (1ª sing.)", rule: "1ª persona in -IGO", desc: "Traer aggiunge una I prima di -GO alla 1ª persona (yo traigo). Le altre persone sono regolari (traes, trae, traemos...)." }
+          ]
+        },
+        {
+          sp: "Diego",
+          es: "Normalmente [v0] la M, pero a veces me [v1] una L. ¿Cuánto [v2] esta chaqueta?",
+          it: "Normalmente indosso la M, ma a volte mi metto una L. Quanto vale/costa questa giacca?",
+          verbs: [
+            { form: "visto", inf: "vestir (vestire / indossare)", pers: "yo (1ª sing.)", rule: "Indebolimento E → I", desc: "Vestir cambia la E della radice in I dentro lo stivale (visto, vistes, viste, visten)." },
+            { form: "pongo", inf: "ponerse (mettersi un capo)", pers: "yo (1ª sing.)", rule: "1ª persona in -GO", desc: "'Ponerse' significa indossare un indumento. La 1ª persona è 'me pongo'." },
+            { form: "vale", inf: "valer (valere / costare)", pers: "ella (3ª sing.)", rule: "1ª persona in -GO (valgo)", desc: "In Spagna '¿Cuánto vale?' è comunissimo per chiedere il prezzo. Solo 'yo valgo' è irregolare." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "7. Preparando una cena en casa",
+      context: "Ana e Luis cucinano una tortilla de patatas.",
+      lines: [
+        {
+          sp: "Luis",
+          es: "¿Dónde [v0] la sartén grande? No la [v1] en este armario.",
+          it: "Dove metti la padella grande? Non la trovo in questo mobile.",
+          verbs: [
+            { form: "pones", inf: "poner (mettere)", pers: "tú (2ª sing.)", rule: "1ª persona in -GO (pongo)", desc: "2ª persona regolare di poner." },
+            { form: "encuentro", inf: "encontrar (trovare)", pers: "yo (1ª sing.)", rule: "Dittongo O → UE", desc: "Encontrar dittonga O → UE in tutto lo stivale (encuentro, encuentras, encuentra, encuentran)." }
+          ]
+        },
+        {
+          sp: "Ana",
+          es: "[v0] ahí abajo. Oye, ¿me [v1] los huevos de la nevera mientras yo [v2] las patatas?",
+          it: "Sta lì sotto. Senti, mi dai le uova dal frigo mentre io friggo le patate?",
+          verbs: [
+            { form: "Está", inf: "estar (stare / trovarsi)", pers: "ella (3ª sing.)", rule: "1ª persona -OY + accenti", desc: "Per indicare la posizione fisica di oggetti o persone si usa sempre ESTAR (está)." },
+            { form: "das", inf: "dar (dare)", pers: "tú (2ª sing.)", rule: "1ª persona in -OY (doy)", desc: "Dar è irregolare solo in 'yo doy'; tú das, él da sono regolari e senza accento." },
+            { form: "frío", inf: "freír (friggere)", pers: "yo (1ª sing.)", rule: "Indebolimento E → I + accento", desc: "Freír cambia E → I e porta l'accento sulla í per spezzare lo iato (frío, fríes, fríe, freímos, freís, fríen)." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "8. Orientándose en la ciudad",
+      context: "Un turista chiede indicazioni a Barcellona.",
+      lines: [
+        {
+          sp: "Turista",
+          es: "Perdone, ¿[v0] usted si este autobús [v1] hasta la Sagrada Familia?",
+          it: "Scusi, lei sa se questo autobus arriva fino alla Sagrada Familia?",
+          verbs: [
+            { form: "sabe", inf: "saber (sapere)", pers: "usted (3ª sing.)", rule: "1ª persona irregolare (sé)", desc: "3ª persona singolare regolare di saber." },
+            { form: "va", inf: "ir (andare)", pers: "él (3ª sing.)", rule: "Totalmente irregolare", desc: "3ª persona singolare del verbo IR (voy, vas, va, vamos, vais, van)." }
+          ]
+        },
+        {
+          sp: "Vecina",
+          es: "No, este [v0] hacia el puerto. Si usted [v1] todo recto y luego [v2] a la izquierda, [v3] la estación de metro.",
+          it: "No, questo va verso il porto. Se lei prosegue dritto e poi gira a sinistra, vede la stazione della metro.",
+          verbs: [
+            { form: "va", inf: "ir (andare)", pers: "él (3ª sing.)", rule: "Totalmente irregolare", desc: "3ª persona singolare di IR." },
+            { form: "sigue", inf: "seguir (seguire / proseguire)", pers: "usted (3ª sing.)", rule: "Indebolimento E → I", desc: "Seguir cambia E → I nello stivale (sigo, sigues, sigue, siguen) e perde la U davanti a -O nella 1ª persona (sigo)." },
+            { form: "tuerce", inf: "torcer (girare / svoltare)", pers: "usted (3ª sing.)", rule: "Dittongo O → UE", desc: "Torcer dittonga O → UE (tuerzo, tuerces, tuerce, tuercen)." },
+            { form: "ve", inf: "ver (vedere)", pers: "usted (3ª sing.)", rule: "1ª persona irregolare (veo)", desc: "Ver mantiene la E nella 1ª persona (veo), mentre 've' (3ª sing.) non porta accento grafico." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "9. Rutina diaria y transporte",
+      context: "Due colleghi parlano degli orari della mattina.",
+      lines: [
+        {
+          sp: "Mateo",
+          es: "¿A qué hora te [v0] normalmente? Yo nunca [v1] salir de casa antes de las ocho.",
+          it: "A che ora ti svegli di solito? Io non riesco mai a uscire di casa prima delle otto.",
+          verbs: [
+            { form: "despiertas", inf: "despertarse (svegliarsi)", pers: "tú (2ª sing.)", rule: "Dittongo E → IE", desc: "Despertarse dittonga E → IE dentro lo stivale (me despierto, te despiertas, se despierta)." },
+            { form: "consigo", inf: "conseguir (riuscire / ottenere)", pers: "yo (1ª sing.)", rule: "Indebolimento E → I + ortografia", desc: "Come seguir, cambia E → I e perde la U mutevole davanti a O nella 1ª persona (consigo)." }
+          ]
+        },
+        {
+          sp: "Clara",
+          es: "Pues yo [v0] muy rápido: me [v1], me [v2] un café y [v3] el tren de las siete y media.",
+          it: "Beh, io sono molto veloce: mi vesto, prendo un caffè al volo e prendo il treno delle sette e mezza.",
+          verbs: [
+            { form: "soy", inf: "ser (essere)", pers: "yo (1ª sing.)", rule: "Totalmente irregolare", desc: "Con caratteristiche permanenti (ser rápido) si usa sempre SER." },
+            { form: "visto", inf: "vestirse (vestirsi)", pers: "yo (1ª sing.)", rule: "Indebolimento E → I", desc: "Cambio E → I alla 1ª persona singolare." },
+            { form: "sirvo", inf: "servirse (servirsi / versarsi)", pers: "yo (1ª sing.)", rule: "Indebolimento E → I", desc: "Servir cambia E → I nello stivale (sirvo, sirves, sirve, sirven)." },
+            { form: "cojo", inf: "coger (prendere)", pers: "yo (1ª sing.)", rule: "Cambio ortografico G → J", desc: "In Spagna 'coger el tren/autobús' è l'espressione standard. La G diventa J davanti alla -O (cojo)." }
+          ]
+        }
+      ]
+    },
+    {
+      title: "10. Proyectos de reforma en casa",
+      context: "Una coppia parla dei lavori nella nuova casa.",
+      lines: [
+        {
+          sp: "Nuria",
+          es: "Los albañiles [v0] la terraza esta semana y [v1] que todo estará listo el viernes.",
+          it: "I muratori costruiscono il terrazzo questa settimana e dicono che tutto sarà pronto venerdì.",
+          verbs: [
+            { form: "construyen", inf: "construir (costruire)", pers: "ellos (3ª plur.)", rule: "Gruppo -UIR (aggiunge Y)", desc: "I verbi in -UIR inseriscono una Y prima della desinenza alla 3ª persona plurale (construyen)." },
+            { form: "dicen", inf: "decir (dire)", pers: "ellos (3ª plur.)", rule: "Doppia irregolarità (-GO + E→I)", desc: "Decir cambia E → I nello stivale (digo, dices, dice, dicen), mentre decimos e decís mantengono la E." }
+          ]
+        },
+        {
+          sp: "Óscar",
+          es: "¡Genial! Entonces yo [v0] las plantas nuevas y nosotros [v1] a nuestros amigos a cenar el sábado.",
+          it: "Fantastico! Allora io porto le piante nuove e noi invitiamo i nostri amici a cena sabato.",
+          verbs: [
+            { form: "traigo", inf: "traer (portare)", pers: "yo (1ª sing.)", rule: "1ª persona in -IGO", desc: "1ª persona irregolare in -IGO (yo traigo)." },
+            { form: "invitamos", inf: "invitar (invitare)", pers: "nosotros (1ª plur.)", rule: "Regolare (-AR)", desc: "Verbo regolare della 1ª coniugazione." }
+          ]
+        }
+      ]
+    }
+  ];
+
+  let currentDialogueIdx = 0;
+  let showIt = false;
+
+  function renderDialogueSelector() {
+    const sel = document.getElementById("dialogueSelector");
+    sel.innerHTML = DIALOGUES.map((d, i) => `
+      <button class="dlg-chip ${i === currentDialogueIdx ? 'active' : ''}" onclick="selectDialogue(${i})">
+        ${d.title}
+      </button>
+    `).join("");
+  }
+
+  function selectDialogue(idx) {
+    currentDialogueIdx = idx;
+    renderDialogueSelector();
+    renderDialogue();
+    // Reset inspector
+    document.getElementById("inspForm").textContent = "Clicca su un verbo";
+    document.getElementById("inspHint").style.display = "block";
+    document.getElementById("inspDetails").style.display = "none";
+  }
+
+  function toggleItalianTranslations() {
+    showIt = !showIt;
+    const btn = document.getElementById("toggleItBtn");
+    btn.textContent = showIt ? "🙈 Nascondi traduzione italiana" : "👁 Mostra traduzione italiana";
+    btn.classList.toggle("active", showIt);
+    document.querySelectorAll(".line-it").forEach(el => {
+      el.classList.toggle("visible", showIt);
+    });
+  }
+
+  function renderDialogue() {
+    const dlg = DIALOGUES[currentDialogueIdx];
+    document.getElementById("dlgTitle").textContent = dlg.title;
+    document.getElementById("dlgContext").textContent = dlg.context;
+
+    const chatBox = document.getElementById("chatBox");
+    chatBox.innerHTML = dlg.lines.map((line, lineIdx) => {
+      let formattedEs = line.es;
+      line.verbs.forEach((v, vIdx) => {
+        const placeholder = `[v${vIdx}]`;
+        const span = `<span class="verb-hit" onclick="inspectVerb(${lineIdx}, ${vIdx}, this)">${v.form}</span>`;
+        formattedEs = formattedEs.replace(placeholder, span);
+      });
+
+      return `
+        <div class="bubble ${lineIdx % 2 === 1 ? 'alt' : ''}">
+          <div class="speaker">${line.sp}</div>
+          <div class="line-es">${formattedEs}</div>
+          <div class="line-it ${showIt ? 'visible' : ''}">${line.it}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function inspectVerb(lineIdx, vIdx, el) {
+    document.querySelectorAll(".verb-hit").forEach(x => x.classList.remove("selected"));
+    el.classList.add("selected");
+
+    const v = DIALOGUES[currentDialogueIdx].lines[lineIdx].verbs[vIdx];
+    document.getElementById("inspForm").textContent = v.form;
+    document.getElementById("inspHint").style.display = "none";
+    document.getElementById("inspDetails").style.display = "block";
+    document.getElementById("inspInf").textContent = v.inf;
+    document.getElementById("inspPers").textContent = v.pers;
+    document.getElementById("inspRule").textContent = v.rule;
+    document.getElementById("inspDesc").textContent = v.desc;
+  }
+
+  /* ==================== 30 QUIZ CON MESCOLAMENTO FISHER-YATES ==================== */
+  const QUIZ_BANK = [
+    { q: "Yo siempre _____ la verdad a mis amigos. (decir)", correct: "digo", distractors: ["dezo", "dieco", "decigo"], exp: "Decir ha doppia irregolarità: 'yo digo' (-GO + E→I)." },
+    { q: "¿A qué hora _____ vosotros de trabajar los viernes? (salir)", correct: "salís", distractors: ["salgáis", "saliéis", "saléis"], exp: "Salir è irregolare solo in 'yo salgo'; vosotros salís è regolare." },
+    { q: "Mis padres _____ mucho en sus vacaciones. (descansar / dormir → dormir)", correct: "duermen", distractors: ["dormen", "duirmen", "dormien"], exp: "Dormir dittonga O → UE alla 3ª persona plurale (ellos duermen)." },
+    { q: "Yo no _____ a nadie en esta fiesta. (conocer)", correct: "conozco", distractors: ["conoco", "conosco", "conozco"], exp: "I verbi in -ocer prendono -ZCO alla 1ª persona singolare (yo conozco)." },
+    { q: "¿_____ tú venir mañana a mi casa? (poder)", correct: "Puedes", distractors: ["Podes", "Puedas", "Podas"], exp: "Poder dittonga O → UE dentro lo stivale (tú puedes)." },
+    { q: "Nosotros _____ mucho tiempo juntos los domingos. (tener)", correct: "tenemos", distractors: ["tienemos", "tengamos", "tenimos"], exp: "Ricorda la regola dello stivale: nosotros tenemos NON dittonga." },
+    { q: "En el restaurante, ellos siempre _____ pescado fresco. (pedir)", correct: "piden", distractors: ["peden", "pieden", "pidan"], exp: "Pedir ha indebolimento vocalico E → I (ellos piden)." },
+    { q: "Yo _____ todos los días en coche a la oficina. (venir)", correct: "vengo", distractors: ["vieno", "venigo", "venguo"], exp: "Venir ha la 1ª persona in -GO (yo vengo)." },
+    { q: "¿Cuánto _____ estos zapatos en el escaparate? (costar)", correct: "cuestan", distractors: ["costan", "cuesten", "costen"], exp: "Costar dittonga O → UE anche al plurale (ellos cuestan)." },
+    { q: "Yo siempre _____ mis cosas encima de la mesa. (poner)", correct: "pongo", distractors: ["pono", "pueno", "ponigo"], exp: "Poner appartiene al gruppo con 1ª persona in -GO (yo pongo)." },
+    { q: "Los niños _____ al fútbol en el parque todas las tardes. (jugar)", correct: "juegan", distractors: ["jugan", "jueguen", "jügen"], exp: "Jugar dittonga U → UE nella 3ª persona plurale (juegan)." },
+    { q: "Yo no _____ qué hora es ahora mismo. (saber)", correct: "sé", distractors: ["sabo", "sepo", "saigo"], exp: "Saber ha la 1ª persona completamente irregolare: 'yo sé'." },
+    { q: "Esa flor _____ maravillosamente bien. (oler)", correct: "huele", distractors: ["ole", "uele", "huela"], exp: "Oler dittonga O → UE e aggiunge H iniziale (huele)." },
+    { q: "Los arquitectos _____ un puente nuevo sobre el río. (construir)", correct: "construyen", distractors: ["construen", "construiscen", "construien"], exp: "I verbi in -UIR aggiungono Y nella 3ª plurale (construyen)." },
+    { q: "¿Qué _____ tú cuando tienes un problema? (hacer)", correct: "haces", distractors: ["hagos", "hacies", "hazas"], exp: "Hacer è irregolare solo in 'yo hago'; tú haces è regolare." },
+    { q: "Yo _____ textos del italiano al español. (traducir)", correct: "traduzco", distractors: ["traduco", "tradusco", "traducio"], exp: "I verbi in -ucir prendono -ZCO alla 1ª persona (yo traduzco)." },
+    { q: "Nosotros _____ en el centro de Valencia. (vivir)", correct: "vivimos", distractors: ["vivemos", "viviemos", "vivamos"], exp: "Vivir è un verbo regolare della 3ª coniugazione (-IR)." },
+    { q: "¿_____ tú la música que viene del piso de arriba? (oír)", correct: "Oyes", distractors: ["Oes", "Oiges", "Oíes"], exp: "Oír inserisce una Y nella 2ª persona singolare (tú oyes)." },
+    { q: "Mi hermana nunca _____ la verdad cuando llega tarde. (decir)", correct: "dice", distractors: ["dece", "diece", "diga"], exp: "Decir cambia E → I nella 3ª singolare (ella dice)." },
+    { q: "Yo siempre _____ un regalo cuando voy a una cena. (traer)", correct: "traigo", distractors: ["trao", "trago", "traio"], exp: "Traer ha la 1ª persona in -IGO (yo traigo)." },
+    { q: "¿Por qué no _____ vosotros con nosotros al teatro? (venir)", correct: "venís", distractors: ["vienís", "vengáis", "venéis"], exp: "Vosotros venís è fuori dallo stivale e mantiene la radice regolare." },
+    { q: "Yo me _____ muy rápido por las mañanas. (vestirse)", correct: "visto", distractors: ["vesto", "viesto", "vestigo"], exp: "Vestir cambia E → I alla 1ª persona (me visto)." },
+    { q: "El camarero _____ la comida en cinco minutos. (servir)", correct: "sirve", distractors: ["serve", "sierve", "sirva"], exp: "Servir ha cambio vocalico E → I (él sirve)." },
+    { q: "Yo no _____ muy bien qué quieres decir. (entender)", correct: "entiendo", distractors: ["entendo", "entindo", "entiende"], exp: "Entender dittonga E → IE alla 1ª persona (yo entiendo)." },
+    { q: "¿Adónde _____ ustedes este verano de vacaciones? (ir)", correct: "van", distractors: ["vam", "ien", "vayan"], exp: "Il verbo IR alla 3ª plurale (ustedes) è 'van'." },
+    { q: "Yo _____ el autobús número 24 para ir a clase. (coger)", correct: "cojo", distractors: ["cogo", "cuejo", "coigo"], exp: "Cambio ortografico G → J davanti a O per mantenere il suono /x/ (yo cojo)." },
+    { q: "Nosotros _____ la puerta con llave todas las noches. (cerrar)", correct: "cerramos", distractors: ["cierramos", "cerremos", "cerráis"], exp: "Nosotros cerramos è fuori dallo stivale: niente dittongo." },
+    { q: "Yo te _____ mi número de teléfono ahora mismo. (dar)", correct: "doy", distractors: ["do", "dago", "dao"], exp: "Dar ha la 1ª persona singolare in -OY (yo doy)." },
+    { q: "¿Cuánto _____ esta maleta? No _____ en el maletero. (caber)", correct: "cabe", distractors: ["quepa", "cabie", "quebe"], exp: "Caber è irregolare solo in 'yo quepo'; la 3ª persona 'cabe' è regolare." },
+    { q: "Los estudiantes _____ las palabras nuevas en voz alta. (repetir)", correct: "repiten", distractors: ["repeten", "repieten", "repitan"], exp: "Repetir ha indebolimento vocalico E → I (ellos repiten)." }
+  ];
+
+  // Fix duplicate distractor in item 4 cleanly
+  QUIZ_BANK[3].distractors = ["conoco", "conosco", "conozcio"];
+
+  let activeQuestions = [];
+  let quizScore = 0;
+  let quizAnswered = 0;
+
+  // Fisher-Yates unbiased shuffle
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function initQuiz(shuffleQuestions = false) {
+    quizScore = 0;
+    quizAnswered = 0;
+    updateScoreUI();
+
+    const baseList = shuffleQuestions ? shuffleArray(QUIZ_BANK) : [...QUIZ_BANK];
+    activeQuestions = baseList.map((item, idx) => {
+      const options = shuffleArray([
+        { text: item.correct, isCorrect: true },
+        ...item.distractors.map(d => ({ text: d, isCorrect: false }))
+      ]);
+      return { id: idx, q: item.q, exp: item.exp, options, answered: false };
+    });
+
+    renderQuiz();
+  }
+
+  function updateScoreUI() {
+    document.getElementById("scoreDisplay").textContent =
+      `Punteggio: ${quizScore} / 30 · Risposte date: ${quizAnswered} / 30`;
+  }
+
+  function renderQuiz() {
+    const container = document.getElementById("quizContainer");
+    const letters = ["A", "B", "C", "D"];
+
+    container.innerHTML = activeQuestions.map((item, qIdx) => `
+      <div class="quiz-item" id="qbox-${qIdx}">
+        <div class="quiz-q">${qIdx + 1}. ${item.q}</div>
+        <div class="quiz-options">
+          ${item.options.map((opt, oIdx) => `
+            <button class="opt-btn" id="opt-${qIdx}-${oIdx}" onclick="answerQuiz(${qIdx}, ${oIdx})">
+              <b>${letters[oIdx]})</b> ${opt.text}
+            </button>
+          `).join("")}
+        </div>
+        <div class="quiz-feedback" id="fb-${qIdx}"></div>
+      </div>
+    `).join("");
+  }
+
+  function answerQuiz(qIdx, oIdx) {
+    const item = activeQuestions[qIdx];
+    if (item.answered) return;
+    item.answered = true;
+    quizAnswered++;
+
+    const chosen = item.options[oIdx];
+    const fb = document.getElementById(`fb-${qIdx}`);
+
+    item.options.forEach((opt, idx) => {
+      const btn = document.getElementById(`opt-${qIdx}-${idx}`);
+      btn.disabled = true;
+      if (opt.isCorrect) btn.classList.add("correct");
+      else if (idx === oIdx && !opt.isCorrect) btn.classList.add("wrong");
+    });
+
+    if (chosen.isCorrect) {
+      quizScore++;
+      fb.className = "quiz-feedback show ok";
+      fb.innerHTML = `✅ <b>Corretto!</b> ${item.exp}`;
+    } else {
+      const rightText = item.options.find(o => o.isCorrect).text;
+      fb.className = "quiz-feedback show ko";
+      fb.innerHTML = `❌ <b>Non esatto.</b> La risposta corretta è <b>${rightText}</b>. ${item.exp}`;
+    }
+
+    updateScoreUI();
+  }
+
+  /* ==================== TAB NAVIGATION & DOWNLOAD ==================== */
+  function switchTab(tabName, btn) {
+    document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(`tab-${tabName}`).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function downloadOfflineHTML() {
+    const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "el-presente-irregulares-ele.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // Initialize everything on page load
+  renderVerbs();
+  renderDialogueSelector();
+  renderDialogue();
+  initQuiz(false);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OdontoLab Meccanica - Guida Visuale per Odontotecnici</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font ad alta leggibilità (Atkinson Hyperlegible & Lexend) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome per icone chiare -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-cream: #FAF8F5;
+            --text-dark: #1E293B;
+            --card-bg: #FFFFFF;
+            --accent-blue: #2563EB;
+            --accent-teal: #0D9488;
+            --accent-amber: #D97706;
+            --accent-rose: #E11D48;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            font-family: 'Lexend', sans-serif;
+            line-height: 1.75;
+            letter-spacing: 0.02em;
+            transition: all 0.2s ease;
+        }
+
+        /* Modalità Dislessia Potenziata */
+        body.dyslexia-mode {
+            font-family: 'Atkinson Hyperlegible', Verdana, sans-serif !important;
+            line-height: 2.0 !important;
+            letter-spacing: 0.06em !important;
+            word-spacing: 0.14em !important;
+            background-color: #F5F0E6 !important;
+        }
+
+        body.dyslexia-mode p, 
+        body.dyslexia-mode span, 
+        body.dyslexia-mode li, 
+        body.dyslexia-mode button {
+            font-size: 1.08rem;
+        }
+
+        /* Righello di lettura */
+        #reading-ruler {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 44px;
+            background: rgba(250, 204, 21, 0.22);
+            border-top: 2px solid rgba(217, 119, 6, 0.5);
+            border-bottom: 2px solid rgba(217, 119, 6, 0.5);
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+            transform: translateY(-50%);
+        }
+
+        body.ruler-active #reading-ruler {
+            display: block;
+        }
+
+        /* Stile Slider Accessibili */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 14px;
+            border-radius: 999px;
+            background: #CBD5E1;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #2563EB;
+            cursor: pointer;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #2563EB;
+            cursor: pointer;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        /* Evidenziazione sintesi vocale */
+        .speaking-highlight {
+            outline: 3px solid #2563EB !important;
+            background-color: #EFF6FF !important;
+        }
+
+        /* Animazioni fluide */
+        .tab-content {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Righello di Lettura -->
+    <div id="reading-ruler"></div>
+
+    <!-- BARRA ACCESSIBILITÀ DSA (Sempre visibile in alto) -->
+    <header class="sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b-4 border-blue-500">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2.5 rounded-xl text-white">
+                    <i class="fa-solid fa-tooth text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl leading-tight">OdontoLab Meccanica</h1>
+                    <p class="text-xs text-slate-300">Modulo 4 • Guida Visuale DSA (3° Anno)</p>
+                </div>
+            </div>
+
+            <!-- Controlli DSA -->
+            <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Strumenti di accessibilità">
+                <button id="btn-dyslexia" onclick="toggleDyslexiaFont()" 
+                    class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 transition"
+                    aria-pressed="false">
+                    <i class="fa-solid fa-font text-amber-400"></i>
+                    <span>Font DSA</span>
+                </button>
+
+                <button id="btn-ruler" onclick="toggleRuler()" 
+                    class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 transition"
+                    aria-pressed="false">
+                    <i class="fa-solid fa-ruler-horizontal text-emerald-400"></i>
+                    <span>Righello</span>
+                </button>
+
+                <button id="btn-stop-audio" onclick="stopSpeech()" 
+                    class="hidden flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition">
+                    <i class="fa-solid fa-volume-xmark"></i>
+                    <span>Stop Audio</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigazione a Schede (1 argomento alla volta per zero sovraccarico) -->
+        <nav class="bg-slate-800 border-t border-slate-700">
+            <div class="max-w-6xl mx-auto px-4 py-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="switchTab('tab-forze')" id="nav-tab-forze"
+                    class="nav-btn active-nav flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-blue-600 text-white shadow">
+                    <i class="fa-solid fa-arrows-left-right"></i>
+                    <span>1. Forze & Deformazioni</span>
+                </button>
+                <button onclick="switchTab('tab-ponte')" id="nav-tab-ponte"
+                    class="nav-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-slate-700 text-slate-200 hover:bg-slate-600">
+                    <i class="fa-solid fa-bridge"></i>
+                    <span>2. Lab Ponte (Flessione)</span>
+                </button>
+                <button onclick="switchTab('tab-proprieta')" id="nav-tab-proprieta"
+                    class="nav-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-slate-700 text-slate-200 hover:bg-slate-600">
+                    <i class="fa-solid fa-gem"></i>
+                    <span>3. Durezza, Fatica & Usura</span>
+                </button>
+                <button onclick="switchTab('tab-quiz')" id="nav-tab-quiz"
+                    class="nav-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm sm:text-base bg-slate-700 text-slate-200 hover:bg-slate-600">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>4. Allenamento Quiz</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- SEZIONE 1: SIMULATORE VISIVO DELLE 5 SOLLECITAZIONI (UD 1) -->
+        <!-- ========================================================= -->
+        <section id="tab-forze" class="tab-content space-y-8">
+            <!-- Introduzione chiara -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-blue-100 text-blue-800 font-bold text-xs px-3 py-1 rounded-full mb-2">UNITÀ DIDATTICA 1</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Le 5 Sollecitazioni Semplici</h2>
+                    <p class="text-slate-700 mt-1">In bocca, protesi e denti subiscono forze diverse. Clicca su un pulsante per vedere cosa succede al materiale.</p>
+                </div>
+                <button onclick="speakText('Unità Didattica 1. Le 5 Sollecitazioni Semplici. In bocca, protesi e denti subiscono forze diverse. Clicca su un pulsante per vedere cosa succede al materiale.', this)"
+                    class="shrink-0 flex items-center gap-2 bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold px-4 py-3 rounded-xl border border-blue-300 transition">
+                    <i class="fa-solid fa-volume-high text-lg"></i>
+                    <span>Ascolta</span>
+                </button>
+            </div>
+
+            <!-- Simulatore Interattivo 5 Sollecitazioni -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Pulsanti di selezione -->
+                <div class="lg:col-span-5 flex flex-col gap-3">
+                    <button onclick="selectForce('trazione')" id="btn-force-trazione" class="force-selector active-force text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50 shadow-sm flex items-center gap-4 transition">
+                        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-left-right"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-lg text-slate-900">1. Trazione</div>
+                            <div class="text-sm text-slate-600">Tira e allunga il corpo</div>
+                        </div>
+                    </button>
+
+                    <button onclick="selectForce('compressione')" id="btn-force-compressione" class="force-selector text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 flex items-center gap-4 transition">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-compress"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-lg text-slate-900">2. Compressione</div>
+                            <div class="text-sm text-slate-600">Schiaccia e accorcia il corpo</div>
+                        </div>
+                    </button>
+
+                    <button onclick="selectForce('flessione')" id="btn-force-flessione" class="force-selector text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 flex items-center gap-4 transition">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-archway"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-lg text-slate-900">3. Flessione</div>
+                            <div class="text-sm text-slate-600">Piega il corpo al centro</div>
+                        </div>
+                    </button>
+
+                    <button onclick="selectForce('taglio')" id="btn-force-taglio" class="force-selector text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-purple-400 flex items-center gap-4 transition">
+                        <div class="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-scissors"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-lg text-slate-900">4. Taglio</div>
+                            <div class="text-sm text-slate-600">Fa scorrere due parti vicine</div>
+                        </div>
+                    </button>
+
+                    <button onclick="selectForce('torsione')" id="btn-force-torsione" class="force-selector text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-400 flex items-center gap-4 transition">
+                        <div class="w-12 h-12 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-rotate"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-lg text-slate-900">5. Torsione</div>
+                            <div class="text-sm text-slate-600">Torce il corpo sul suo asse</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Lavagna Animata SVG + Spiegazione Odontotecnica -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border-2 border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 id="force-title" class="text-2xl font-bold text-blue-700">Trazione</h3>
+                            <button id="force-audio-btn" onclick="speakCurrentForce()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3.5 py-2 rounded-xl border border-slate-300">
+                                <i class="fa-solid fa-volume-high text-blue-600"></i>
+                                <span>Ascolta scheda</span>
+                            </button>
+                        </div>
+
+                        <!-- Area Animazione SVG -->
+                        <div class="bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 p-4 flex flex-col items-center justify-center min-h-[220px]">
+                            <svg id="force-svg" viewBox="0 0 400 180" class="w-full max-w-md h-44 overflow-visible">
+                                <!-- Contenuto generato dinamicamente da JS -->
+                            </svg>
+                            <button onclick="triggerForceAnimation()" class="mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 rounded-xl shadow flex items-center gap-2 transition">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Applica Forza (Ripeti animazione)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Box Spiegazione Semplice -->
+                    <div class="mt-5 space-y-3">
+                        <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl">
+                            <p class="font-bold text-slate-900 text-sm uppercase tracking-wider mb-1">Cosa succede?</p>
+                            <p id="force-desc" class="text-slate-800 text-base">I carichi tirano il materiale alle estremità e provocano l'<strong>allungamento</strong> del corpo.</p>
+                        </div>
+                        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl">
+                            <p class="font-bold text-amber-900 text-sm uppercase tracking-wider mb-1"><i class="fa-solid fa-tooth mr-1"></i> Esempio in Odontotecnica:</p>
+                            <p id="force-dental" class="text-slate-800 text-base">I <strong>ganci dei fili metallici</strong> degli apparecchi ortodontici vengono tirati per essere modellati. Mai fare prove di trazione sulle ceramiche (si spezzano subito!).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sotto-sezione: Deformazione Elastica vs Plastica -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-teal-200 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block bg-teal-100 text-teal-800 font-bold text-xs px-3 py-1 rounded-full mb-1">CONCETTO CHIAVE</span>
+                        <h3 class="text-xl font-bold text-slate-900">Deformazione Elastica vs Deformazione Plastica</h3>
+                    </div>
+                    <button onclick="speakText('Deformazione Elastica contro Deformazione Plastica. Usa il cursore per tirare la barretta metallica. Se la forza è bassa, la deformazione è elastica: quando lasci, torna come prima. Se superi il limite Rp, la deformazione diventa plastica e resta piegata per sempre.', this)"
+                        class="shrink-0 flex items-center gap-2 bg-teal-100 hover:bg-teal-200 text-teal-900 font-bold px-4 py-2.5 rounded-xl border border-teal-300">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span>Ascolta</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div class="space-y-4">
+                        <label for="deform-slider" class="block font-bold text-slate-800 text-lg">
+                            1. Tira il provino con il cursore: <span id="deform-force-val" class="text-blue-600">0 N</span>
+                        </label>
+                        <input type="range" id="deform-slider" min="0" max="100" value="0" class="w-full" oninput="updateDeformation(this.value)">
+                        
+                        <div class="flex gap-3">
+                            <button onclick="releaseDeformation()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-hand"></i>
+                                <span>2. Rilascia la forza!</span>
+                            </button>
+                            <button onclick="resetDeformation()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-xl transition">
+                                Azzera
+                            </button>
+                        </div>
+
+                        <div id="deform-status-box" class="p-4 rounded-xl bg-slate-100 border-2 border-slate-300">
+                            <p id="deform-status-title" class="font-bold text-lg text-slate-800">Stato: Riposo (Nessuna forza)</p>
+                            <p id="deform-status-desc" class="text-slate-700 text-sm mt-1">Sposta il cursore verso destra per applicare una forza sul filo metallico.</p>
+                        </div>
+                    </div>
+
+                    <!-- SVG Barra Elastica/Plastica -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border-2 border-slate-200 flex flex-col items-center">
+                        <svg viewBox="0 0 360 160" class="w-full h-40">
+                            <!-- Linea di riferimento originale -->
+                            <line x1="40" y1="70" x2="320" y2="70" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,6" />
+                            <text x="180" y="52" text-anchor="middle" fill="#64748B" font-size="12" font-weight="bold">Forma Iniziale (Riposo)</text>
+                            
+                            <!-- Morsa fissa a sinistra -->
+                            <rect x="20" y="45" width="22" height="50" rx="4" fill="#334155" />
+                            
+                            <!-- Barra deformabile -->
+                            <path id="deform-bar" d="M 42 70 Q 180 70 310 70" fill="none" stroke="#2563EB" stroke-width="14" stroke-linecap="round" />
+                            
+                            <!-- Freccia forza -->
+                            <g id="deform-arrow" opacity="0">
+                                <line x1="310" y1="75" x2="310" y2="125" stroke="#E11D48" stroke-width="4" />
+                                <polygon points="302,120 318,120 310,134" fill="#E11D48" />
+                                <text x="310" y="150" text-anchor="middle" fill="#E11D48" font-size="12" font-weight="bold">FORZA</text>
+                            </g>
+                        </svg>
+                        <div class="w-full flex justify-between text-xs font-bold px-2 mt-1">
+                            <span class="text-emerald-700">0-45%: Zona Elastica (Legge di Hooke)</span>
+                            <span class="text-amber-700">46-85%: Zona Plastica (Oltre Rp)</span>
+                            <span class="text-rose-700">&gt;85%: Rottura!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEZIONE 2: LABORATORIO PONTE DENTALE (UD 3 - FLESSIONE)   -->
+        <!-- ========================================================= -->
+        <section id="tab-ponte" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-amber-100 text-amber-900 font-bold text-xs px-3 py-1 rounded-full mb-2">UNITÀ DIDATTICA 3 • PROVA DI FLESSIONE</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Laboratorio del Ponte Dentale</h2>
+                    <p class="text-slate-700 mt-1">Scopri come evitare che un ponte dentale si pieghi troppo ("freccia") e faccia spaccare la ceramica!</p>
+                </div>
+                <button onclick="speakText('Laboratorio del Ponte Dentale. Quando mastichiamo al centro di un ponte, la struttura si abbassa. Questo abbassamento si chiama freccia. Usa i cursori per vedere come lo spessore del connettore e la lunghezza del ponte cambiano la resistenza.', this)"
+                    class="shrink-0 flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-3 rounded-xl border border-amber-300 transition">
+                    <i class="fa-solid fa-volume-high text-lg"></i>
+                    <span>Ascolta</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Pannello Controlli Visivi -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border-2 border-slate-200 space-y-5">
+                    <h3 class="font-bold text-lg text-slate-900 border-b pb-2">Modifica i parametri del ponte:</h3>
+
+                    <!-- Materiale (Modulo di Young E) -->
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-2">1. Scegli il Materiale (Rigidità E):</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setBridgeMaterial('lega')" id="mat-lega" class="p-3 rounded-xl border-2 border-blue-600 bg-blue-50 font-bold text-sm text-blue-900 text-center">
+                                <i class="fa-solid fa-shield-halved block text-lg mb-1"></i>
+                                Lega Metallica<br><span class="text-xs font-normal">(Modulo E alto = Rigido)</span>
+                            </button>
+                            <button onclick="setBridgeMaterial('resina')" id="mat-resina" class="p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-700 text-center">
+                                <i class="fa-solid fa-cube block text-lg mb-1"></i>
+                                Resina Provvisoria<br><span class="text-xs font-normal">(Modulo E basso = Flessibile)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Forza Masticatoria (F) -->
+                    <div>
+                        <div class="flex justify-between font-bold text-sm mb-1">
+                            <label for="bridge-force">2. Forza Masticatoria (F):</label>
+                            <span id="val-bridge-force" class="text-blue-600">Media (300 N)</span>
+                        </div>
+                        <input type="range" id="bridge-force" min="1" max="5" value="3" class="w-full" oninput="updateBridge()">
+                    </div>
+
+                    <!-- Lunghezza Ponte (L) -->
+                    <div class="bg-rose-50 p-3 rounded-xl border border-rose-200">
+                        <div class="flex justify-between font-bold text-sm mb-1">
+                            <label for="bridge-length">3. Lunghezza del Ponte (L):</label>
+                            <span id="val-bridge-length" class="text-rose-700">2 Denti mancanti</span>
+                        </div>
+                        <input type="range" id="bridge-length" min="1" max="3" value="2" class="w-full" oninput="updateBridge()">
+                        <p class="text-xs text-rose-800 mt-1"><i class="fa-solid fa-triangle-exclamation"></i> Attenzione: se raddoppi la lunghezza, la flessione aumenta di <strong>8 volte</strong> ($L^3$)!</p>
+                    </div>
+
+                    <!-- Spessore Connettore (h) -->
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                        <div class="flex justify-between font-bold text-sm mb-1">
+                            <label for="bridge-height">4. Spessore Connettore (h):</label>
+                            <span id="val-bridge-height" class="text-emerald-800">Medio (3 mm)</span>
+                        </div>
+                        <input type="range" id="bridge-height" min="1" max="4" value="2" class="w-full" oninput="updateBridge()">
+                        <p class="text-xs text-emerald-800 mt-1"><i class="fa-solid fa-lightbulb"></i> Segreto: se aumenti lo spessore, la flessione crolla di <strong>8 volte</strong> ($h^3$)!</p>
+                    </div>
+                </div>
+
+                <!-- Simulatore Visivo Ponte + Semaforo -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border-2 border-slate-200 flex flex-col justify-between space-y-5">
+                    <!-- Semaforo Risultato -->
+                    <div id="bridge-alert" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-4">
+                        <div id="bridge-icon" class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div>
+                            <h4 id="bridge-status-title" class="font-bold text-xl text-emerald-900">SEMAFORO VERDE: Ponte Sicuro!</h4>
+                            <p id="bridge-status-text" class="text-emerald-800 text-sm">La freccia (abbassamento) è minima. La ceramica sovrastante non rischia di rompersi.</p>
+                        </div>
+                    </div>
+
+                    <!-- Disegno SVG del Ponte Dentale -->
+                    <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-4 flex flex-col items-center">
+                        <svg viewBox="0 0 460 220" class="w-full h-56">
+                            <!-- Gengiva -->
+                            <path d="M 10 185 Q 230 175 450 185 L 450 220 L 10 220 Z" fill="#FDA4AF" opacity="0.5" />
+                            
+                            <!-- Dente Pilastro Sinistro -->
+                            <g id="pillar-left">
+                                <rect x="45" y="100" width="55" height="85" rx="12" fill="#E2E8F0" stroke="#64748B" stroke-width="3" />
+                                <text x="72" y="150" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">Pilastro</text>
+                            </g>
+
+                            <!-- Dente Pilastro Destro -->
+                            <g id="pillar-right">
+                                <rect x="360" y="100" width="55" height="85" rx="12" fill="#E2E8F0" stroke="#64748B" stroke-width="3" />
+                                <text x="387" y="150" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">Pilastro</text>
+                            </g>
+
+                            <!-- Linea di riferimento orizzontale -->
+                            <line x1="70" y1="100" x2="390" y2="100" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5,5" />
+
+                            <!-- Struttura del Ponte (si piega dinamicamente) -->
+                            <path id="bridge-beam" d="M 70 100 Q 230 105 390 100" fill="none" stroke="#3B82F6" stroke-width="18" stroke-linecap="round" />
+                            
+                            <!-- Rivestimento Ceramico bianco sopra il ponte -->
+                            <path id="bridge-ceramic" d="M 75 90 Q 230 95 385 90" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+
+                            <!-- Crepa nella ceramica (visibile solo se Rosso) -->
+                            <path id="ceramic-crack" d="M 225 82 L 232 95 L 222 105 L 235 118" fill="none" stroke="#E11D48" stroke-width="4" opacity="0" />
+
+                            <!-- Freccia Forza Masticatoria dall'alto -->
+                            <g id="masticatory-arrow">
+                                <line x1="230" y1="15" x2="230" y2="68" stroke="#D97706" stroke-width="5" />
+                                <polygon points="220,62 240,62 230,78" fill="#D97706" />
+                                <text x="230" y="12" text-anchor="middle" fill="#B45309" font-size="12" font-weight="bold">FORZA MASTICATORIA (F)</text>
+                            </g>
+
+                            <!-- Indicatore Freccia (abbassamento) -->
+                            <text id="freccia-readout" x="230" y="165" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">Abbassamento (Freccia): 0.05 mm</text>
+                        </svg>
+                    </div>
+
+                    <!-- Box Riassuntivo Formula Semplificata -->
+                    <div class="bg-slate-100 p-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-300">
+                        <div class="text-sm text-slate-800">
+                            <span class="font-bold">Formula della Freccia:</span> 
+                            <span class="font-mono bg-white px-2 py-1 rounded border">f = (F · L³) / (4 · E · b · h³)</span>
+                            <p class="text-xs text-slate-600 mt-1">I <strong>connettori</strong> sono le zone più delicate di un ponte: vanno sempre progettati spessi!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEZIONE 3: DUREZZA, RESILIENZA, FATICA E USURA (UD 4)     -->
+        <!-- ========================================================= -->
+        <section id="tab-proprieta" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-purple-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-purple-100 text-purple-900 font-bold text-xs px-3 py-1 rounded-full mb-2">UNITÀ DIDATTICA 4</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Durezza, Resilienza, Fatica e Usura</h2>
+                    <p class="text-slate-700 mt-1">Esplora le 4 schede visive. Ogni scheda ha un pulsante per ascoltare la spiegazione.</p>
+                </div>
+                <button onclick="speakText('Unità Didattica 4. Durezza, Resilienza, Fatica e Usura. Esplora le quattro schede visive per capire come si comportano i materiali nel tempo in bocca.', this)"
+                    class="shrink-0 flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold px-4 py-3 rounded-xl border border-purple-300 transition">
+                    <i class="fa-solid fa-volume-high text-lg"></i>
+                    <span>Ascolta</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- CARD 1: DUREZZA (Vickers & Knoop) -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-indigo-200 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-indigo-100 text-indigo-900 font-bold px-3 py-1 rounded-lg text-sm">1. DUREZZA</span>
+                            <button onclick="speakText('Durezza. È la resistenza della superficie di un materiale a farsi scalfire o penetrare. Si misura con una punta di diamante. La prova Vickers si usa per i metalli. La prova Knoop si usa per i denti: lo smalto è durissimo, da 340 a 390 Knoop, mentre la dentina è molto più tenera, da 68 a 75 Knoop.', this)"
+                                class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 px-3 py-1.5 rounded-lg text-sm font-bold border border-indigo-200">
+                                <i class="fa-solid fa-volume-high"></i> Ascolta
+                            </button>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Resistenza alla penetrazione</h3>
+                        <p class="text-slate-700 text-sm mt-1">Si preme una punta di diamante sul materiale (prova non distruttiva).</p>
+                        
+                        <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <strong class="text-indigo-700 block text-sm">Vickers (HV)</strong>
+                                Piramide a base quadrata (136°). Usata per <strong>leghe metalliche</strong>.
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <strong class="text-indigo-700 block text-sm">Knoop (HK)</strong>
+                                Piramide a base rombica. Usata per <strong>materiali fragili e denti</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confronto Visivo Smalto vs Dentina -->
+                    <div class="bg-indigo-50/70 p-4 rounded-xl border border-indigo-200 space-y-3">
+                        <p class="font-bold text-xs uppercase text-indigo-900">Confronto Microdurezza Knoop (HK):</p>
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span><i class="fa-solid fa-tooth text-indigo-600"></i> Smalto Dentale</span>
+                                <span class="text-indigo-700">340 - 390 HK</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
+                                <div class="bg-indigo-600 h-4 rounded-full" style="width: 92%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span><i class="fa-solid fa-layer-group text-amber-600"></i> Dentina</span>
+                                <span class="text-amber-700">68 - 75 HK</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
+                                <div class="bg-amber-500 h-4 rounded-full" style="width: 20%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 2: RESISTENZA A FATICA & INTAGLI -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-rose-200 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-rose-100 text-rose-900 font-bold px-3 py-1 rounded-lg text-sm">2. FATICA E INTAGLI</span>
+                            <button onclick="speakText('Resistenza a Fatica e Intagli. Masticare migliaia di volte crea forze cicliche. Anche un metallo robusto può rompersi all improvviso per fatica. La causa sono gli intagli: graffi, pori o spigoli vivi dove si concentra la tensione. Per questo l odontotecnico deve sempre lucidare bene le protesi!', this)"
+                                class="bg-rose-50 hover:bg-rose-100 text-rose-800 px-3 py-1.5 rounded-lg text-sm font-bold border border-rose-200">
+                                <i class="fa-solid fa-volume-high"></i> Ascolta
+                            </button>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Rottura improvvisa per forze ripetute</h3>
+                        <p class="text-slate-700 text-sm mt-1">La masticazione ripete forze cicliche migliaia di volte. Un piccolo difetto (<strong>intaglio</strong>) fa partire una crepa invisibile.</p>
+                    </div>
+
+                    <!-- Mini Simulazione Propagazione Cricca -->
+                    <div class="bg-rose-50/70 p-4 rounded-xl border border-rose-200 text-center space-y-3">
+                        <svg viewBox="0 0 300 90" class="w-full h-24 bg-white rounded-lg border border-rose-200">
+                            <!-- Barra metallica -->
+                            <rect x="20" y="25" width="260" height="40" rx="4" fill="#CBD5E1" stroke="#475569" stroke-width="2" />
+                            <!-- Intaglio / graffio -->
+                            <polygon points="145,25 155,25 150,35" fill="#E11D48" />
+                            <!-- Crepa che cresce -->
+                            <line id="fatigue-crack-line" x1="150" y1="35" x2="150" y2="35" stroke="#E11D48" stroke-width="3" />
+                            <text x="150" y="16" text-anchor="middle" fill="#BE123C" font-size="11" font-weight="bold">Graffio non lucidato (Intaglio)</text>
+                        </svg>
+                        <div class="flex items-center justify-between gap-2">
+                            <button onclick="simulateFatigue()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-3 rounded-xl text-sm transition">
+                                <i class="fa-solid fa-hammer mr-1"></i> Simula 10.000 masticazioni
+                            </button>
+                            <button onclick="resetFatigue()" class="bg-white hover:bg-slate-100 text-slate-700 font-bold py-2 px-3 rounded-xl border border-slate-300 text-sm">
+                                Lucida
+                            </button>
+                        </div>
+                        <p id="fatigue-msg" class="text-xs font-bold text-rose-900">Regola d'oro: lucidare a specchio elimina gli intagli!</p>
+                    </div>
+                </div>
+
+                <!-- CARD 3: RESILIENZA vs TENACITÀ -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-emerald-200 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-emerald-100 text-emerald-900 font-bold px-3 py-1 rounded-lg text-sm">3. RESILIENZA vs TENACITÀ</span>
+                            <button onclick="speakText('Resilienza contro Tenacità. La resilienza è la resistenza a un urto improvviso, per esempio quando mordiamo per sbaglio un nocciolo o un ossicino nel cibo. La tenacità invece è la capacità di assorbire energia piegandosi molto prima di rompersi.', this)"
+                                class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg text-sm font-bold border border-emerald-200">
+                                <i class="fa-solid fa-volume-high"></i> Ascolta
+                            </button>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Non confonderle!</h3>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-emerald-50 border-l-4 border-emerald-600">
+                            <div class="font-bold text-emerald-950 flex items-center gap-2">
+                                <i class="fa-solid fa-bolt text-emerald-600"></i>
+                                <span>RESILIENZA = Resistenza all'URTO</span>
+                            </div>
+                            <p class="text-sm text-slate-700 mt-1">Serve quando mordiamo all'improvviso qualcosa di duro e inaspettato nel cibo (es. un sassolino o un nocciolo).</p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-teal-50 border-l-4 border-teal-600">
+                            <div class="font-bold text-teal-950 flex items-center gap-2">
+                                <i class="fa-solid fa-dumbbell text-teal-600"></i>
+                                <span>TENACITÀ = Energia prima della rottura</span>
+                            </div>
+                            <p class="text-sm text-slate-700 mt-1">È la capacità di assorbire molta energia deformandosi plasticamente prima di spezzarsi.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 4: USURA & SCORRIMENTO VISCOSO -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-amber-200 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-amber-100 text-amber-900 font-bold px-3 py-1 rounded-lg text-sm">4. USURA E SCORRIMENTO</span>
+                            <button onclick="speakText('Usura e Scorrimento Viscoso. L usura consuma la superficie dei denti. Può essere adesiva, cioè sfregamento diretto tra due denti, oppure abrasiva, causata da spazzolino e dentifricio. Lo scorrimento viscoso invece è la deformazione lenta di cere, resine e amalgami sotto un peso costante.', this)"
+                                class="bg-amber-50 hover:bg-amber-100 text-amber-800 px-3 py-1.5 rounded-lg text-sm font-bold border border-amber-200">
+                                <i class="fa-solid fa-volume-high"></i> Ascolta
+                            </button>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Consumo e deformazione lenta</h3>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                            <p class="font-bold text-amber-950"><i class="fa-solid fa-brush text-amber-600 mr-1"></i> Resistenza ad Usura:</p>
+                            <ul class="list-disc list-inside text-slate-700 mt-1 space-y-1">
+                                <li><strong>Usura Adesiva:</strong> contatto diretto tra le superfici dei denti.</li>
+                                <li><strong>Usura Abrasiva:</strong> presenza di particelle dure esterne (es. <em>paste dentali e spazzolini</em>).</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200">
+                            <p class="font-bold text-orange-950"><i class="fa-solid fa-hourglass-half text-orange-600 mr-1"></i> Scorrimento Viscoso (Creep):</p>
+                            <p class="text-slate-700 mt-1">Deformazione continua nel tempo sotto carico costante. Tipico di <strong>cere, resine e amalgami</strong> (indesiderato perché altera le misure!).</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEZIONE 4: QUIZ GAMIFICATO SENZA ANSIA                    -->
+        <!-- ========================================================= -->
+        <section id="tab-quiz" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-emerald-100 text-emerald-900 font-bold text-xs px-3 py-1 rounded-full mb-2">ALLENAMENTO GUIDATO • ZERO ANSIA</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Mettiti alla prova passo dopo passo</h2>
+                    <p class="text-slate-700 mt-1">Nessun voto, nessuna fretta. Ascolta la domanda e scegli la risposta che ti sembra più logica.</p>
+                </div>
+                <div class="bg-emerald-50 px-4 py-2.5 rounded-xl border border-emerald-300 font-bold text-emerald-900">
+                    Domanda <span id="quiz-current-num">1</span> di <span id="quiz-total-num">6</span>
+                </div>
+            </div>
+
+            <!-- Contenitore Domanda Singola -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border-2 border-slate-200 max-w-3xl mx-auto space-y-6">
+                <div class="flex items-start justify-between gap-4">
+                    <h3 id="quiz-question" class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+                        Caricamento domanda...
+                    </h3>
+                    <button onclick="speakQuizQuestion()" class="shrink-0 bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold px-4 py-3 rounded-xl border border-blue-300 flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span class="hidden sm:inline">Ascolta</span>
+                    </button>
+                </div>
+
+                <!-- Opzioni di risposta -->
+                <div id="quiz-options" class="space-y-3">
+                    <!-- Generate da JS -->
+                </div>
+
+                <!-- Box Feedback Incoraggiante -->
+                <div id="quiz-feedback" class="hidden p-5 rounded-2xl border-2">
+                    <div class="flex items-start gap-3">
+                        <div id="quiz-fb-icon" class="text-2xl mt-0.5"></div>
+                        <div>
+                            <h4 id="quiz-fb-title" class="font-bold text-lg"></h4>
+                            <p id="quiz-fb-text" class="text-slate-800 mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigazione Quiz -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                    <button id="btn-prev-q" onclick="prevQuestion()" class="px-5 py-3 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40">
+                        <i class="fa-solid fa-arrow-left mr-2"></i>Precedente
+                    </button>
+                    <button id="btn-next-q" onclick="nextQuestion()" class="px-6 py-3 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white shadow">
+                        Prossima Domanda<i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs mt-10">
+        <p>OdontoLab Meccanica • Risorsa didattica accessibile (Modulo 4 - Scienza dei Materiali Dentali, 3° Anno)</p>
+    </footer>
+
+    <!-- JAVASCRIPT INTERATTIVO -->
+    <script>
+        /* ============================================================
+           1. STRUMENTI ACCESSIBILITÀ DSA (Font, Righello, Sintesi Vocale)
+           ============================================================ */
+        function toggleDyslexiaFont() {
+            const body = document.body;
+            const btn = document.getElementById('btn-dyslexia');
+            const isActive = body.classList.toggle('dyslexia-mode');
+            btn.setAttribute('aria-pressed', isActive);
+            btn.classList.toggle('bg-amber-500', isActive);
+            btn.classList.toggle('text-slate-950', isActive);
+            btn.classList.toggle('bg-slate-800', !isActive);
+        }
+
+        function toggleRuler() {
+            const body = document.body;
+            const btn = document.getElementById('btn-ruler');
+            const isActive = body.classList.toggle('ruler-active');
+            btn.setAttribute('aria-pressed', isActive);
+            btn.classList.toggle('bg-emerald-600', isActive);
+            btn.classList.toggle('bg-slate-800', !isActive);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (document.body.classList.contains('ruler-active')) {
+                const ruler = document.getElementById('reading-ruler');
+                ruler.style.top = e.clientY + 'px';
+            }
+        });
+
+        // Web Speech API (Sintesi Vocale in Italiano)
+        let currentHighlightedEl = null;
+
+        function speakText(text, btnElement = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Il tuo browser non supporta la lettura vocale.");
+                return;
+            }
+            stopSpeech();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'it-IT';
+            utterance.rate = 0.92; // Velocità leggermente ridotta per chiarezza DSA
+            utterance.pitch = 1.0;
+
+            const stopBtn = document.getElementById('btn-stop-audio');
+            stopBtn.classList.remove('hidden');
+
+            if (btnElement) {
+                const card = btnElement.closest('div.bg-white, section > div');
+                if (card) {
+                    card.classList.add('speaking-highlight');
+                    currentHighlightedEl = card;
+                }
+            }
+
+            utterance.onend = () => {
+                stopBtn.classList.add('hidden');
+                if (currentHighlightedEl) {
+                    currentHighlightedEl.classList.remove('speaking-highlight');
+                    currentHighlightedEl = null;
+                }
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.getElementById('btn-stop-audio').classList.add('hidden');
+            if (currentHighlightedEl) {
+                currentHighlightedEl.classList.remove('speaking-highlight');
+                currentHighlightedEl = null;
+            }
+        }
+
+        /* ============================================================
+           2. NAVIGAZIONE A SCHEDE
+           ============================================================ */
+        function switchTab(tabId) {
+            stopSpeech();
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+                btn.classList.add('bg-slate-700', 'text-slate-200');
+            });
+
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.remove('bg-slate-700', 'text-slate-200');
+            activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+        }
+
+        /* ============================================================
+           3. SEZIONE 1: SIMULATORE 5 SOLLECITAZIONI + ELASTICITÀ
+           ============================================================ */
+        const forcesData = {
+            trazione: {
+                title: "1. Trazione",
+                color: "#2563EB",
+                desc: "I carichi tirano il materiale alle estremità e provocano l'<strong>allungamento</strong> del corpo.",
+                dental: "Si usa per testare i <strong>fili metallici per ganci</strong> e le leghe. <em>Mai fare prove di trazione sulle ceramiche: essendo fragili si spezzano subito!</em>",
+                audio: "Trazione. I carichi tirano il materiale alle estremità e provocano l'allungamento del corpo. Esempio in odontotecnica: si usa per testare i fili metallici per ganci e le leghe. Mai fare prove di trazione sulle ceramiche perché sono fragili e si spezzano subito."
+            },
+            compressione: {
+                title: "2. Compressione",
+                color: "#059669",
+                desc: "I carichi schiacciano il materiale e provocano l'<strong>accorciamento</strong> del corpo.",
+                dental: "Fondamentale durante la <strong>masticazione</strong> e per i <strong>gessi e materiali da rivestimento</strong> (materiali fragili che resistono molto bene allo schiacciamento).",
+                audio: "Compressione. I carichi schiacciano il materiale e provocano l'accorciamento del corpo. Esempio in odontotecnica: è la forza principale della masticazione e si testa sui gessi e sui rivestimenti."
+            },
+            flessione: {
+                title: "3. Flessione",
+                color: "#D97706",
+                desc: "I carichi tendono a <strong>piegare</strong> il corpo lungo il suo asse (abbassamento al centro = freccia).",
+                dental: "Molto importante per le <strong>protesi a ponte</strong>, soprattutto nei connettori. Se il ponte si piega troppo, la ceramica sopra si spacca!",
+                audio: "Flessione. I carichi tendono a piegare il corpo lungo il suo asse. Esempio in odontotecnica: è importantissima per le protesi a ponte, soprattutto nei connettori. Se il ponte si piega troppo, la ceramica sopra si rompe."
+            },
+            taglio: {
+                title: "4. Taglio",
+                color: "#7C3AED",
+                desc: "I carichi tendono a <strong>recidere</strong> il corpo facendo scorrere due sezioni vicine in direzioni opposte.",
+                dental: "Si utilizza in laboratorio per misurare la <strong>resistenza all'adesione</strong> (incollaggio) tra due materiali diversi, ad esempio tra metallo e ceramica.",
+                audio: "Taglio. I carichi tendono a recidere il corpo facendo scorrere due sezioni vicine. Esempio in odontotecnica: serve per misurare la forza di adesione tra due materiali diversi, come metallo e ceramica."
+            },
+            torsione: {
+                title: "5. Torsione",
+                color: "#E11D48",
+                desc: "I carichi tendono a <strong>torcere (ruotare)</strong> il corpo attorno al suo asse longitudinale.",
+                dental: "Agisce insieme ad altre forze (sollecitazioni composte, es. <em>flessotorsione</em>) su ganci, perni endocanalari e strumenti rotanti.",
+                audio: "Torsione. I carichi tendono a torcere e ruotare il corpo attorno al suo asse. Esempio in odontotecnica: agisce su ganci, perni e strumenti rotanti."
+            }
+        };
+
+        let currentForceKey = 'trazione';
+
+        function selectForce(key) {
+            currentForceKey = key;
+            const data = forcesData[key];
+
+            // Aggiorna stile pulsanti
+            document.querySelectorAll('.force-selector').forEach(btn => {
+                btn.classList.remove('border-blue-600', 'bg-blue-50', 'shadow-sm');
+                btn.classList.add('border-slate-200', 'bg-white');
+            });
+            const activeBtn = document.getElementById('btn-force-' + key);
+            activeBtn.classList.remove('border-slate-200', 'bg-white');
+            activeBtn.classList.add('border-blue-600', 'bg-blue-50', 'shadow-sm');
+
+            // Aggiorna testi
+            const titleEl = document.getElementById('force-title');
+            titleEl.textContent = data.title;
+            titleEl.style.color = data.color;
+            document.getElementById('force-desc').innerHTML = data.desc;
+            document.getElementById('force-dental').innerHTML = data.dental;
+
+            renderForceSVG(key, false);
+            setTimeout(() => renderForceSVG(key, true), 120);
+        }
+
+        function triggerForceAnimation() {
+            renderForceSVG(currentForceKey, false);
+            setTimeout(() => renderForceSVG(currentForceKey, true), 120);
+        }
+
+        function speakCurrentForce() {
+            speakText(forcesData[currentForceKey].audio, document.getElementById('force-audio-btn'));
+        }
+
+        function renderForceSVG(key, deformed) {
+            const svg = document.getElementById('force-svg');
+            if (key === 'trazione') {
+                const w = deformed ? 220 : 150;
+                const x = (400 - w) / 2;
+                const h = deformed ? 36 : 46;
+                const y = (180 - h) / 2;
+                svg.innerHTML = `
+                    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#3B82F6" style="transition: all 0.5s ease;" />
+                    <line x1="${x - 10}" y1="90" x2="${x - 55}" y2="90" stroke="#E11D48" stroke-width="5" style="transition: all 0.5s ease;" />
+                    <polygon points="${x - 50},82 ${x - 50},98 ${x - 66},90" fill="#E11D48" style="transition: all 0.5s ease;" />
+                    <line x1="${x + w + 10}" y1="90" x2="${x + w + 55}" y2="90" stroke="#E11D48" stroke-width="5" style="transition: all 0.5s ease;" />
+                    <polygon points="${x + w + 50},82 ${x + w + 50},98 ${x + w + 66},90" fill="#E11D48" style="transition: all 0.5s ease;" />
+                    <text x="200" y="155" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">${deformed ? 'Il provino si ALLUNGA!' : 'Stato iniziale'}</text>
+                `;
+            } else if (key === 'compressione') {
+                const w = deformed ? 110 : 170;
+                const x = (400 - w) / 2;
+                const h = deformed ? 60 : 46;
+                const y = (180 - h) / 2;
+                svg.innerHTML = `
+                    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#10B981" style="transition: all 0.5s ease;" />
+                    <line x1="${x - 60}" y1="90" x2="${x - 15}" y2="90" stroke="#E11D48" stroke-width="5" style="transition: all 0.5s ease;" />
+                    <polygon points="${x - 20},82 ${x - 20},98 ${x - 4},90" fill="#E11D48" style="transition: all 0.5s ease;" />
+                    <line x1="${x + w + 60}" y1="90" x2="${x + w + 15}" y2="90" stroke="#E11D48" stroke-width="5" style="transition: all 0.5s ease;" />
+                    <polygon points="${x + w + 20},82 ${x + w + 20},98 ${x + w + 4},90" fill="#E11D48" style="transition: all 0.5s ease;" />
+                    <text x="200" y="155" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">${deformed ? 'Il provino si ACCORCIA!' : 'Stato iniziale'}</text>
+                `;
+            } else if (key === 'flessione') {
+                const bend = deformed ? 130 : 85;
+                svg.innerHTML = `
+                    <polygon points="85,120 105,120 95,102" fill="#475569" />
+                    <polygon points="295,120 315,120 305,102" fill="#475569" />
+                    <path d="M 85 85 Q 200 ${bend} 315 85" fill="none" stroke="#F59E0B" stroke-width="18" stroke-linecap="round" style="transition: all 0.5s ease;" />
+                    <line x1="200" y1="20" x2="200" y2="${bend - 20}" stroke="#E11D48" stroke-width="5" style="transition: all 0.5s ease;" />
+                    <polygon points="192,${bend - 25} 208,${bend - 25} 200,${bend - 10}" fill="#E11D48" style="transition: all 0.5s ease;" />
+                    <text x="200" y="158" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">${deformed ? 'La trave si PIEGA al centro (Freccia)!' : 'Stato iniziale'}</text>
+                `;
+            } else if (key === 'taglio') {
+                const shift = deformed ? 24 : 0;
+                svg.innerHTML = `
+                    <rect x="130" y="${55 - shift}" width="70" height="70" rx="6" fill="#8B5CF6" style="transition: all 0.5s ease;" />
+                    <rect x="202" y="${55 + shift}" width="70" height="70" rx="6" fill="#6D28D9" style="transition: all 0.5s ease;" />
+                    <line x1="165" y1="145" x2="165" y2="115" stroke="#E11D48" stroke-width="4" />
+                    <polygon points="158,118 172,118 165,105" fill="#E11D48" />
+                    <line x1="237" y1="35" x2="237" y2="65" stroke="#E11D48" stroke-width="4" />
+                    <polygon points="230,62 244,62 237,75" fill="#E11D48" />
+                    <text x="200" y="168" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">${deformed ? 'Due sezioni SCORRONO l\'una sull\'altra!' : 'Stato iniziale'}</text>
+                `;
+            } else if (key === 'torsione') {
+                const twist = deformed ? 22 : 0;
+                svg.innerHTML = `
+                    <rect x="60" y="55" width="25" height="70" rx="4" fill="#334155" />
+                    <path d="M 85 70 L 310 ${70 + twist} L 310 ${110 - twist} L 85 110 Z" fill="#F43F5E" style="transition: all 0.5s ease;" />
+                    <ellipse cx="310" cy="90" rx="14" ry="${25 - twist/2}" fill="#BE123C" style="transition: all 0.5s ease;" />
+                    <path d="M 335 60 A 25 25 0 0 1 335 120" fill="none" stroke="#1E293B" stroke-width="4" />
+                    <polygon points="330,115 342,122 328,128" fill="#1E293B" />
+                    <text x="200" y="160" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="bold">${deformed ? 'Il cilindro RUOTA sul suo asse!' : 'Stato iniziale'}</text>
+                `;
+            }
+        }
+
+        // Simulatore Deformazione Elastica vs Plastica
+        let permanentBend = 0;
+
+        function updateDeformation(val) {
+            const v = parseInt(val);
+            document.getElementById('deform-force-val').textContent = (v * 5) + ' N';
+            const bar = document.getElementById('deform-bar');
+            const arrow = document.getElementById('deform-arrow');
+            const title = document.getElementById('deform-status-title');
+            const desc = document.getElementById('deform-status-desc');
+            const box = document.getElementById('deform-status-box');
+
+            arrow.setAttribute('opacity', v > 0 ? '1' : '0');
+
+            if (v === 0) {
+                const yEnd = 70 + permanentBend;
+                bar.setAttribute('d', `M 42 70 Q 180 ${70 + permanentBend * 0.5} 310 ${yEnd}`);
+                return;
+            }
+
+            const bendY = 70 + Math.max(permanentBend, v * 0.65);
+
+            if (v <= 45) {
+                // Campo Elastico
+                bar.setAttribute('d', `M 42 70 Q 180 ${70 + (bendY - 70)*0.4} 310 ${bendY}`);
+                bar.setAttribute('stroke', '#10B981');
+                box.className = "p-4 rounded-xl bg-emerald-50 border-2 border-emerald-400";
+                title.textContent = "Zona ELASTICA (Reversibile)";
+                title.className = "font-bold text-lg text-emerald-900";
+                desc.textContent = "Vale la Legge di Hooke: se ora clicchi 'Rilascia la forza', il metallo tornerà perfettamente dritto!";
+            } else if (v <= 85) {
+                // Campo Plastico (superato Rp)
+                permanentBend = (v - 45) * 0.8;
+                bar.setAttribute('d', `M 42 70 Q 180 ${70 + (bendY - 70)*0.4} 310 ${bendY}`);
+                bar.setAttribute('stroke', '#D97706');
+                box.className = "p-4 rounded-xl bg-amber-50 border-2 border-amber-400";
+                title.textContent = "Zona PLASTICA (Irreversibile - Superato Rp!)";
+                title.className = "font-bold text-lg text-amber-900";
+                desc.textContent = "Hai superato il limite elastico! Anche se rilasci la forza, il metallo resterà piegato per sempre (utile per fare ganci, pericoloso per una protesi!).";
+            } else {
+                // Rottura
+                bar.setAttribute('d', `M 42 70 Q 110 85 170 105`);
+                bar.setAttribute('stroke', '#E11D48');
+                box.className = "p-4 rounded-xl bg-rose-50 border-2 border-rose-500";
+                title.textContent = "ROTTURA! (Superato il carico Fm)";
+                title.className = "font-bold text-lg text-rose-900";
+                desc.textContent = "Il provino ha raggiunto il carico massimo di rottura (Fm) e si è spezzato!";
+            }
+        }
+
+        function releaseDeformation() {
+            const slider = document.getElementById('deform-slider');
+            const v = parseInt(slider.value);
+            if (v > 85) {
+                resetDeformation();
+                return;
+            }
+            slider.value = 0;
+            document.getElementById('deform-force-val').textContent = '0 N';
+            document.getElementById('deform-arrow').setAttribute('opacity', '0');
+
+            const bar = document.getElementById('deform-bar');
+            const title = document.getElementById('deform-status-title');
+            const desc = document.getElementById('deform-status-desc');
+            const box = document.getElementById('deform-status-box');
+
+            const yEnd = 70 + permanentBend;
+            bar.setAttribute('d', `M 42 70 Q 180 ${70 + permanentBend * 0.4} 310 ${yEnd}`);
+
+            if (permanentBend === 0) {
+                bar.setAttribute('stroke', '#2563EB');
+                box.className = "p-4 rounded-xl bg-blue-50 border-2 border-blue-400";
+                title.textContent = "Tornato come prima! (Deformazione Elastica)";
+                title.className = "font-bold text-lg text-blue-900";
+                desc.textContent = "Proprio così devono lavorare le protesi in bocca: si flettono pochissimo e tornano subito alla forma iniziale.";
+            } else {
+                bar.setAttribute('stroke', '#D97706');
+                box.className = "p-4 rounded-xl bg-amber-50 border-2 border-amber-400";
+                title.textContent = "È rimasto piegato! (Deformazione Plastica)";
+                title.className = "font-bold text-lg text-amber-900";
+                desc.textContent = "La deformazione è permanente. Clicca 'Azzera' per prendere un nuovo provino dritto.";
+            }
+        }
+
+        function resetDeformation() {
+            permanentBend = 0;
+            const slider = document.getElementById('deform-slider');
+            slider.value = 0;
+            document.getElementById('deform-force-val').textContent = '0 N';
+            document.getElementById('deform-arrow').setAttribute('opacity', '0');
+            const bar = document.getElementById('deform-bar');
+            bar.setAttribute('d', 'M 42 70 Q 180 70 310 70');
+            bar.setAttribute('stroke', '#2563EB');
+            document.getElementById('deform-status-box').className = "p-4 rounded-xl bg-slate-100 border-2 border-slate-300";
+            document.getElementById('deform-status-title').textContent = "Stato: Riposo (Nessuna forza)";
+            document.getElementById('deform-status-title').className = "font-bold text-lg text-slate-800";
+            document.getElementById('deform-status-desc').textContent = "Sposta il cursore verso destra per applicare una forza sul filo metallico.";
+        }
+
+        /* ============================================================
+           4. SEZIONE 2: LABORATORIO DEL PONTE DENTALE (FRECCIA)
+           ============================================================ */
+        let bridgeMaterial = 'lega'; // 'lega' (E=200) vs 'resina' (E=25)
+
+        function setBridgeMaterial(mat) {
+            bridgeMaterial = mat;
+            const btnLega = document.getElementById('mat-lega');
+            const btnResina = document.getElementById('mat-resina');
+            if (mat === 'lega') {
+                btnLega.className = "p-3 rounded-xl border-2 border-blue-600 bg-blue-50 font-bold text-sm text-blue-900 text-center";
+                btnResina.className = "p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-700 text-center";
+            } else {
+                btnResina.className = "p-3 rounded-xl border-2 border-blue-600 bg-blue-50 font-bold text-sm text-blue-900 text-center";
+                btnLega.className = "p-3 rounded-xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-700 text-center";
+            }
+            updateBridge();
+        }
+
+        function updateBridge() {
+            const F = parseInt(document.getElementById('bridge-force').value);
+            const L = parseInt(document.getElementById('bridge-length').value);
+            const h = parseInt(document.getElementById('bridge-height').value);
+
+            const forceLabels = ["Molto Bassa (100 N)", "Bassa (200 N)", "Media (300 N)", "Forte (450 N)", "Molto Forte (600 N)"];
+            const lengthLabels = ["1 Dente (Corto)", "2 Denti (Medio)", "3 Denti (Lungo!)"];
+            const heightLabels = ["Sottile (1.5 mm)", "Medio (3 mm)", "Spesso (4 mm)", "Molto Spesso (5 mm)"];
+
+            document.getElementById('val-bridge-force').textContent = forceLabels[F - 1];
+            document.getElementById('val-bridge-length').textContent = lengthLabels[L - 1];
+            document.getElementById('val-bridge-height').textContent = heightLabels[h - 1];
+
+            // Calcolo proporzionale alla formula f = (F * L^3) / (E * h^3)
+            const E = bridgeMaterial === 'lega' ? 4.5 : 1.0;
+            const rawDeflection = (F * Math.pow(L, 3)) / (E * Math.pow(h, 3));
+            const frecciaMM = (rawDeflection * 0.04).toFixed(2);
+
+            // Aggiorna geometria SVG del ponte
+            const leftX = L === 1 ? 120 : (L === 2 ? 70 : 35);
+            const rightX = L === 1 ? 340 : (L === 2 ? 390 : 425);
+
+            document.getElementById('pillar-left').setAttribute('transform', `translate(${leftX - 70}, 0)`);
+            document.getElementById('pillar-right').setAttribute('transform', `translate(${rightX - 390}, 0)`);
+
+            const visualBend = Math.min(58, rawDeflection * 9);
+            const beamStroke = 10 + (h * 4);
+            const beamColor = bridgeMaterial === 'lega' ? '#3B82F6' : '#F59E0B';
+
+            const beam = document.getElementById('bridge-beam');
+            beam.setAttribute('d', `M ${leftX} 100 Q 230 ${100 + visualBend} ${rightX} 100`);
+            beam.setAttribute('stroke-width', beamStroke);
+            beam.setAttribute('stroke', beamColor);
+
+            const ceramic = document.getElementById('bridge-ceramic');
+            const cerOffset = beamStroke / 2 + 3;
+            ceramic.setAttribute('d', `M ${leftX + 5} ${100 - cerOffset} Q 230 ${100 - cerOffset + visualBend} ${rightX - 5} ${100 - cerOffset}`);
+
+            document.getElementById('freccia-readout').textContent = `Abbassamento (Freccia): ${frecciaMM} mm`;
+
+            // Semaforo
+            const alertBox = document.getElementById('bridge-alert');
+            const iconBox = document.getElementById('bridge-icon');
+            const title = document.getElementById('bridge-status-title');
+            const text = document.getElementById('bridge-status-text');
+            const crack = document.getElementById('ceramic-crack');
+
+            if (frecciaMM < 0.15) {
+                alertBox.className = "p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-4";
+                iconBox.className = "w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0";
+                iconBox.innerHTML = '<i class="fa-solid fa-check"></i>';
+                title.className = "font-bold text-xl text-emerald-900";
+                title.textContent = "SEMAFORO VERDE: Ponte Sicuro!";
+                text.className = "text-emerald-800 text-sm";
+                text.textContent = "La freccia è minima. La struttura è rigida e protegge perfettamente la ceramica.";
+                crack.setAttribute('opacity', '0');
+            } else if (frecciaMM < 0.35) {
+                alertBox.className = "p-4 rounded-2xl border-2 border-amber-500 bg-amber-50 flex items-center gap-4";
+                iconBox.className = "w-14 h-14 rounded-full bg-amber-500 text-white flex items-center justify-center text-2xl shrink-0";
+                iconBox.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
+                title.className = "font-bold text-xl text-amber-900";
+                title.textContent = "SEMAFORO GIALLO: Attenzione alla flessione!";
+                text.className = "text-amber-800 text-sm";
+                text.textContent = "Il ponte si piega un po' troppo. Prova ad aumentare lo spessore (h) del connettore!";
+                crack.setAttribute('opacity', '0');
+            } else {
+                alertBox.className = "p-4 rounded-2xl border-2 border-rose-600 bg-rose-50 flex items-center gap-4";
+                iconBox.className = "w-14 h-14 rounded-full bg-rose-600 text-white flex items-center justify-center text-2xl shrink-0";
+                iconBox.innerHTML = '<i class="fa-solid fa-burst"></i>';
+                title.className = "font-bold text-xl text-rose-900";
+                title.textContent = "SEMAFORO ROSSO: CRACK! La ceramica si rompe!";
+                text.className = "text-rose-800 text-sm";
+                text.textContent = "Flessione eccessiva! La ceramica è fragile: non riesce a piegarsi come il metallo e si spacca!";
+                crack.setAttribute('opacity', '1');
+            }
+        }
+
+        /* ============================================================
+           5. SEZIONE 3: SIMULAZIONE FATICA
+           ============================================================ */
+        let fatigueStep = 35;
+        function simulateFatigue() {
+            const line = document.getElementById('fatigue-crack-line');
+            const msg = document.getElementById('fatigue-msg');
+            fatigueStep += 10;
+            if (fatigueStep >= 65) {
+                line.setAttribute('y2', '65');
+                msg.textContent = "ROTTURA PER FATICA! La crepa ha attraversato tutto il metallo all'improvviso.";
+            } else {
+                line.setAttribute('y2', fatigueStep);
+                msg.textContent = `La micro-fessura si sta allargando (${Math.round((fatigueStep-35)/30*100)}%)... Clicca ancora!`;
+            }
+        }
+
+        function resetFatigue() {
+            fatigueStep = 35;
+            document.getElementById('fatigue-crack-line').setAttribute('y2', '35');
+            document.getElementById('fatigue-msg').textContent = "Superficie lucidata! Nessun intaglio, il metallo resiste.";
+        }
+
+        /* ============================================================
+           6. SEZIONE 4: QUIZ GAMIFICATO SENZA ANSIA
+           ============================================================ */
+        const quizData = [
+            {
+                q: "1. Durante la masticazione, cosa succede a un ponte dentale se i connettori sono troppo sottili?",
+                options: [
+                    "Si allunga come un elastico",
+                    "Si flette troppo al centro e fa rompere la ceramica sovrastante",
+                    "Diventa più duro grazie al calore della bocca"
+                ],
+                correct: 1,
+                explanation: "Esatto! La ceramica è un materiale fragile: se la struttura metallica sottostante si flette troppo (freccia eccessiva), la ceramica non si piega e si frattura."
+            },
+            {
+                q: "2. Perché non si eseguono MAI prove di trazione statica sulle ceramiche dentali?",
+                options: [
+                    "Perché le ceramiche sono materiali fragili e si rompono subito senza deformarsi",
+                    "Perché le ceramiche sono troppo morbide per le morse della macchina",
+                    "Perché le ceramiche si sciolgono a temperatura ambiente"
+                ],
+                correct: 0,
+                explanation: "Perfetto! Le ceramiche sono materiali fragili (subiscono frattura fragile senza deformazione plastica). Sui materiali fragili come ceramiche e gessi si fanno prove di compressione."
+            },
+            {
+                q: "3. Che cosa indica il carico unitario Rp (scostamento dalla proporzionalità 0,2%) nei metalli dentali?",
+                options: [
+                    "La temperatura in cui il metallo fonde",
+                    "Il limite massimo di carico che una protesi può sopportare senza deformarsi per sempre",
+                    "La velocità con cui si consuma lo spazzolino"
+                ],
+                correct: 1,
+                explanation: "Ottimo! Oltre il valore Rp inizia la deformazione plastica (irreversibile). Gli elementi protesici in bocca devono lavorare sempre al di sotto di Rp."
+            },
+            {
+                q: "4. Qual è la differenza di microdurezza Knoop (HK) tra smalto e dentina?",
+                options: [
+                    "Hanno esattamente la stessa durezza",
+                    "La dentina è molto più dura dello smalto",
+                    "Lo smalto (340-390 HK) è molto più duro della dentina (68-75 HK)"
+                ],
+                correct: 2,
+                explanation: "Bravissimo! Lo smalto è il tessuto più duro del corpo umano (340-390 HK) per proteggere il dente dall'usura masticatoria, mentre la dentina è più tenera (68-75 HK)."
+            },
+            {
+                q: "5. Perché l'odontotecnico deve sempre lucidare bene una protesi ed evitare spigoli vivi?",
+                options: [
+                    "Per evitare gli 'intagli' dove si concentrano le tensioni e parte la rottura per fatica",
+                    "Solo per renderla più leggera",
+                    "Per aumentare lo scorrimento viscoso"
+                ],
+                correct: 0,
+                explanation: "Centro perfetto! Graffi, pori e spigoli vivi sono 'intagli': concentrano le tensioni cicliche della masticazione e causano la rottura improvvisa per fatica."
+            },
+            {
+                q: "6. Quali materiali dentali possono deformarsi lentamente nel tempo sotto carico costante (scorrimento viscoso)?",
+                options: [
+                    "Solo le ceramiche integrali",
+                    "Cere da modellazione, resine e amalgami",
+                    "Solo il titanio fuso"
+                ],
+                correct: 1,
+                explanation: "Esatto! Cere, resine e amalgami sono soggetti a scorrimento viscoso: se lasciati sotto peso o al caldo possono cambiare forma e rovinare la precisione del lavoro."
+            }
+        ];
+
+        let currentQIndex = 0;
+
+        function renderQuiz() {
+            const item = quizData[currentQIndex];
+            document.getElementById('quiz-current-num').textContent = currentQIndex + 1;
+            document.getElementById('quiz-total-num').textContent = quizData.length;
+            document.getElementById('quiz-question').textContent = item.q;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            item.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-400 font-bold text-slate-800 transition flex items-center gap-3";
+                const letter = ['A', 'B', 'C'][idx];
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl bg-white border-2 border-slate-300 flex items-center justify-center text-blue-700 shrink-0">${letter}</span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => checkQuizAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-prev-q').disabled = currentQIndex === 0;
+            document.getElementById('btn-next-q').innerHTML = currentQIndex === quizData.length - 1 
+                ? 'Ricomincia Allenamento <i class="fa-solid fa-rotate-right ml-2"></i>' 
+                : 'Prossima Domanda <i class="fa-solid fa-arrow-right ml-2"></i>';
+        }
+
+        function checkQuizAnswer(selectedIdx, btnClicked) {
+            const item = quizData[currentQIndex];
+            const fbBox = document.getElementById('quiz-feedback');
+            const fbIcon = document.getElementById('quiz-fb-icon');
+            const fbTitle = document.getElementById('quiz-fb-title');
+            const fbText = document.getElementById('quiz-fb-text');
+
+            fbBox.classList.remove('hidden');
+
+            if (selectedIdx === item.correct) {
+                btnClicked.className = "w-full text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 font-bold text-emerald-950 flex items-center gap-3";
+                fbBox.className = "p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50";
+                fbIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                fbTitle.className = "font-bold text-lg text-emerald-900";
+                fbTitle.textContent = "Ottimo lavoro! Risposta corretta!";
+                fbText.textContent = item.explanation;
+                speakText("Ottimo lavoro! Risposta corretta! " + item.explanation);
+            } else {
+                btnClicked.className = "w-full text-left p-4 rounded-2xl border-2 border-amber-500 bg-amber-50 font-bold text-amber-950 flex items-center gap-3";
+                fbBox.className = "p-5 rounded-2xl border-2 border-amber-400 bg-amber-50";
+                fbIcon.innerHTML = '<i class="fa-solid fa-lightbulb text-amber-600"></i>';
+                fbTitle.className = "font-bold text-lg text-amber-900";
+                fbTitle.textContent = "Quasi! Riprova senza fretta:";
+                fbText.textContent = "Rileggi bene la domanda o ascoltala con il pulsante in alto. Pensa a cosa succede in laboratorio!";
+                speakText("Quasi! Riprova senza fretta. Pensa a cosa succede in laboratorio.");
+            }
+        }
+
+        function speakQuizQuestion() {
+            const item = quizData[currentQIndex];
+            const fullText = `${item.q}. Opzione A: ${item.options[0]}. Opzione B: ${item.options[1]}. Opzione C: ${item.options[2]}.`;
+            speakText(fullText);
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentQIndex < quizData.length - 1) {
+                currentQIndex++;
+            } else {
+                currentQIndex = 0;
+            }
+            renderQuiz();
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentQIndex > 0) {
+                currentQIndex--;
+                renderQuiz();
+            }
+        }
+
+        // Inizializzazione al caricamento
+        window.onload = function() {
+            selectForce('trazione');
+            updateBridge();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OdontoOral Coach - 5° Anno: Materiali Ceramici</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-main: #f4f7f9;
+            --bg-card: #ffffff;
+            --primary: #1e40af;
+            --primary-light: #dbeafe;
+            --secondary: #0f766e;
+            --secondary-light: #ccfbf1;
+            --accent: #b45309;
+            --accent-light: #fef3c7;
+            --danger: #b91c1c;
+            --danger-light: #fee2e2;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            --line-height: 1.6;
+            --letter-spacing: normal;
+        }
+
+        body.dsa-mode {
+            --bg-main: #fdfbf7;
+            --bg-card: #fffdf9;
+            --text-main: #1a1a1a;
+            --font-family: 'Atkinson Hyperlegible', Verdana, sans-serif;
+            --line-height: 1.85;
+            --letter-spacing: 0.04em;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: var(--line-height);
+            letter-spacing: var(--letter-spacing);
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .title-group h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .title-group p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .badge-5anno {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-dsa {
+            background: var(--accent-light);
+            color: var(--accent);
+            border-color: #f59e0b;
+        }
+
+        .btn-dsa.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #1e3a8a;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #115e59;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text-main);
+            border-color: var(--border);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: #f1f5f9;
+        }
+
+        .btn-mic {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-color: #ef4444;
+        }
+
+        .btn-mic.recording {
+            background: var(--danger);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        select {
+            font-family: inherit;
+            font-size: 0.95rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background: white;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .question-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .topic-tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 8px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 14px 0 20px 0;
+            color: var(--text-main);
+        }
+
+        .timers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .timer-box {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .timer-box.active-prep {
+            border-color: #f59e0b;
+            background: var(--accent-light);
+        }
+
+        .timer-box.active-speak {
+            border-color: var(--secondary);
+            background: var(--secondary-light);
+        }
+
+        .timer-header {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .timer-display {
+            font-size: 2.1rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 10px;
+        }
+
+        .answer-area label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .hint-box {
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            line-height: inherit;
+            letter-spacing: inherit;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            resize: vertical;
+            margin-bottom: 14px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .status-msg {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .result-card {
+            display: none;
+            border-color: var(--secondary);
+        }
+
+        .result-card.visible {
+            display: block;
+        }
+
+        .score-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--primary-light);
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            gap: 16px;
+        }
+
+        .score-number {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .feedback-section {
+            margin-bottom: 18px;
+        }
+
+        .feedback-section h3 {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .kw-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .kw-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .kw-found {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .kw-missing {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .model-answer-box {
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .question-text { font-size: 1.15rem; }
+            .timer-display { font-size: 1.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="title-group">
+            <h1>OdontoOral Coach <span class="badge-5anno">5° ANNO • MATURITÀ</span></h1>
+            <p>Simulatore d'interrogazione orale • <strong>Modulo 4: Materiali Ceramici</strong> (esclusi diagrammi di stato)</p>
+        </div>
+        <div class="controls-bar">
+            <button id="toggleDsaBtn" class="btn-dsa" onclick="toggleDSA()">
+                👁️ Font DSA: OFF
+            </button>
+        </div>
+    </header>
+
+    <div class="card">
+        <div class="filter-row">
+            <div>
+                <label for="topicFilter" style="font-weight:700; margin-right:8px;">Argomento:</label>
+                <select id="topicFilter" onchange="filterQuestions()">
+                    <option value="ALL">Tutti gli argomenti (50 domande)</option>
+                    <option value="1. Definizione, Classificazione e Strutture">1. Definizione, Classificazione e Strutture</option>
+                    <option value="2. Silicati, Feldspati, Leucite e Allumina">2. Silicati, Feldspati, Leucite e Allumina</option>
+                    <option value="3. Ceramici Tradizionali e Lavorazione">3. Ceramici Tradizionali e Lavorazione</option>
+                    <option value="4. Vetri Inorganici, Tg e Colorazione">4. Vetri Inorganici, Tg e Colorazione</option>
+                    <option value="5. Proprietà, Fatica Statica e Tempra">5. Proprietà, Fatica Statica e Tempra</option>
+                    <option value="6. Vetroceramiche, Zirconia e Disilicato di Litio">6. Vetroceramiche, Zirconia e Disilicato di Litio</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="nextQuestion()">
+                🔄 Cambia Domanda
+            </button>
+        </div>
+
+        <div class="question-meta">
+            <span id="questionTopic" class="topic-tag">Argomento</span>
+            <span id="questionCounter" style="font-weight:700; color:var(--text-muted);">Domanda 1 di 50</span>
+        </div>
+
+        <div id="questionText" class="question-text">
+            Caricamento domanda...
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <button class="btn-outline" onclick="speakText(currentQuestion.q)">
+                🔊 Ascolta la domanda
+            </button>
+            <button class="btn-outline" onclick="stopSpeech()">
+                ⏹️ Stop audio
+            </button>
+        </div>
+
+        <div class="timers-grid">
+            <div id="prepBox" class="timer-box active-prep">
+                <div>
+                    <div class="timer-header">1. Tempo di Riflessione (30s)</div>
+                    <div id="prepTimerDisplay" class="timer-display">00:30</div>
+                </div>
+                <button id="skipPrepBtn" class="btn-secondary" onclick="startSpeakingPhase()">
+                    ▶️ Rispondo subito
+                </button>
+            </div>
+
+            <div id="speakBox" class="timer-box">
+                <div>
+                    <div class="timer-header">2. Esposizione Orale (Max 5 min)</div>
+                    <div id="speakTimerDisplay" class="timer-display">05:00</div>
+                </div>
+                <div style="font-size:0.85rem; color:var(--text-muted);">
+                    Esponi con lessico tecnico da 5° anno
+                </div>
+            </div>
+        </div>
+
+        <div class="answer-area">
+            <label for="studentAnswer">La tua risposta (trascritta dal microfono o dettata da tastiera):</label>
+            <div class="hint-box">
+                💡 <strong>Come rispondere oralmente:</strong> Premi <strong>"Avvia Microfono"</strong> qui sotto per parlare direttamente al PC/tablet, oppure tocca il campo di testo e usa il <strong>microfono della tastiera</strong> del tuo dispositivo.
+            </div>
+            <textarea id="studentAnswer" placeholder="Premi 'Avvia Microfono' e inizia a esporre la tua risposta..."></textarea>
+
+            <div class="action-row">
+                <button id="micBtn" class="btn-mic" onclick="toggleMicrophone()">
+                    🎙️ Avvia Microfono
+                </button>
+                <button class="btn-primary" onclick="evaluateAnswer()">
+                    ✅ Valuta la mia Risposta
+                </button>
+                <button class="btn-outline" onclick="clearAnswer()">
+                    🗑️ Cancella testo
+                </button>
+                <span id="micStatus" class="status-msg"></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultCard" class="card result-card">
+        <div class="score-banner">
+            <div>
+                <div style="font-size:0.9rem; font-weight:700; text-transform:uppercase; color:var(--primary);">Valutazione Simulazione Orale (5° Anno)</div>
+                <div id="gradeComment" style="font-weight:600; margin-top:4px;">Ottima esposizione!</div>
+            </div>
+            <div class="score-number" id="scoreValue">8.5 / 10</div>
+        </div>
+
+        <div class="feedback-section">
+            <h3>📊 Analisi Contenuti e Lessico Scientifico</h3>
+            <p id="feedbackDetails"></p>
+        </div>
+
+        <div class="feedback-section">
+            <h3>✅ Termini tecnici utilizzati correttamente:</h3>
+            <div id="foundKeywords" class="kw-list"></div>
+        </div>
+
+        <div class="feedback-section">
+            <h3>⚠️ Concetti o termini chiave da integrare per l'Esame di Stato:</h3>
+            <div id="missingKeywords" class="kw-list"></div>
+        </div>
+
+        <div class="feedback-section">
+            <h3>🎓 Risposta Modello (dal Modulo 4):</h3>
+            <div class="model-answer-box">
+                <p id="modelAnswerText"></p>
+                <button class="btn-outline" style="margin-top:12px;" onclick="speakText(currentQuestion.model)">
+                    🔊 Ascolta la risposta modello
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const questionsDB = [
+    // 1. Definizione, Classificazione e Strutture (1-9)
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Come si definiscono i materiali ceramici dal punto di vista chimico e meccanico?",
+        keywords: ["inorganici", "non metallici", "metallici", "semimetallici", "frattura fragile", "legami ionici", "covalenti"],
+        model: "I materiali ceramici sono materiali inorganici non metallici costituiti da composti di elementi metallici e semimetallici con non metalli (spesso ossidi), caratterizzati da legami ionici o covalenti molto forti e da frattura fragile."
+    },
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Quali sono gli elementi metallici, semimetallici e non metallici più comuni nei materiali ceramici?",
+        keywords: ["alluminio", "magnesio", "titanio", "silicio", "boro", "ossigeno", "carbonio", "azoto", "ossidi"],
+        model: "Gli elementi metallici più comuni sono Al, Mg, Be, Ti, Na, K, Ca e Fe; i semimetalli principali sono Si e B; i non metalli sono C, O e N. I composti più diffusi sono gli ossidi."
+    },
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Qual è la differenza tra materiali ceramici ordinari (tradizionali) e materiali ceramici speciali (neoceramiche)?",
+        keywords: ["silicati", "ordinari", "tradizionali", "ossidi puri", "carburi", "nitruri", "neoceramiche", "avanzate"],
+        model: "I ceramici ordinari o tradizionali hanno come materia prima principale i silicati e sono di uso comune. I ceramici speciali, detti anche neoceramiche o ceramiche avanzate, sono costituiti da ossidi puri, carburi, nitruri, boruri e siliciuri."
+    },
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Cosa si intende per materiali bioceramici e qual è il loro impiego?",
+        keywords: ["bioceramici", "protesi", "impianti", "corpo umano", "dispositivi"],
+        model: "I materiali bioceramici sono materiali ceramici destinati ad essere impiegati per la realizzazione di protesi, impianti e altri dispositivi medici da inserire nel corpo umano."
+    },
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Quali sono le tre categorie strutturali a cui fanno riferimento i materiali ceramici?",
+        keywords: ["cristallina", "struttura mista", "vetrosa", "amorfa", "microcristalline"],
+        model: "Strutturalmente i materiali ceramici si dividono in tre categorie: materiali con struttura cristallina, materiali con struttura mista (una matrice vetrosa che ingloba fasi microcristalline) e materiali con struttura vetrosa amorfa."
+    },
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Perché i materiali ceramici sono fragili e privi di deformazione plastica rispetto ai metalli?",
+        keywords: ["dislocazioni", "scorrere", "legami", "fragili", "non plastici", "porosità", "incrinature"],
+        model: "Nei materiali ceramici esistono difetti come porosità, incrinature e dislocazioni, ma a causa della natura dei legami ionici e covalenti le dislocazioni non possono scorrere sotto sollecitazione esterna; perciò il materiale non si deforma plasticamente e giunge a rottura fragile."
+    },
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Descrivi le proprietà termiche ed elettriche generali dei materiali ceramici spiegandone la causa chimica.",
+        keywords: ["covalenti", "ionici", "conducibilità", "scarsa", "dilatazione termica", "bassa", "fusione", "alte temperature"],
+        model: "A causa della prevalenza di legami covalenti e ionici molto forti, i materiali ceramici presentano scarsa conducibilità termica ed elettrica, bassa dilatazione termica ed elevate temperature di fusione."
+    },
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Come si comportano i materiali ceramici dal punto di vista meccanico nei confronti di compressione, trazione e scorrimento viscoso?",
+        keywords: ["compressione", "trazione", "scarsa", "durezza", "rigidità", "resilienza", "scorrimento viscoso", "vetrosi"],
+        model: "Hanno elevata durezza, rigidità e alta resistenza a compressione, ma scarsa resistenza a trazione e scarsa resilienza a causa della concentrazione delle tensioni su cricche e fessure. Lo scorrimento viscoso è possibile nei vetrosi e misti, mentre è quasi assente nei cristallini."
+    },
+    {
+        topic: "1. Definizione, Classificazione e Strutture",
+        q: "Quali proprietà ottiche e chimiche caratterizzano i materiali ceramici?",
+        keywords: ["chimicamente stabili", "colorare", "opachi", "traslucidi", "trasparenti"],
+        model: "Dal punto di vista chimico sono molto stabili. Dal punto di vista ottico possono essere colorati e possono presentarsi opachi, traslucidi o trasparenti a seconda della loro microstruttura."
+    },
+
+    // 2. Silicati, Feldspati, Leucite e Allumina (10-17)
+    {
+        topic: "2. Silicati, Feldspati, Leucite e Allumina",
+        q: "Qual è l'unità strutturale fondamentale dei silicati e come si origina da essa la silice?",
+        keywords: ["tetraedro", "SiO4", "silicio", "ossigeno", "quattro", "silice"],
+        model: "L'unità strutturale dei silicati è il tetraedro SiO4, con un atomo di silicio al centro legato a quattro atomi di ossigeno. Quando ciascun tetraedro mette in comune tutti e quattro gli atomi di ossigeno con altri quattro tetraedri si ottiene la silice (SiO2)."
+    },
+    {
+        topic: "2. Silicati, Feldspati, Leucite e Allumina",
+        q: "Quali sono le tre forme cristalline principali della silice citate nel modulo?",
+        keywords: ["quarzo", "tridimite", "cristobalite", "alfa", "beta"],
+        model: "Le tre forme allotropiche della silice sono quarzo, tridimite e cristobalite, ciascuna esistente nelle forme alfa e beta soggette a inversioni termiche."
+    },
+    {
+        topic: "2. Silicati, Feldspati, Leucite e Allumina",
+        q: "Cosa sono i feldspati dal punto di vista chimico e che funzione svolgono durante la cottura della ceramica?",
+        keywords: ["allumino-silicati", "potassio", "sodio", "calcio", "fondenti", "fase liquida", "vetrifica"],
+        model: "I feldspati sono allumino-silicati di potassio (ortoclasio), sodio (albite) e calcio (anortite). Avendo bassa temperatura di fusione, fungono da fondenti: durante la cottura formano una fase liquida che nel raffreddamento vetrifica."
+    },
+    {
+        topic: "2. Silicati, Feldspati, Leucite e Allumina",
+        q: "Cos'è la leucite e perché è così importante nelle ceramiche per metallo-ceramica e nelle vetroceramiche?",
+        keywords: ["feldspatoide", "potassio", "alluminio", "dilatazione termica", "alto coefficiente", "metallo ceramica", "resistenza"],
+        model: "La leucite è un feldspatoide (metasilicato di potassio e alluminio, KAlSi2O6) caratterizzato da un alto coefficiente di dilatazione termica (20-27 x 10^-6 K^-1). La formazione di cristalli di leucite nel vetro aumenta la resistenza meccanica e permette di adattare la dilatazione della ceramica a quella della sottostruttura metallica."
+    },
+    {
+        topic: "2. Silicati, Feldspati, Leucite e Allumina",
+        q: "Cos'è l'allumina, in quali forme minerali si trova e quali sono le sue proprietà principali in odontoiatria?",
+        keywords: ["ossido di alluminio", "Al2O3", "corindone", "bauxite", "rigidità", "bioinerte", "stabile", "densità"],
+        model: "L'allumina è l'ossido di alluminio (Al2O3). Nella forma anidra è il corindone (smeriglio, rubino, zaffiro), mentre idratata è la bauxite. Ha elevata rigidità, resistenza alle alte temperature, bassa densità (4 g/ml), ottima stabilità chimica ed è bioinerte."
+    },
+    {
+        topic: "2. Silicati, Feldspati, Leucite e Allumina",
+        q: "Cosa sono gli spinelli dal punto di vista chimico e strutturale?",
+        keywords: ["ossidi doppi", "cubica", "magnesio", "alluminio", "colorazioni", "cromo", "ferro"],
+        model: "Gli spinelli sono ossidi doppi di metalli bi- e trivalenti con struttura cristallina cubica e formula generica XY2O4. Lo spinello puro (MgAl2O4) è incolore ma assume diverse colorazioni se sono presenti ioni come cromo o ferro."
+    },
+
+    // 3. Ceramici Tradizionali e Lavorazione (16-21)
+    {
+        topic: "3. Ceramici Tradizionali e Lavorazione",
+        q: "Qual è la differenza strutturale tra ceramici tradizionali a pasta porosa e a pasta compatta?",
+        keywords: ["pasta porosa", "porosità comunicanti", "permeabile", "pasta compatta", "fase vetrosa", "impermeabili", "porcellana"],
+        model: "I ceramici a pasta porosa (laterizi, terracotte) hanno porosità comunicanti che li rendono permeabili a liquidi e gas. Quelli a pasta compatta (gres, porcellana) hanno particelle cristalline immerse in una fase vetrosa che isola le porosità, rendendo il materiale impermeabile."
+    },
+    {
+        topic: "3. Ceramici Tradizionali e Lavorazione",
+        q: "Qual è la composizione classica della porcellana e quale ruolo svolgono le argille (caolinite) nell'impasto?",
+        keywords: ["50%", "caolino", "25%", "quarzo", "feldspato", "caolinite", "lamellari", "acqua", "plasticità"],
+        model: "La porcellana è composta dal 50% di caolino, 25% di quarzo e 25% di feldspato. Le argille come la caolinite hanno cristalli lamellari con cariche negative che interagiscono con l'acqua formando una sospensione stabile dotata di elevata plasticità."
+    },
+    {
+        topic: "3. Ceramici Tradizionali e Lavorazione",
+        q: "Descrivi i tre stadi di lavorazione dei materiali ceramici tradizionali.",
+        keywords: ["formatura", "essiccamento", "cottura", "contrazione", "sinterizzazione", "porosità"],
+        model: "I tre stadi sono: 1) Formatura (miscelazione con acqua e modellazione); 2) Essiccamento negli essiccatoi per rimuovere l'acqua con prima contrazione di volume; 3) Cottura in forno, dove avviene la sinterizzazione e la formazione di fase vetrosa con diminuzione delle porosità e ulteriore contrazione."
+    },
+    {
+        topic: "3. Ceramici Tradizionali e Lavorazione",
+        q: "Che differenza c'è tra smalti e vetrine nei rivestimenti ceramici?",
+        keywords: ["smalti", "opachi", "vetrine", "trasparenti", "rammolliscono", "temperature più basse"],
+        model: "Gli smalti sono rivestimenti ceramici opachi, mentre le vetrine sono rivestimenti trasparenti. Entrambi sono vetri che rammolliscono a temperature inferiori rispetto alla cottura del supporto e possono essere colorati con ossidi."
+    },
+
+    // 4. Vetri Inorganici, Tg e Colorazione (20-31)
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Come si definisce lo stato vetroso e cos'è una sostanza vetrogena?",
+        keywords: ["solido amorfo", "disordinata", "liquido", "raffreddamento", "non cristallizzato", "vetrogena", "silice"],
+        model: "Il vetro è un solido amorfo (con disposizione disordinata delle particelle) ottenuto dall'irrigidimento progressivo di un liquido che durante il raffreddamento non si è cristallizzato. Le sostanze vetrogene, come la silice, sono ossidi formatori del reticolo vetroso."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Spiega come si forma il vetro di silice partendo dalla fusione della cristobalite beta.",
+        keywords: ["1713", "cristobalite", "tetraedri", "viscoso", "raffreddamento", "reticolo cristallino", "amorfo"],
+        model: "La cristobalite beta fonde a 1713°C distruggendo il reticolo cristallino. Poiché il liquido silicatico è molto viscoso, durante il raffreddamento i tetraedri scorrono lentamente e non riescono a riordinarsi in un cristallo, mantenendo a temperatura ambiente una struttura disordinata amorfa."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Che cos'è la devetrificazione e perché può avvenire nel vetro di silice?",
+        keywords: ["metastabile", "cristallino", "riscaldamenti", "vetroceramiche", "cristallizzazione controllata"],
+        model: "La silice amorfa è uno stato metastabile: dopo prolungati riscaldamenti può tendere a ripristinare parzialmente o totalmente la struttura cristallina. Questo fenomeno è detto devetrificazione e viene sfruttato intenzionalmente per produrre le vetroceramiche."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Che funzione hanno i modificatori del reticolo vetroso (fondenti) e quali effetti collaterali comportano se usati in eccesso?",
+        keywords: ["Na2O", "K2O", "interrompe", "viscosità", "lavorabilità", "1000-1200", "dilatazione termica", "stabilità chimica"],
+        model: "I modificatori (come Na2O, K2O, CaO) interrompono la continuità dei legami Si-O-Si, abbassando la viscosità e la temperatura di lavorabilità da 1600-1800°C a 1000-1200°C. Tuttavia aumentano la dilatazione termica e, se in eccesso, riducono la stabilità chimica e la resistenza all'acqua."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Cos'è la Temperatura di transizione vetrosa (Tg) e come cambia il comportamento del vetro sopra e sotto di essa?",
+        keywords: ["Tg", "liquido sotto-raffreddato", "scorrimento plastico", "elastico", "tensioni interne", "1150"],
+        model: "La Tg (circa 1150°C per la silice pura) separa due comportamenti: sopra la Tg il vetro è un liquido sotto-raffreddato ad alta viscosità soggetto a scorrimento plastico e privo di tensioni interne; sotto la Tg è un solido elastico vero e proprio che può mantenere tensioni interne."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Quali sono i tre meccanismi principali per ottenere la colorazione di un vetro inorganico?",
+        keywords: ["colorazione ionica", "colorazione colloidale", "dispersioni cristalline"],
+        model: "I tre metodi per colorare un vetro sono: la colorazione ionica (mediante ioni di metalli di transizione o terre rare), la colorazione colloidale (particelle metalliche nanometriche disperse) e la colorazione tramite dispersioni cristalline."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Come funziona la colorazione ionica del vetro e quali ioni vengono impiegati?",
+        keywords: ["assorbimento selettivo", "luce", "elementi di transizione", "terre rare", "orbitali", "cromo", "cobalto", "rame", "ferro"],
+        model: "Nella colorazione ionica si usano ioni di elementi di transizione o terre rare con orbitali incompleti (come Cr, Co, Cu, Fe, Ni). I loro elettroni assorbono selettivamente determinate lunghezze d'onda della luce visibile, lasciando passare la radiazione complementare colorata."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Spiega la colorazione colloidale e il difetto di ingiallimento dovuto all'argento nelle ceramiche.",
+        keywords: ["particelle colloidali", "trasparenza", "oro", "argento", "rame", "diametro", "giallo bruno"],
+        model: "La colorazione colloidale sfrutta particelle metalliche così piccole (Au, Ag, Cu) da non annullare la trasparenza: l'oro cambia colore dal rosa al rosso al blu in base al diametro delle particelle. L'argento può diffondere come ione nella ceramica e precipitare allo stato colloidale causando un'alterazione giallo-bruna."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Come si ottengono i vetri opachi e quali sostanze vengono utilizzate a questo scopo?",
+        keywords: ["opachi", "dispersione", "lucentezza", "diossido di titanio", "zirconio", "fluoruro di calcio", "bollicine"],
+        model: "L'opacità si ottiene disperdendo nel vetro fasi che diffondono la luce (sostanze insolubili, microcristalli nucleati o microbollicine di gas). Si usano principalmente microcristalli di diossido di titanio (TiO2), ossido di zirconio (ZrO2) e fluoruro di calcio (CaF2)."
+    },
+    {
+        topic: "4. Vetri Inorganici, Tg e Colorazione",
+        q: "Cosa sono i vetri idrotermici e qual è la loro caratteristica chimica e termica peculiare?",
+        keywords: ["idrotermici", "gruppi OH", "ossidrile", "silicio", "Tg", "450", "lavorabilità", "resistenza all'acqua"],
+        model: "I vetri idrotermici sono vetri con un intervallo di lavorabilità molto basso che contengono gruppi ossidrilici (-OH) legati al silicio. La presenza dei gruppi OH abbassa notevolmente la Tg fino a circa 450°C senza compromettere la resistenza all'acqua."
+    },
+
+    // 5. Proprietà, Fatica Statica e Tempra (30-39)
+    {
+        topic: "5. Proprietà, Fatica Statica e Tempra",
+        q: "Qual è l'unico acido in grado di intaccare chimicamente i vetri silicatici e quale applicazione ha in odontotecnica?",
+        keywords: ["acido fluoridrico", "HF", "stabilità chimica", "mordenzatura"],
+        model: "I vetri hanno un'ottima stabilità chimica e vengono intaccati esclusivamente dall'acido fluoridrico (HF), utilizzato anche per trattare/mordenzare le superfici vetrose."
+    },
+    {
+        topic: "5. Proprietà, Fatica Statica e Tempra",
+        q: "Cosa sono le fessure di Griffith e come influenzano la resistenza meccanica del vetro?",
+        keywords: ["Griffith", "0,2", "10 micron", "concentrazione di tensione", "rottura", "trazione"],
+        model: "Le fessure di Griffith sono microfessure superficiali larghe da 0,2 a 10 micron che agiscono come punti di altissima concentrazione delle tensioni. Esse provocano l'innesco della frattura fragile, rendendo il vetro molto debole soprattutto a trazione."
+    },
+    {
+        topic: "5. Proprietà, Fatica Statica e Tempra",
+        q: "Spiega il fenomeno della fatica statica nelle ceramiche e nei vetri in ambiente orale.",
+        keywords: ["fatica statica", "umidità", "corrosione sotto tensione", "Griffith", "rottura differita", "SiOH", "acqua"],
+        model: "La fatica statica è una rottura differita nel tempo che avviene sotto carichi inferiori a quello di rottura a causa dell'umidità. Le molecole d'acqua reagiscono con i legami silossanici (-Si-O-Si- + H2O -> 2 SiOH) sul fondo delle fessure di Griffith, approfondendole fino alla rottura improvvisa della protesi."
+    },
+    {
+        topic: "5. Proprietà, Fatica Statica e Tempra",
+        q: "Come funziona la tempra termica per migliorare la resistenza meccanica di un vetro?",
+        keywords: ["tempra termica", "raffreddamento rapido", "superficie", "contrazione", "compressione superficiale"],
+        model: "Nella tempra termica il vetro viene portato sopra la Tg e raffreddato rapidamente: la superficie solidifica per prima, mentre l'interno, raffreddandosi dopo e contraendosi, mette lo strato superficiale in uno stato di compressione che ostacola l'apertura delle fessure."
+    },
+    {
+        topic: "5. Proprietà, Fatica Statica e Tempra",
+        q: "In cosa consiste la tempra chimica dei vetri?",
+        keywords: ["tempra chimica", "scambio ionico", "sostituire", "ioni più grossi", "potassio", "sodio", "compressione"],
+        model: "La tempra chimica consiste nello scambio ionico superficiale: gli ioni sodio (Na+) presenti nello strato esterno del vetro vengono sostituiti con ioni più voluminosi (come il potassio, K+), generando una compressione superficiale che rinforza il vetro."
+    },
+    {
+        topic: "5. Proprietà, Fatica Statica e Tempra",
+        q: "Quali sono gli altri due metodi oltre alla tempra termica e chimica per migliorare le proprietà meccaniche dei vetri?",
+        keywords: ["coefficienti di dilatazione", "strati", "compressione", "composito", "allumina", "ostacolo", "Griffith"],
+        model: "Si possono sovrapporre strati con diversi coefficienti di dilatazione termica (quello interno con coefficiente maggiore si contrae di più e comprime l'esterno) oppure creare un composito disperdendo cristalli di allumina che bloccano la propagazione delle fessure di Griffith."
+    },
+
+    // 6. Vetroceramiche, Zirconia e Disilicato di Litio (36-50)
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Cosa sono le vetroceramiche e qual è la loro struttura?",
+        keywords: ["vetroceramiche", "cristalli", "trattamento termico", "devetrificazione controllata", "fase vetrosa"],
+        model: "Le vetroceramiche sono materiali essenzialmente policristallini formati da piccolissimi cristalli densamente impaccati e legati da una residua fase vetrosa, ottenuti tramite devetrificazione controllata di un vetro."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Descrivi le due fasi termiche e il ruolo degli agenti nucleanti nella produzione delle vetroceramiche.",
+        keywords: ["agenti nucleanti", "ossido di titanio", "nucleazione", "germi", "accrescimento", "due", "trattamento termico"],
+        model: "Si aggiungono agenti nucleanti (es. ossido di titanio) e si esegue un doppio trattamento termico: una prima permanenza a temperatura moderata per formare moltissimi germi di cristallizzazione (nucleazione) e una seconda permanenza a temperatura più alta per l'accrescimento dei cristalli."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Che cos'è la zirconia (ZrO2) dal punto di vista strutturale e perché è definita polimorfa?",
+        keywords: ["policristallina", "monofasica", "priva di fasi vetrose", "polimorfa", "monoclina", "tetragonale"],
+        model: "La zirconia (ZrO2) è una ceramica speciale policristallina monofasica priva di fase vetrosa. È polimorfa perché cambia reticolo cristallino con la temperatura, passando dalla forma monoclina a quella tetragonale."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Spiega il meccanismo di rafforzamento per trasformazione della zirconia.",
+        keywords: ["rafforzamento per trasformazione", "espansione", "tetragonale", "monoclina", "chiusura", "cricche", "fessure"],
+        model: "Quando una cricca tenta di propagarsi nella zirconia, lo stress induce la trasformazione locale dei cristalli dalla fase tetragonale a quella monoclina. Questa trasformazione comporta un'espansione di volume che comprime e chiude l'apice della fessura, bloccandone la propagazione."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Qual è la funzione dell'ossido di ittrio (Y2O3) e dell'allumina (Al2O3) nella zirconia odontoiatrica?",
+        keywords: ["ossido di ittrio", "Y2O3", "stabilizzare", "tetragonale", "6%", "allumina", "0,25%"],
+        model: "L'ossido di ittrio (Y2O3) abbassa la temperatura di transizione stabilizzando la fase tetragonale a temperatura ambiente (parzialmente stabilizzata se < 6%, completamente se > 6%). L'allumina allo 0,25% viene aggiunta per prevenire la dispersione dell'ossido di ittrio."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Come si presenta commercialmente il disilicato di litio e quali tecniche di lavorazione permette?",
+        keywords: ["vetroceramica", "blocchetti", "cilindretti", "pressofusione", "CAD-CAM", "fresatura", "traslucenza"],
+        model: "Il disilicato di litio è una vetroceramica fornita in cilindretti per la tecnica di pressofusione e in blocchetti per la fresatura CAD-CAM, disponibili in diversi gradi di opacità e traslucenza."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Perché nella lavorazione CAD-CAM il disilicato di litio viene fresato in una fase intermedia e cosa succede dopo?",
+        keywords: ["metasilicato", "precristallizzato", "morbido", "fresabile", "cottura di cristallizzazione", "disilicato"],
+        model: "I blocchetti CAD-CAM si trovano inizialmente nella fase di metasilicato precristallizzato, più tenero e facilmente fresabile senza usurare le frese. Dopo la fresatura, una cottura di cristallizzazione lo trasforma nella fase definitiva di disilicato di litio ad alta resistenza."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Qual è il valore di resistenza a flessione del disilicato di litio e qual è lo spessore minimo per le faccette (thin veneers)?",
+        keywords: ["350", "400 MPa", "flessione", "0,3 mm", "faccette", "HT", "alta traslucenza"],
+        model: "Il disilicato di litio raggiunge una resistenza a flessione di 350-400 MPa. I grezzi ad alta traslucenza (HT) consentono di realizzare faccette estetiche (thin veneers) con spessori minimi fino a 0,3 mm."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Elenca le principali indicazioni cliniche del disilicato di litio per ponti e corone.",
+        keywords: ["faccette", "corone parziali", "corone", "ponti di 3 elementi", "anteriori", "premolari", "secondo premolare"],
+        model: "Il disilicato di litio è indicato per faccette sottili, corone parziali, corone singole nei settori anteriori e posteriori, e ponti di massimo 3 elementi nei settori anteriori e premolari (fino al secondo premolare come pilastro distale)."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Elenca almeno cinque controindicazioni cliniche del disilicato di litio.",
+        keywords: ["molari", "4 elementi", "bruxismo", "bandiera", "Maryland", "inlay", "subgengivali"],
+        model: "Il disilicato di litio è controindicato per: ponti per la sostituzione del primo molare, ponti di 4 o più elementi, ponti su intarsi (inlay), ponti con elementi a bandiera, ponti Maryland, pazienti con bruxismo e preparazioni subgengivali molto profonde."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Che cos'è un ponte Maryland (Maryland Bridge) e perché non può essere realizzato in disilicato di litio?",
+        keywords: ["ponte incollato", "alette", "faccia interna", "adiacenti", "non modificare", "controindicato", "disilicato"],
+        model: "Il Maryland Bridge è un ponte adesivo costituito da un elemento intermedio prolungato lateralmente da due alette che vengono incollate sulla superficie linguale/palatale dei denti adiacenti senza limarli. È controindicato in disilicato di litio perché le alette sottili subirebbero eccessive sollecitazioni flessionali e di taglio."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Confronta brevemente zirconia e disilicato di litio in termini di microstruttura e resistenza meccanica.",
+        keywords: ["zirconia", "policristallina", "senza fase vetrosa", "disilicato", "vetroceramica", "traslucenza", "350-400"],
+        model: "La zirconia è una ceramica policristallina pura priva di fase vetrosa, dotata di altissima tenacità grazie al rafforzamento per trasformazione, ideale per ponti estesi e molari. Il disilicato di litio è una vetroceramica (con fase vetrosa + cristalli) con resistenza a flessione di 350-400 MPa ma superiore traslucenza ed estetica."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Perché una ceramica feldspatica stratificata su metallo richiede un rigoroso controllo del coefficiente di dilatazione termica?",
+        keywords: ["dilatazione termica", "leucite", "raffreddamento", "tensioni", "distacco", "frattura"],
+        model: "Durante il raffreddamento in forno, metallo e ceramica devono contrarsi in modo compatibile (leggermente maggiore il metallo per mettere la ceramica in compressione). L'aggiunta di cristalli di leucite alza la dilatazione della ceramica evitando tensioni di trazione e il distacco o la frattura del rivestimento."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "In che modo l'umidità del cavo orale e una superficie ceramica non lucidata possono portare al fallimento a lungo termine di una corona?",
+        keywords: ["Griffith", "fatica statica", "umidità", "lucidatura", "cricche", "propagazione"],
+        model: "Una superficie ruvida o non lucidata presenta microfessure di Griffith più profonde. In presenza dell'umidità salivare si innesca la fatica statica (corrosione sotto tensione dei legami Si-O-Si), che fa propagare lentamente la cricca fino alla rottura improvvisa della corona."
+    },
+    {
+        topic: "6. Vetroceramiche, Zirconia e Disilicato di Litio",
+        q: "Riassumi l'evoluzione dai ceramici tradizionali alla porcellana dentale fino alle moderne ceramiche integrali.",
+        keywords: ["caolino", "quarzo", "feldspato", "leucite", "vetroceramiche", "disilicato", "zirconia"],
+        model: "Dalla porcellana classica (50% caolino, 25% quarzo, 25% feldspato) si è passati in odontotecnica all'eliminazione del caolino privilegiando i feldspati rinforzati con leucite, fino alle moderne vetroceramiche (disilicato di litio) e alle ceramiche policristalline prive di vetro (zirconia) lavorabili in CAD-CAM."
+    }
+];
+
+let filteredQuestions = [...questionsDB];
+let currentIndex = 0;
+let currentQuestion = filteredQuestions[0];
+
+let prepSeconds = 30;
+let speakSeconds = 300;
+let timerInterval = null;
+let phase = "PREP"; // PREP | SPEAK | DONE
+
+let recognition = null;
+let isRecording = false;
+let finalTranscript = "";
+
+// Init Speech Recognition
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'it-IT';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+                finalTranscript += event.results[i][0].transcript + ' ';
+            } else {
+                interim += event.results[i][0].transcript;
+            }
+        }
+        const textarea = document.getElementById('studentAnswer');
+        textarea.value = finalTranscript + interim;
+    };
+
+    recognition.onerror = (event) => {
+        document.getElementById('micStatus').textContent = "⚠️ Errore microfono (" + event.error + "). Puoi usare il microfono della tastiera!";
+        stopMicrophone();
+    };
+
+    recognition.onend = () => {
+        if (isRecording) {
+            try { recognition.start(); } catch(e) {}
+        }
+    };
+} else {
+    document.getElementById('micBtn').disabled = true;
+    document.getElementById('micStatus').textContent = "Usa il microfono della tastiera nel riquadro di testo.";
+}
+
+function toggleDSA() {
+    document.body.classList.toggle('dsa-mode');
+    const btn = document.getElementById('toggleDsaBtn');
+    const active = document.body.classList.contains('dsa-mode');
+    btn.classList.toggle('active', active);
+    btn.textContent = active ? "👁️ Font DSA: ON" : "👁️ Font DSA: OFF";
+}
+
+function speakText(text) {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'it-IT';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+    }
+}
+
+function stopSpeech() {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+}
+
+function formatTime(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = (sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+function startTimers() {
+    clearInterval(timerInterval);
+    prepSeconds = 30;
+    speakSeconds = 300;
+    phase = "PREP";
+
+    document.getElementById('prepBox').classList.add('active-prep');
+    document.getElementById('speakBox').classList.remove('active-speak');
+    document.getElementById('skipPrepBtn').disabled = false;
+    document.getElementById('prepTimerDisplay').textContent = formatTime(prepSeconds);
+    document.getElementById('speakTimerDisplay').textContent = formatTime(speakSeconds);
+
+    timerInterval = setInterval(() => {
+        if (phase === "PREP") {
+            prepSeconds--;
+            document.getElementById('prepTimerDisplay').textContent = formatTime(prepSeconds);
+            if (prepSeconds <= 0) {
+                startSpeakingPhase();
+            }
+        } else if (phase === "SPEAK") {
+            speakSeconds--;
+            document.getElementById('speakTimerDisplay').textContent = formatTime(speakSeconds);
+            if (speakSeconds <= 0) {
+                clearInterval(timerInterval);
+                phase = "DONE";
+                stopMicrophone();
+                evaluateAnswer();
+            }
+        }
+    }, 1000);
+}
+
+function startSpeakingPhase() {
+    phase = "SPEAK";
+    document.getElementById('prepBox').classList.remove('active-prep');
+    document.getElementById('speakBox').classList.add('active-speak');
+    document.getElementById('skipPrepBtn').disabled = true;
+}
+
+function loadQuestion(index) {
+    stopSpeech();
+    stopMicrophone();
+    currentIndex = index;
+    currentQuestion = filteredQuestions[currentIndex];
+
+    document.getElementById('questionTopic').textContent = currentQuestion.topic;
+    document.getElementById('questionCounter').textContent = `Domanda ${currentIndex + 1} di ${filteredQuestions.length}`;
+    document.getElementById('questionText').textContent = currentQuestion.q;
+
+    clearAnswer();
+    document.getElementById('resultCard').classList.remove('visible');
+    startTimers();
+}
+
+function filterQuestions() {
+    const selected = document.getElementById('topicFilter').value;
+    if (selected === "ALL") {
+        filteredQuestions = [...questionsDB];
+    } else {
+        filteredQuestions = questionsDB.filter(item => item.topic === selected);
+    }
+    loadQuestion(0);
+}
+
+function nextQuestion() {
+    let nextIdx = (currentIndex + 1) % filteredQuestions.length;
+    loadQuestion(nextIdx);
+}
+
+function toggleMicrophone() {
+    if (!recognition) return;
+    if (isRecording) {
+        stopMicrophone();
+    } else {
+        if (phase === "PREP") startSpeakingPhase();
+        finalTranscript = document.getElementById('studentAnswer').value;
+        if (finalTranscript && !finalTranscript.endsWith(' ')) finalTranscript += ' ';
+        isRecording = true;
+        try {
+            recognition.start();
+            const btn = document.getElementById('micBtn');
+            btn.classList.add('recording');
+            btn.textContent = "⏹️ Ferma Microfono";
+            document.getElementById('micStatus').textContent = "🔴 Ascolto in corso... Parla pure!";
+        } catch(e) {}
+    }
+}
+
+function stopMicrophone() {
+    isRecording = false;
+    if (recognition) {
+        try { recognition.stop(); } catch(e) {}
+    }
+    const btn = document.getElementById('micBtn');
+    btn.classList.remove('recording');
+    btn.textContent = "🎙️ Avvia Microfono";
+    document.getElementById('micStatus').textContent = "";
+}
+
+function clearAnswer() {
+    finalTranscript = "";
+    document.getElementById('studentAnswer').value = "";
+}
+
+function evaluateAnswer() {
+    stopMicrophone();
+    clearInterval(timerInterval);
+
+    const rawText = document.getElementById('studentAnswer').value.trim();
+    if (!rawText) {
+        alert("Inserisci o pronuncia prima una risposta per ricevere la valutazione!");
+        return;
+    }
+
+    const lowerText = rawText.toLowerCase();
+    const keywords = currentQuestion.keywords;
+    let found = [];
+    let missing = [];
+
+    keywords.forEach(kw => {
+        const cleanKw = kw.toLowerCase();
+        // Check root match for slightly inflected Italian words
+        const root = cleanKw.length > 5 ? cleanKw.slice(0, -1) : cleanKw;
+        if (lowerText.includes(cleanKw) || lowerText.includes(root)) {
+            found.push(kw);
+        } else {
+            missing.push(kw);
+        }
+    });
+
+    // 5th-year strict scoring: 75% scientific terminology & concepts + 25% articulation depth
+    const kwRatio = found.length / keywords.length;
+    const wordCount = rawText.split(/\s+/).filter(w => w.length > 1).length;
+    const lengthBonus = Math.min(1, wordCount / 22);
+
+    let score = 3.0 + (kwRatio * 5.5) + (lengthBonus * 1.5);
+    if (found.length === 0) score = Math.min(4.0, 2.5 + lengthBonus);
+    score = Math.min(10, Math.max(2, Math.round(score * 2) / 2));
+
+    document.getElementById('scoreValue').textContent = `${score.toFixed(1)} / 10`;
+
+    let comment = "";
+    let details = "";
+    if (score >= 8.5) {
+        comment = "Eccellente! Padronanza lessicale da Esame di Stato.";
+        details = `Hai centrato ${found.length} concetti chiave su ${keywords.length} con un'esposizione ben articolata (${wordCount} parole) e terminologia scientifica appropriata al 5° anno.`;
+    } else if (score >= 6.5) {
+        comment = "Buona esposizione, ma puoi perfezionare alcuni termini tecnici.";
+        details = `Hai individuato ${found.length} concetti chiave su ${keywords.length}. Per puntare all'eccellenza all'esame orale, integra i termini mancanti evidenziati in rosso.`;
+    } else if (score >= 5.0) {
+        comment = "Esposizione essenziale: manca precisione terminologica.";
+        details = `Hai colto solo ${found.length} parole chiave su ${keywords.length}. Al 5° anno è fondamentale usare il lessico chimico-tecnico specifico del modulo.`;
+    } else {
+        comment = "Risposta insufficiente o fuori traccia.";
+        details = `Hai inserito ${found.length} concetti chiave su ${keywords.length}. Riascolta la risposta modello qui sotto e riprova la domanda.`;
+    }
+
+    document.getElementById('gradeComment').textContent = comment;
+    document.getElementById('feedbackDetails').textContent = details;
+
+    const foundDiv = document.getElementById('foundKeywords');
+    foundDiv.innerHTML = found.length
+        ? found.map(k => `<span class="kw-badge kw-found">✓ ${k}</span>`).join('')
+        : `<span style="color:var(--text-muted); font-size:0.9rem;">Nessun termine chiave rilevato.</span>`;
+
+    const missingDiv = document.getElementById('missingKeywords');
+    missingDiv.innerHTML = missing.length
+        ? missing.map(k => `<span class="kw-badge kw-missing">+ ${k}</span>`).join('')
+        : `<span class="kw-badge kw-found">Nessuno! Hai usato tutti i termini chiave.</span>`;
+
+    document.getElementById('modelAnswerText').textContent = currentQuestion.model;
+    document.getElementById('resultCard').classList.add('visible');
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Start with a random question on load
+window.onload = () => {
+    const randomStart = Math.floor(Math.random() * questionsDB.length);
+    loadQuestion(randomStart);
+};
+</script>
+</body>
+</html>

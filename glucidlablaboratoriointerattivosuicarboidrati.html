@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlucidLab 2.0 — Laboratorio Interattivo sui Carboidrati</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-soft { animation: pulseSoft 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.8); opacity: 0.8; }
+      100% { transform: translateY(-48px) scale(1.2); opacity: 0; }
+    }
+    .bubble { animation: bubbleRise 1.6s infinite ease-in; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.28s ease-out forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .drop-active { border-color: #2563eb !important; background-color: #eff6ff !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Toast di notifica (sostituisce alert()) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-2.5 fade-in">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMsg">Operazione completata</span>
+  </div>
+
+  <!-- Modal Conferma Personalizzato (sostituisce confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-5 space-y-4 fade-in">
+      <h3 class="text-base font-extrabold text-slate-900" id="confirmTitle">Conferma azione</h3>
+      <p class="text-xs sm:text-sm text-slate-600" id="confirmText">Sei sicuro di voler procedere?</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Annulla</button>
+        <button onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- HEADER PERSISTENTE & NAVIGAZIONE A 6 SCHEDE               -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"></polygon>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none">
+              Glucid<span class="text-blue-600">Lab</span> <span class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 align-middle">2.0</span>
+            </h1>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">Laboratorio Interattivo sui Carboidrati • 100% Offline-Ready per LIM</p>
+          </div>
+        </div>
+
+        <!-- Toggle Modalità Docente -->
+        <div class="flex items-center gap-2">
+          <label for="teacherToggle" class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 transition">
+            <span class="text-xs font-semibold text-slate-700">Modalità Docente</span>
+            <div class="relative">
+              <input type="checkbox" id="teacherToggle" class="sr-only peer" />
+              <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:bg-amber-500 transition-colors"></div>
+              <div class="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Barra di Navigazione a 6 Schede -->
+      <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5 pt-0.5" aria-label="Moduli didattici">
+        <button data-tab="mod1" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm">
+          <span>1. Esplora & Classifica</span>
+        </button>
+        <button data-tab="mod2" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span>2. Strutture 2D & Ciclizzazione</span>
+        </button>
+        <button data-tab="mod3" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span>3. Disaccaridi & Polimeri</span>
+        </button>
+        <button data-tab="mod4" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span>4. Studio 3D & Tavole HD (LIM)</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded-md bg-emerald-100 text-emerald-800">3D</span>
+        </button>
+        <button data-tab="mod5" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span>5. Banco di Laboratorio</span>
+        </button>
+        <button data-tab="mod6" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span>6. Verifica & Sfida</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- CONTENITORE PRINCIPALE DEI 6 MODULI                       -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- MODULO 1: ESPLORA & CLASSIFICA                            -->
+    <!-- ========================================================= -->
+    <section id="mod1" class="tab-panel space-y-6 fade-in">
+      <div class="teacher-note hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900">
+        <div class="font-bold flex items-center gap-2 mb-1">
+          <span>🎓 Note Docente — Modulo 1 (Tempo consigliato: 20 min)</span>
+        </div>
+        <p class="text-xs sm:text-sm leading-relaxed">
+          <strong>Obiettivo:</strong> Consolidare la formula generale C<sub>n</sub>(H<sub>2</sub>O)<sub>m</sub> e distinguere i criteri di classificazione (gruppo funzionale, numero di carboni, complessità).
+          <strong>Errore tipico:</strong> Gli studenti confondono spesso il <em>fruttosio</em> (chetoesoso) con un pentoso perché forma un anello a 5 atomi (furanosico). Usa il pulsante <strong>Esplora in Studio 3D</strong> dalla scheda dettaglio per mostrare subito la molecola ruotabile alla LIM.
+        </p>
+      </div>
+
+      <!-- Mappa Interattiva di Classificazione -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Mappa di Classificazione dei Carboidrati</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Composti organici ternari (C, H, O) con formula generale <span class="font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">C<sub>n</sub>(H<sub>2</sub>O)<sub>m</sub></span> (poliidrossialdeidi o poliidrossichetoni).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterMolecules('tutti', this)" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white transition">Tutti (10)</button>
+            <button onclick="filterMolecules('Monosaccaride', this)" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Monosaccaridi</button>
+            <button onclick="filterMolecules('Disaccaride', this)" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Disaccaridi</button>
+            <button onclick="filterMolecules('Polisaccaride', this)" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Polisaccaridi</button>
+          </div>
+        </div>
+
+        <!-- 3 Criteri sintetici -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+          <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">1. Gruppo Funzionale</div>
+            <p class="text-xs text-slate-700"><strong>Aldosi:</strong> gruppo aldeidico (-CHO) in C1 (es. Glucosio, Ribosio).<br/><strong>Chetosi:</strong> gruppo chetonico (&gt;C=O) in C2 (es. Fruttosio).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">2. Numero di Atomi di Carbonio</div>
+            <p class="text-xs text-slate-700"><strong>Triosi</strong> (3 C: gliceraldeide), <strong>Pentosi</strong> (5 C: ribosio, desossiribosio), <strong>Esosi</strong> (6 C: glucosio, fruttosio, galattosio).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">3. Complessità Strutturale</div>
+            <p class="text-xs text-slate-700"><strong>Monosaccaridi</strong> (1 unità), <strong>Oligosaccaridi / Disaccaridi</strong> (2–10 unità), <strong>Polisaccaridi</strong> (&gt;10 unità, fino a migliaia).</p>
+          </div>
+        </div>
+
+        <!-- Griglia Molecole + Pannello Dettaglio -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div id="moleculeGrid" class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 content-start"></div>
+          <div id="moleculeDetail" class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between"></div>
+        </div>
+      </div>
+
+      <!-- Banner Compatto di Accesso allo Studio 3D & Tavole HD -->
+      <div class="bg-gradient-to-r from-blue-600 via-blue-700 to-emerald-600 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold">
+            <span>🧬 100% Offline-Ready • Zero Errori API</span>
+          </div>
+          <h3 class="text-lg sm:text-xl font-extrabold">Studio 3D Offline & Galleria Tavole HD pronte per la LIM</h3>
+          <p class="text-xs sm:text-sm text-blue-100 max-w-2xl">
+            Ruota in 3D la sedia del D-Glucosio, il complesso Amilosio-Iodio (Lugol) e le microfibrille di Cellulosa, oppure carica e annota dal vivo le tue Tavole HD Nano Banana sulla Lavagna LIM.
+          </p>
+        </div>
+        <button onclick="switchTab('mod4')" class="px-5 py-3 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-extrabold text-xs sm:text-sm shadow-sm transition shrink-0">
+          Apri Modulo 4 (Studio 3D & LIM) →
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULO 2: STRUTTURE 2D & CICLIZZAZIONE (SVG RIGOROSO)     -->
+    <!-- ========================================================= -->
+    <section id="mod2" class="tab-panel hidden space-y-6 fade-in">
+      <div class="teacher-note hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900">
+        <div class="font-bold mb-1">🎓 Note Docente — Modulo 2 (Tempo consigliato: 25 min)</div>
+        <p class="text-xs sm:text-sm leading-relaxed">
+          <strong>Focus:</strong> Mostra prima la proiezione di Fischer per individuare i centri chirali e la serie D (posizione dell'-OH sull'ultimo carbonio chirale C5 a destra). Poi passa ad Haworth per spiegare l'attacco nucleofilo intramolecolare (emiacetale) e la nascita del carbonio anomerico C1 (nel glucosio) o C2 (nel fruttosio). Ricorda la <strong>mutarotazione</strong>: in acqua il D-glucosio raggiunge l'equilibrio con ~64% forma β, ~36% forma α e &lt;0,05% catena aperta (rotazione specifica +52°).
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Laboratorio Strutture 2D & Ciclizzazione</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Confronta proiezione di Fischer (aperta) e Haworth (ciclica) e osserva gli anomeri α e β.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+            <button id="btnStructGluc" onclick="setStructMolecule('glucosio')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition">D-Glucosio (Aldoesoso)</button>
+            <button id="btnStructFrut" onclick="setStructMolecule('fruttosio')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">D-Fruttosio (Chetoesoso)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
+          <div class="lg:col-span-8 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                <button id="btnViewFischer" onclick="setStructView('fischer')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Proiezione di Fischer (Aperta)</button>
+                <button id="btnViewHaworth" onclick="setStructView('haworth')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Proiezione di Haworth (Ciclica)</button>
+              </div>
+              <div id="anomerControls" class="hidden inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 p-1">
+                <span class="text-[11px] font-bold text-emerald-800 px-2">Anomero:</span>
+                <button id="btnAnomerAlpha" onclick="setAnomer('alpha')" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">α (OH in basso)</button>
+                <button id="btnAnomerBeta" onclick="setAnomer('beta')" class="px-3 py-1 rounded-lg text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition">β (OH in alto)</button>
+              </div>
+            </div>
+            <div class="relative rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50/70 p-4 flex items-center justify-center min-h-[370px]">
+              <svg id="structureSvg" viewBox="0 0 560 360" class="w-full max-w-[560px] h-auto select-none"></svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Evidenziazioni Didattiche</h3>
+              <button onclick="toggleHighlight('functional')" id="hl-functional" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 text-xs font-semibold flex items-center justify-between transition">
+                <span>🎯 Evidenzia gruppo funzionale</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-200 indicator"></span>
+              </button>
+              <button onclick="toggleHighlight('chiral')" id="hl-chiral" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 text-xs font-semibold flex items-center justify-between transition">
+                <span>✋ Evidenzia carboni chirali (*)</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-200 indicator"></span>
+              </button>
+              <button onclick="toggleHighlight('numbers')" id="hl-numbers" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-blue-500 bg-blue-50 text-blue-800 text-xs font-semibold flex items-center justify-between transition">
+                <span>🔢 Mostra numerazione C1–C6</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600 indicator"></span>
+              </button>
+              <button onclick="toggleHighlight('seriesD')" id="hl-seriesD" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 text-xs font-semibold flex items-center justify-between transition">
+                <span>🧭 Perché serie D? (C5)</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-200 indicator"></span>
+              </button>
+            </div>
+            <div id="structExplanation" class="bg-blue-50/70 rounded-2xl border border-blue-100 p-4 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULO 3: DISACCARIDI & POLIMERI                          -->
+    <!-- ========================================================= -->
+    <section id="mod3" class="tab-panel hidden space-y-6 fade-in">
+      <div class="teacher-note hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900">
+        <div class="font-bold mb-1">🎓 Note Docente — Modulo 3 (Tempo consigliato: 25 min)</div>
+        <p class="text-xs sm:text-sm leading-relaxed">
+          <strong>Punto chiave:</strong> Fai notare agli studenti perché il <strong>saccarosio</strong> non è riducente: il legame α(1→2)β impegna <em>entrambi</em> i carboni anomerici (C1 del glucosio e C2 del fruttosio), impedendo l'apertura dell'anello. Nel maltosio e nel lattosio invece un carbonio emiacetalico resta libero! Per i polisaccaridi, enfatizza come un singolo legame β(1→4) renda la cellulosa indigeribile per l'uomo ma strutturalmente fortissima.
+        </p>
+      </div>
+
+      <!-- Costruttore Interattivo di Disaccaridi -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Costruttore di Disaccaridi (Condensazione ↔ Idrolisi)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Seleziona un disaccaride ed esegui la formazione o la rottura del legame O-glicosidico.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+            <button onclick="selectDisaccharide('maltosio')" id="btnDisMaltosio" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">Maltosio</button>
+            <button onclick="selectDisaccharide('lattosio')" id="btnDisLattosio" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">Lattosio</button>
+            <button onclick="selectDisaccharide('saccarosio')" id="btnDisSaccarosio" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">Saccarosio</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+          <button onclick="setDisaccharideState('condensed')" id="btnCondense" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            🔗 Esegui Condensazione (- H<sub>2</sub>O)
+          </button>
+          <button onclick="setDisaccharideState('hydrolyzed')" id="btnHydrolyze" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            ✂️ Esegui Idrolisi (+ H<sub>2</sub>O / Enzima)
+          </button>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex items-center justify-center">
+          <svg id="disaccharideSvg" viewBox="0 0 680 230" class="w-full max-w-[680px] h-auto"></svg>
+        </div>
+
+        <div id="disaccharideInfo" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm"></div>
+      </div>
+
+      <!-- Confronto Polimeri -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Confronto Polisaccaridi: Amido vs Glicogeno vs Cellulosa</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Tre omopolimeri del D-glucosio con architetture e funzioni biologiche completamente diverse.</p>
+          </div>
+          <button onclick="open3DModel('cellulosa')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+            🧬 Confronta in 3D nel Modulo 4 →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-slate-900">1. Amido</h4>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Riserva Vegetale</span>
+            </div>
+            <svg viewBox="0 0 260 90" class="w-full h-24 bg-white rounded-xl border border-amber-100 mb-3">
+              <path d="M20,55 Q45,15 70,55 T120,55 T170,55 T220,55" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+              <path d="M120,55 L145,25 L195,25" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4,2"/>
+              <circle cx="70" cy="55" r="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+              <circle cx="120" cy="55" r="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+              <circle cx="170" cy="55" r="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+              <text x="12" y="82" font-size="10" fill="#78350f" font-weight="600">Amilosio (elica α1→4) + Amilopectina (α1→6)</text>
+            </svg>
+            <p class="text-xs text-slate-700 leading-relaxed">Miscela di <strong>amilosio</strong> (lineare elicoidale) e <strong>amilopectina</strong> (ramificata ogni 24–30 unità). Presente in pane, pasta, riso, patate.</p>
+          </div>
+
+          <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-slate-900">2. Glicogeno</h4>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Riserva Animale</span>
+            </div>
+            <svg viewBox="0 0 260 90" class="w-full h-24 bg-white rounded-xl border border-blue-100 mb-3">
+              <path d="M20,60 L235,60" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+              <path d="M60,60 L80,30 L125,30 M110,60 L130,20 L175,20 M165,60 L185,35 L230,35 M85,30 L100,12 L135,12" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="60" cy="60" r="4.5" fill="#60a5fa" stroke="#1d4ed8"/>
+              <circle cx="110" cy="60" r="4.5" fill="#60a5fa" stroke="#1d4ed8"/>
+              <circle cx="165" cy="60" r="4.5" fill="#60a5fa" stroke="#1d4ed8"/>
+              <text x="12" y="82" font-size="10" fill="#1e3a8a" font-weight="600">Altamente ramificato α(1→4) e α(1→6)</text>
+            </svg>
+            <p class="text-xs text-slate-700 leading-relaxed">Ramificato ogni 8–12 unità per un rilascio rapidissimo di glucosio. Accumulato in <strong>fegato</strong> e <strong>muscoli</strong> (~350 g nell'adulto).</p>
+          </div>
+
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-slate-900">3. Cellulosa</h4>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Strutturale Vegetale</span>
+            </div>
+            <svg viewBox="0 0 260 90" class="w-full h-24 bg-white rounded-xl border border-emerald-100 mb-3">
+              <line x1="20" y1="24" x2="240" y2="24" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+              <line x1="20" y1="54" x2="240" y2="54" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+              <line x1="55" y1="26" x2="55" y2="52" stroke="#10b981" stroke-width="2" stroke-dasharray="3,3"/>
+              <line x1="115" y1="26" x2="115" y2="52" stroke="#10b981" stroke-width="2" stroke-dasharray="3,3"/>
+              <line x1="175" y1="26" x2="175" y2="52" stroke="#10b981" stroke-width="2" stroke-dasharray="3,3"/>
+              <text x="12" y="82" font-size="10" fill="#065f46" font-weight="600">Catene lineari rigide β(1→4) + ponti H</text>
+            </svg>
+            <p class="text-xs text-slate-700 leading-relaxed">Parete delle cellule vegetali. L'uomo <strong>non ha enzimi</strong> per rompere il legame β(1→4): funge da fibra alimentare fondamentale.</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-bold">
+              <tr>
+                <th class="p-3">Polisaccaride</th>
+                <th class="p-3">Tipo di Legame</th>
+                <th class="p-3">Organismo / Sede</th>
+                <th class="p-3">Digeribilità Umana</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td class="p-3 font-bold text-amber-700">Amido</td>
+                <td class="p-3">α(1→4) e α(1→6)</td>
+                <td class="p-3">Piante (semi, tuberi)</td>
+                <td class="p-3 text-emerald-700 font-semibold">Sì (α-amilasi salivare/pancreatica)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-blue-700">Glicogeno</td>
+                <td class="p-3">α(1→4) e molti α(1→6)</td>
+                <td class="p-3">Animali (fegato, muscoli)</td>
+                <td class="p-3 text-emerald-700 font-semibold">Sì (glicogenolisi endogena)</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold text-emerald-700">Cellulosa</td>
+                <td class="p-3">β(1→4) lineare</td>
+                <td class="p-3">Piante (parete cellulare)</td>
+                <td class="p-3 text-rose-700 font-semibold">No (manca l'enzima cellulasi)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULO 4: STUDIO 3D INTERATTIVO & GALLERIA TAVOLE HD LIM  -->
+    <!-- ========================================================= -->
+    <section id="mod4" class="tab-panel hidden space-y-6 fade-in">
+      <div class="teacher-note hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900">
+        <div class="font-bold mb-1">🎓 Note Docente — Modulo 4 (Studio 3D & Lavagna LIM)</div>
+        <p class="text-xs sm:text-sm leading-relaxed">
+          <strong>Uso alla LIM:</strong> Il visualizzatore 3D è 100% offline-ready (motore prospettico Z-buffer nativo). Trascina per ruotare i modelli: mostra la differenza tra <strong>α</strong> (assiale) e <strong>β</strong> (equatoriale) nella sedia del glucosio, oppure inserisci lo <strong>Iodio I₂</strong> nell'elica dell'amilosio per spiegare il saggio di Lugol. Nella sezione inferiore puoi importare le tue 4 Tavole HD Nano Banana, annotarle a schermo intero con la Lavagna LIM ed esportare l'intera app in un unico file <code>.html</code> con le immagini incorporate in Base64!
+        </p>
+      </div>
+
+      <!-- SEZIONE A: STUDIO MOLECOLARE 3D INTERATTIVO -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Sezione A • Motore 3D Nativo Z-Buffer (100% Offline)</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Studio Molecolare 3D Interattivo</h2>
+          </div>
+          <!-- Legenda Atomica -->
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-700 inline-block"></span>C</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>O</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 border border-slate-400 inline-block"></span>H</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>Ponte H</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span>Iodio I₂</span>
+          </div>
+        </div>
+
+        <!-- Selettore dei 5 Modelli 3D -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <button onclick="select3DModel('glucopiranosio')" data-m3d="glucopiranosio" class="m3d-btn px-3 py-2.5 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 text-blue-900 transition">1. α/β-D-Glucopiranosio</button>
+          <button onclick="select3DModel('fruttofuranosio')" data-m3d="fruttofuranosio" class="m3d-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">2. D-Fruttofuranosio</button>
+          <button onclick="select3DModel('saccarosio')" data-m3d="saccarosio" class="m3d-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">3. Saccarosio α(1→2)β</button>
+          <button onclick="select3DModel('amilosio')" data-m3d="amilosio" class="m3d-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">4. Amilosio & Lugol</button>
+          <button onclick="select3DModel('cellulosa')" data-m3d="cellulosa" class="m3d-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">5. Cellulosa β(1→4)</button>
+        </div>
+
+        <!-- Controlli Contestuali del Modello 3D -->
+        <div id="controls3DBar" class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3"></div>
+
+        <!-- Canvas 3D Interattivo -->
+        <div id="viewport3DWrapper" class="relative w-full h-[400px] sm:h-[460px] rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 via-white to-blue-50/40 overflow-hidden shadow-inner select-none cursor-grab active:cursor-grabbing">
+          <canvas id="canvas3D" class="w-full h-full block touch-none"></canvas>
+
+          <!-- Overlay controlli camera -->
+          <div class="absolute bottom-3 right-3 flex items-center gap-1.5 bg-white/90 backdrop-blur px-2.5 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+            <button onclick="toggle3DAutoRotate()" id="btnAutoRot" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">Auto-Rot: ON</button>
+            <button onclick="zoom3D(1.15)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-sm" title="Zoom In">+</button>
+            <button onclick="zoom3D(0.87)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-sm" title="Zoom Out">−</button>
+            <button onclick="reset3DCamera()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Reset</button>
+          </div>
+          <div class="absolute top-3 left-3 bg-white/85 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-600 pointer-events-none">
+            Trascina per ruotare in 3D • Rotellina per zoom
+          </div>
+        </div>
+
+        <!-- Box Descrittivo Didattico Sincronizzato -->
+        <div id="desc3DBox" class="p-4 rounded-xl bg-blue-50/70 border border-blue-100 text-xs sm:text-sm text-slate-800 leading-relaxed"></div>
+      </div>
+
+      <!-- SEZIONE B: GALLERIA TAVOLE HD NANO BANANA & LAVAGNA LIM -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Sezione B • Salvataggio Locale IndexedDB + Export Autonomo</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Galleria Tavole HD (Nano Banana) & Lavagna LIM</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Importa le tue 4 tavole HD, annotale a schermo intero alla LIM ed esporta l'app completa con immagini incorporate.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportStandaloneHtml()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-blue-600 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-md transition">
+              📦 Esporta App .HTML con immagini incorporate
+            </button>
+            <button onclick="requestClearGallery()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-700 text-xs font-bold transition">
+              🗑️ Svuota galleria
+            </button>
+          </div>
+        </div>
+
+        <!-- Griglia 4 Slot Tavole HD -->
+        <div id="platesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULO 5: BANCO DI LABORATORIO VIRTUALE (FEHLING & LUGOL) -->
+    <!-- ========================================================= -->
+    <section id="mod5" class="tab-panel hidden space-y-6 fade-in">
+      <div class="teacher-note hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900">
+        <div class="font-bold mb-1">🎓 Note Docente — Modulo 5 (Soluzioni Campioni Incogniti)</div>
+        <p class="text-xs sm:text-sm leading-relaxed">
+          <strong>Soluzioni riservate:</strong> Il <strong>Campione Incognito X</strong> è <em>Salda d'Amido</em> (Lugol positivo blu-viola, Fehling negativo). Il <strong>Campione Incognito Y</strong> è <em>Soluzione di Glucosio</em> (Fehling positivo rosso mattone dopo riscaldamento, Lugol negativo).
+          <strong>Nota chimica:</strong> Il fruttosio è un chetoso ma dà Fehling positivo perché in ambiente basico caldo isomerizza a glucosio/mannosio (tautomeria cheto-enolica).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Banco Sperimentale -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Banco di Laboratorio Virtuale</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mb-4">Seleziona un campione, aggiungi il reattivo e (per Fehling) riscalda a bagnomaria.</p>
+
+            <div class="mb-4">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">1. Scegli il Campione in Provetta</label>
+              <select id="labSampleSelect" onchange="resetTube()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-blue-500">
+                <option value="glucosio">Soluzione di Glucosio (Monosaccaride)</option>
+                <option value="fruttosio">Soluzione di Fruttosio (Chetoesoso)</option>
+                <option value="saccarosio">Soluzione di Saccarosio (Disaccaride)</option>
+                <option value="amido">Salda d'Amido (Polisaccaride)</option>
+                <option value="acqua">Acqua distillata (Controllo negativo)</option>
+                <option value="incognitoX">❓ Campione Incognito X</option>
+                <option value="incognitoY">❓ Campione Incognito Y</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 mb-5">
+              <button onclick="addReagent('fehling')" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                💧 Aggiungi Fehling / Benedict
+              </button>
+              <button onclick="addReagent('lugol')" class="flex-1 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                💧 Aggiungi Reattivo di Lugol (I<sub>2</sub>/KI)
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col sm:flex-row items-center justify-around gap-6">
+            <div class="relative flex flex-col items-center">
+              <svg id="testTubeSvg" viewBox="0 0 140 210" class="w-32 h-48">
+                <g id="heatFlame" class="hidden">
+                  <path d="M55,205 Q70,175 85,205 Q70,195 55,205 Z" fill="#f97316" class="animate-pulse-soft"/>
+                  <path d="M62,205 Q70,185 78,205 Z" fill="#facc15"/>
+                </g>
+                <path id="tubeLiquid" d="M44,95 L96,95 L96,155 A26,26 0 0,1 44,155 Z" fill="#e2e8f0" class="transition-colors duration-700"/>
+                <path id="tubePrecipitate" d="M47,160 A23,23 0 0,0 93,160 Z" fill="#991b1b" class="hidden"/>
+                <g id="tubeBubbles" class="hidden">
+                  <circle cx="60" cy="155" r="3" fill="#ffffff" opacity="0.7" class="bubble"/>
+                  <circle cx="76" cy="160" r="2.5" fill="#ffffff" opacity="0.7" class="bubble" style="animation-delay:0.5s"/>
+                  <circle cx="68" cy="150" r="3.5" fill="#ffffff" opacity="0.7" class="bubble" style="animation-delay:1s"/>
+                </g>
+                <path d="M40,25 L40,155 A30,30 0 0,0 100,155 L100,25" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="34" y1="25" x2="106" y2="25" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                <line x1="50" y1="40" x2="50" y2="145" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+              </svg>
+              <button id="btnHeat" onclick="heatTube()" disabled class="mt-2 px-4 py-2 rounded-xl bg-rose-600 disabled:bg-slate-300 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+                🔥 Riscalda a bagnomaria (80°C)
+              </button>
+            </div>
+
+            <div class="flex-1 space-y-2 text-center sm:text-left">
+              <div id="labStatusBadge" class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">In attesa di reattivo</div>
+              <h4 id="labResultTitle" class="text-base font-bold text-slate-900">Provetta pronta</h4>
+              <p id="labResultDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">Aggiungi il reattivo di Fehling o di Lugol per osservare la reazione cromatica.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quaderno & Diagnosi Incogniti -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-900">📓 Quaderno di Laboratorio</h3>
+              <button onclick="clearLabLog()" class="text-xs text-slate-400 hover:text-rose-600 font-medium">Pulisci</button>
+            </div>
+            <div id="labLogList" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs">
+              <p class="text-slate-400 italic">Nessun esperimento registrato. Esegui un saggio per compilare automaticamente il quaderno.</p>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-5 space-y-3">
+            <h3 class="text-sm font-bold text-emerald-900">🔍 Indagine: Identifica i Campioni X e Y</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-emerald-800 mb-1">Campione Incognito X è:</label>
+                <select id="guessX" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-medium">
+                  <option value="">-- Seleziona --</option>
+                  <option value="glucosio">Zucchero riducente (Glucosio)</option>
+                  <option value="saccarosio">Zucchero non riducente (Saccarosio)</option>
+                  <option value="amido">Amido (Polisaccaride)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-800 mb-1">Campione Incognito Y è:</label>
+                <select id="guessY" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-medium">
+                  <option value="">-- Seleziona --</option>
+                  <option value="glucosio">Zucchero riducente (Glucosio)</option>
+                  <option value="saccarosio">Zucchero non riducente (Saccarosio)</option>
+                  <option value="amido">Amido (Polisaccaride)</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="verifyUnknowns()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              Verifica Diagnosi
+            </button>
+            <div id="unknownFeedback" class="hidden text-xs font-medium p-3 rounded-xl"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULO 6: VERIFICA FORMATIVA & SFIDA D'AULA               -->
+    <!-- ========================================================= -->
+    <section id="mod6" class="tab-panel hidden space-y-6 fade-in">
+      <div class="teacher-note hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900">
+        <div class="font-bold mb-1">🎓 Note Docente — Modulo 6 (Verifica Formativa)</div>
+        <p class="text-xs sm:text-sm leading-relaxed">
+          Puoi proiettare le 8 domande alla LIM per una sfida a squadre o farle svolgere individualmente come autovalutazione. Ogni risposta fornisce un feedback mirato sull'errore concettuale tipico.
+        </p>
+      </div>
+
+      <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+          <span id="quizProgressText">Domanda 1 di 8</span>
+          <span id="quizScoreBadge" class="text-blue-600">Punteggio: 0 / 8</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+          <div id="quizProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+        <div id="quizContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL LAVAGNA LIM A SCHERMO INTERO (ANNOTAZIONE TAVOLE)   -->
+  <!-- ========================================================= -->
+  <div id="limModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 flex flex-col">
+    <div class="bg-slate-900 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-white">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-extrabold text-xs uppercase">Lavagna LIM</span>
+        <span id="limTitle" class="font-bold text-xs sm:text-sm truncate max-w-[200px] sm:max-w-md">Tavola HD</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="setLimTool('pen', '#ef4444')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Rossa</button>
+        <button onclick="setLimTool('pen', '#3b82f6')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Blu</button>
+        <button onclick="setLimTool('pen', '#10b981')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Verde</button>
+        <button onclick="setLimTool('highlighter', 'rgba(250,204,21,0.42)')" class="px-2.5 py-1.5 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-bold">Evidenziatore</button>
+        <button onclick="setLimTool('arrow', '#ef4444')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Freccia ➔</button>
+        <button onclick="undoLimStroke()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">↩ Annulla</button>
+        <button onclick="clearLimCanvas()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-700 text-xs font-bold border border-slate-700">Pulisci</button>
+        <button onclick="downloadAnnotatedLimPng()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">💾 Scarica PNG</button>
+        <button onclick="closeLimModal()" class="ml-1 px-3 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-200 text-xs font-extrabold">Chiudi (ESC)</button>
+      </div>
+    </div>
+    <div id="limStage" class="flex-1 relative flex items-center justify-center overflow-hidden p-4">
+      <img id="limBgImg" src="" alt="Tavola LIM" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl select-none pointer-events-none" />
+      <canvas id="limDrawCanvas" class="absolute inset-0 w-full h-full cursor-crosshair touch-none"></canvas>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500 mt-8">
+    GlucidLab 2.0 • Laboratorio Interattivo sui Carboidrati • Studio 3D Offline & Lavagna LIM
+  </footer>
+
+  <!-- Dati immagini incorporate (sostituito automaticamente in fase di Esportazione HTML autonoma) -->
+  <script id="embedded-plates-data">window.__EMBEDDED_PLATES__ = {};</script>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATIVO                                    -->
+  <!-- ========================================================= -->
+  <script>
+    /* ===========================================================
+       UTILITY: TOAST & MODAL CONFERMA (MAI alert() / confirm())
+    =========================================================== */
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toastBox');
+      const dot = document.getElementById('toastDot');
+      document.getElementById('toastMsg').textContent = msg;
+      dot.className = isError ? 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0' : 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, text, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').textContent = text;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    function closeConfirmModal(accepted) {
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (accepted && typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    }
+
+    /* ===========================================================
+       1. NAVIGAZIONE TAB & MODALITÀ DOCENTE
+    =========================================================== */
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function switchTab(target) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === target;
+        if (active) {
+          b.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+          b.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        } else {
+          b.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+          b.classList.add('text-slate-600', 'hover:bg-slate-100');
+        }
+      });
+      tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== target));
+      if (target === 'mod4') {
+        setTimeout(resize3DCanvas, 40);
+      }
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.getElementById('teacherToggle').addEventListener('change', (e) => {
+      document.querySelectorAll('.teacher-note').forEach(n => n.classList.toggle('hidden', !e.target.checked));
+    });
+
+    function open3DModel(modelKey) {
+      switchTab('mod4');
+      select3DModel(modelKey);
+      document.getElementById('viewport3DWrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* ===========================================================
+       2. MODULO 1: ESPLORA & CLASSIFICA
+    =========================================================== */
+    const molecules = [
+      { id: 'glucosio', name: 'D-Glucosio', formula: 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>', category: 'Monosaccaride', sub: 'Aldoesoso', reducing: 'Sì (Riducente)', model3d: 'glucopiranosio',
+        role: 'Principale carburante energetico delle cellule (4 kcal/g); circola nel sangue (glicemia).', sources: 'Frutta, miele, idrolisi dell\'amido e del saccarosio.',
+        summary: 'Il monosaccaride più importante in biochimica. In acqua ciclizza ad anello piranosico (6 atomi).' },
+      { id: 'fruttosio', name: 'D-Fruttosio', formula: 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>', category: 'Monosaccaride', sub: 'Chetoesoso', reducing: 'Sì (isomerizza in base)', model3d: 'fruttofuranosio',
+        role: 'Zucchero energetico a elevato potere dolcificante; si combina col glucosio nel saccarosio.', sources: 'Frutta matura, miele, sciroppi vegetali.',
+        summary: 'Unico chetoesoso di grande rilievo alimentare; forma un anello furanosico a 5 atomi.' },
+      { id: 'galattosio', name: 'D-Galattosio', formula: 'C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>', category: 'Monosaccaride', sub: 'Aldoesoso', reducing: 'Sì (Riducente)', model3d: 'glucopiranosio',
+        role: 'Costituente del lattosio e di glicolipidi/glicoproteine delle membrane cellulari.', sources: 'Latte e derivati (come componente del lattosio).',
+        summary: 'Epimero in C4 del glucosio. La mancata conversione in glucosio causa la galattosemia.' },
+      { id: 'ribosio', name: 'D-Ribosio', formula: 'C<sub>5</sub>H<sub>10</sub>O<sub>5</sub>', category: 'Monosaccaride', sub: 'Aldopentoso', reducing: 'Sì (Riducente)', model3d: 'fruttofuranosio',
+        role: 'Scheletro strutturale dell\'RNA e dell\'ATP. Il suo derivato 2-desossiribosio forma il DNA.', sources: 'Sintetizzato endogenamente nelle cellule (via dei pentoso fosfati).',
+        summary: 'Pentoso essenziale per gli acidi nucleici e per il trasferimento di energia cellulare.' },
+      { id: 'saccarosio', name: 'Saccarosio', formula: 'C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>', category: 'Disaccaride', sub: 'Glucosio + Fruttosio', reducing: 'No (Non riducente)', model3d: 'saccarosio',
+        role: 'Principale zucchero di trasporto nelle piante e comune zucchero da tavola.', sources: 'Barbabietola da zucchero, canna da zucchero.',
+        summary: 'Legame α(1→2)β che blocca entrambi i carboni anomerici: per questo non reagisce con Fehling.' },
+      { id: 'lattosio', name: 'Lattosio', formula: 'C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>', category: 'Disaccaride', sub: 'Galattosio + Glucosio', reducing: 'Sì (Riducente)', model3d: 'saccarosio',
+        role: 'Zucchero caratteristico del latte dei mammiferi (~8% latte umano, ~4% latte vaccino).', sources: 'Latte e latticini freschi.',
+        summary: 'Legame β(1→4). La carenza dell\'enzima lattasi provoca intolleranza al lattosio.' },
+      { id: 'maltosio', name: 'Maltosio', formula: 'C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>', category: 'Disaccaride', sub: 'Glucosio + Glucosio', reducing: 'Sì (Riducente)', model3d: 'saccarosio',
+        role: 'Prodotto intermedio della digestione dell\'amido; usato nella produzione della birra.', sources: 'Malto d\'orzo, semi in germinazione, amido parzialmente idrolizzato.',
+        summary: 'Due unità di α-D-glucosio unite da legame α(1→4). Facilmente idrolizzato dalla maltasi.' },
+      { id: 'amido', name: 'Amido', formula: '(C<sub>6</sub>H<sub>10</sub>O<sub>5</sub>)<sub>n</sub>', category: 'Polisaccaride', sub: 'Amilosio + Amilopectina', reducing: 'No (trascurabile)', model3d: 'amilosio',
+        role: 'Principale riserva energetica vegetale e fonte primaria di carboidrati nella dieta umana.', sources: 'Cereali (pane, pasta, riso), patate, legumi.',
+        summary: 'Formato da amilosio (elica α1→4) e amilopectina (ramificata α1→6). Si colora di blu-viola con Lugol.' },
+      { id: 'glicogeno', name: 'Glicogeno', formula: '(C<sub>6</sub>H<sub>10</sub>O<sub>5</sub>)<sub>n</sub>', category: 'Polisaccaride', sub: 'Omopolimero ramificato', reducing: 'No', model3d: 'amilosio',
+        role: 'Riserva glucidica a breve termine negli animali (fegato per glicemia, muscoli per sforzo).', sources: 'Sintetizzato nel fegato e nei muscoli (glicogenesi).',
+        summary: 'Struttura ad albero densamente ramificata con legami α(1→4) e α(1→6) per mobilizzazione rapida.' },
+      { id: 'cellulosa', name: 'Cellulosa', formula: '(C<sub>6</sub>H<sub>10</sub>O<sub>5</sub>)<sub>n</sub>', category: 'Polisaccaride', sub: 'Omopolimero β(1→4)', reducing: 'No', model3d: 'cellulosa',
+        role: 'Sostegno strutturale della parete cellulare vegetale; fibra alimentare nell\'uomo.', sources: 'Verdure, frutta, cereali integrali, legno e cotone.',
+        summary: 'Catene lineari rigide unite da legami a idrogeno. Indigeribile dall\'uomo per assenza di cellulasi.' }
+    ];
+
+    let selectedMolecule = molecules[0];
+    let activeMolFilter = 'tutti';
+
+    function renderMoleculeGrid(filter = activeMolFilter) {
+      const grid = document.getElementById('moleculeGrid');
+      const filtered = filter === 'tutti' ? molecules : molecules.filter(m => m.category === filter);
+      grid.innerHTML = filtered.map(m => {
+        const isSel = m.id === selectedMolecule.id;
+        const badgeColor = m.category === 'Monosaccaride' ? 'bg-blue-100 text-blue-700' :
+                           m.category === 'Disaccaride' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800';
+        return `
+          <button onclick="selectMolecule('${m.id}')" class="text-left p-3.5 rounded-xl border transition ${isSel ? 'border-blue-600 bg-blue-50/60 ring-2 ring-blue-200' : 'border-slate-200 bg-white hover:border-blue-300'}">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeColor} mb-1.5">${m.category}</span>
+            <div class="font-bold text-sm text-slate-900">${m.name}</div>
+            <div class="text-xs font-mono text-slate-500 mt-0.5">${m.formula}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterMolecules(cat, btnEl) {
+      activeMolFilter = cat;
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.remove('bg-blue-600', 'text-white');
+        c.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      if (btnEl) {
+        btnEl.classList.add('bg-blue-600', 'text-white');
+        btnEl.classList.remove('bg-slate-100', 'text-slate-700');
+      }
+      renderMoleculeGrid(cat);
+    }
+
+    function selectMolecule(id) {
+      selectedMolecule = molecules.find(m => m.id === id) || molecules[0];
+      renderMoleculeGrid(activeMolFilter);
+      renderMoleculeDetail();
+    }
+
+    function renderMoleculeDetail() {
+      const m = selectedMolecule;
+      document.getElementById('moleculeDetail').innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">${m.category} • ${m.sub}</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">${m.name}</h3>
+            </div>
+            <span class="font-mono text-sm font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-slate-800">${m.formula}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${m.summary}</p>
+          <div class="space-y-1.5 pt-2 border-t border-slate-200 text-xs">
+            <div><strong class="text-slate-900">Ruolo biologico:</strong> <span class="text-slate-600">${m.role}</span></div>
+            <div><strong class="text-slate-900">Fonti principali:</strong> <span class="text-slate-600">${m.sources}</span></div>
+            <div><strong class="text-slate-900">Potere riducente:</strong> <span class="font-semibold ${m.reducing.startsWith('Sì') ? 'text-emerald-700' : 'text-amber-700'}">${m.reducing}</span></div>
+          </div>
+        </div>
+        <button onclick="open3DModel('${m.model3d}')" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+          <span>🧬 Esplora in Studio 3D & Tavole HD</span>
+        </button>
+      `;
+    }
+
+    /* ===========================================================
+       3. MODULO 2: STRUTTURE 2D & CICLIZZAZIONE (SVG RIGOROSO)
+    =========================================================== */
+    const structState = {
+      molecule: 'glucosio',
+      view: 'fischer',
+      anomer: 'alpha',
+      hl: { functional: false, chiral: false, numbers: true, seriesD: false }
+    };
+
+    function setStructMolecule(mol) {
+      structState.molecule = mol;
+      document.getElementById('btnStructGluc').className = mol === 'glucosio'
+        ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition'
+        : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('btnStructFrut').className = mol === 'fruttosio'
+        ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-blue-700 shadow-sm transition'
+        : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      renderStructureSvg();
+    }
+
+    function setStructView(view) {
+      structState.view = view;
+      document.getElementById('btnViewFischer').className = view === 'fischer'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('btnViewHaworth').className = view === 'haworth'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('anomerControls').classList.toggle('hidden', view !== 'haworth');
+      renderStructureSvg();
+    }
+
+    function setAnomer(anomer) {
+      structState.anomer = anomer;
+      document.getElementById('btnAnomerAlpha').className = anomer === 'alpha'
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+        : 'px-3 py-1 rounded-lg text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition';
+      document.getElementById('btnAnomerBeta').className = anomer === 'beta'
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+        : 'px-3 py-1 rounded-lg text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition';
+      renderStructureSvg();
+    }
+
+    function toggleHighlight(key) {
+      structState.hl[key] = !structState.hl[key];
+      const btn = document.getElementById('hl-' + key);
+      const ind = btn.querySelector('.indicator');
+      if (structState.hl[key]) {
+        btn.classList.add('border-blue-500', 'bg-blue-50', 'text-blue-800');
+        btn.classList.remove('border-slate-200', 'bg-white');
+        ind.classList.add('bg-blue-600');
+        ind.classList.remove('bg-slate-200');
+      } else {
+        btn.classList.remove('border-blue-500', 'bg-blue-50', 'text-blue-800');
+        btn.classList.add('border-slate-200', 'bg-white');
+        ind.classList.remove('bg-blue-600');
+        ind.classList.add('bg-slate-200');
+      }
+      renderStructureSvg();
+    }
+
+    function renderStructureSvg() {
+      const svg = document.getElementById('structureSvg');
+      const exp = document.getElementById('structExplanation');
+      const { molecule, view, anomer, hl } = structState;
+
+      if (view === 'fischer') {
+        if (molecule === 'glucosio') {
+          svg.innerHTML = `
+            <text x="280" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">D-Glucosio (Proiezione di Fischer — Catena aperta)</text>
+            <line x1="280" y1="62" x2="280" y2="295" stroke="#334155" stroke-width="2.5"/>
+            ${hl.functional ? '<rect x="225" y="42" width="110" height="32" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>' : ''}
+            <text x="280" y="63" text-anchor="middle" font-size="16" font-weight="700" fill="${hl.functional ? '#b45309' : '#1e293b'}">CHO</text>
+            ${hl.numbers ? '<text x="348" y="63" font-size="12" font-weight="700" fill="#2563eb">C1</text>' : ''}
+            <line x1="230" y1="110" x2="330" y2="110" stroke="#334155" stroke-width="2.2"/>
+            <text x="215" y="115" text-anchor="end" font-size="15" font-weight="600" fill="#334155">H</text>
+            <text x="342" y="115" font-size="15" font-weight="700" fill="#0f172a">OH</text>
+            ${hl.chiral ? '<circle cx="280" cy="110" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="280" y="115" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">*</text>' : ''}
+            ${hl.numbers ? '<text x="382" y="115" font-size="12" font-weight="700" fill="#2563eb">C2</text>' : ''}
+            <line x1="230" y1="160" x2="330" y2="160" stroke="#334155" stroke-width="2.2"/>
+            <text x="215" y="165" text-anchor="end" font-size="15" font-weight="700" fill="#0f172a">HO</text>
+            <text x="342" y="165" font-size="15" font-weight="600" fill="#334155">H</text>
+            ${hl.chiral ? '<circle cx="280" cy="160" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="280" y="165" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">*</text>' : ''}
+            ${hl.numbers ? '<text x="382" y="165" font-size="12" font-weight="700" fill="#2563eb">C3</text>' : ''}
+            <line x1="230" y1="210" x2="330" y2="210" stroke="#334155" stroke-width="2.2"/>
+            <text x="215" y="215" text-anchor="end" font-size="15" font-weight="600" fill="#334155">H</text>
+            <text x="342" y="215" font-size="15" font-weight="700" fill="#0f172a">OH</text>
+            ${hl.chiral ? '<circle cx="280" cy="210" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="280" y="215" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">*</text>' : ''}
+            ${hl.numbers ? '<text x="382" y="215" font-size="12" font-weight="700" fill="#2563eb">C4</text>' : ''}
+            ${hl.seriesD ? '<rect x="332" y="243" width="42" height="28" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/>' : ''}
+            <line x1="230" y1="260" x2="330" y2="260" stroke="#334155" stroke-width="2.2"/>
+            <text x="215" y="265" text-anchor="end" font-size="15" font-weight="600" fill="#334155">H</text>
+            <text x="342" y="265" font-size="15" font-weight="700" fill="${hl.seriesD ? '#047857' : '#0f172a'}">OH</text>
+            ${hl.chiral ? '<circle cx="280" cy="260" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="280" y="265" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">*</text>' : ''}
+            ${hl.numbers ? '<text x="382" y="265" font-size="12" font-weight="700" fill="#2563eb">C5</text>' : ''}
+            <text x="280" y="316" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">CH<tspan dy="4" font-size="11">2</tspan><tspan dy="-4">OH</tspan></text>
+            ${hl.numbers ? '<text x="348" y="316" font-size="12" font-weight="700" fill="#2563eb">C6</text>' : ''}
+            <path d="M372,258 C450,230 450,90 325,58" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowRed)"/>
+            <text x="455" y="160" font-size="11" font-weight="700" fill="#be123c">Attacco nucleofilo</text>
+            <text x="455" y="175" font-size="11" fill="#be123c">-OH (C5) → C1</text>
+            <defs><marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#e11d48"/></marker></defs>
+          `;
+          exp.innerHTML = `<strong>D-Glucosio (Aldoesoso):</strong> Possiede un gruppo aldeidico in <strong>C1</strong> e <strong>4 carboni chirali</strong> (C2, C3, C4, C5 → 2<sup>4</sup> = 16 stereoisomeri). Appartiene alla <strong>serie D</strong> perché l'-OH sull'ultimo carbonio chirale (C5) è a destra. In acqua l'-OH del C5 attacca il C1 formando un <strong>emiacetale ciclico</strong> (anello piranosico).`;
+        } else {
+          svg.innerHTML = `
+            <text x="280" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">D-Fruttosio (Proiezione di Fischer — Catena aperta)</text>
+            <line x1="280" y1="68" x2="280" y2="295" stroke="#334155" stroke-width="2.5"/>
+            <text x="280" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">CH<tspan dy="4" font-size="11">2</tspan><tspan dy="-4">OH</tspan></text>
+            ${hl.numbers ? '<text x="348" y="60" font-size="12" font-weight="700" fill="#2563eb">C1</text>' : ''}
+            ${hl.functional ? '<rect x="242" y="92" width="96" height="32" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>' : ''}
+            <text x="280" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="${hl.functional ? '#b45309' : '#1e293b'}">C = O</text>
+            ${hl.numbers ? '<text x="360" y="114" font-size="12" font-weight="700" fill="#2563eb">C2</text>' : ''}
+            <line x1="230" y1="160" x2="330" y2="160" stroke="#334155" stroke-width="2.2"/>
+            <text x="215" y="165" text-anchor="end" font-size="15" font-weight="700" fill="#0f172a">HO</text>
+            <text x="342" y="165" font-size="15" font-weight="600" fill="#334155">H</text>
+            ${hl.chiral ? '<circle cx="280" cy="160" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="280" y="165" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">*</text>' : ''}
+            ${hl.numbers ? '<text x="382" y="165" font-size="12" font-weight="700" fill="#2563eb">C3</text>' : ''}
+            <line x1="230" y1="210" x2="330" y2="210" stroke="#334155" stroke-width="2.2"/>
+            <text x="215" y="215" text-anchor="end" font-size="15" font-weight="600" fill="#334155">H</text>
+            <text x="342" y="215" font-size="15" font-weight="700" fill="#0f172a">OH</text>
+            ${hl.chiral ? '<circle cx="280" cy="210" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="280" y="215" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">*</text>' : ''}
+            ${hl.numbers ? '<text x="382" y="215" font-size="12" font-weight="700" fill="#2563eb">C4</text>' : ''}
+            ${hl.seriesD ? '<rect x="332" y="243" width="42" height="28" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/>' : ''}
+            <line x1="230" y1="260" x2="330" y2="260" stroke="#334155" stroke-width="2.2"/>
+            <text x="215" y="265" text-anchor="end" font-size="15" font-weight="600" fill="#334155">H</text>
+            <text x="342" y="265" font-size="15" font-weight="700" fill="${hl.seriesD ? '#047857' : '#0f172a'}">OH</text>
+            ${hl.chiral ? '<circle cx="280" cy="260" r="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="280" y="265" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">*</text>' : ''}
+            ${hl.numbers ? '<text x="382" y="265" font-size="12" font-weight="700" fill="#2563eb">C5</text>' : ''}
+            <text x="280" y="316" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">CH<tspan dy="4" font-size="11">2</tspan><tspan dy="-4">OH</tspan></text>
+            ${hl.numbers ? '<text x="348" y="316" font-size="12" font-weight="700" fill="#2563eb">C6</text>' : ''}
+            <path d="M372,258 C445,235 445,130 335,112" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowRed2)"/>
+            <text x="450" y="180" font-size="11" font-weight="700" fill="#be123c">Attacco nucleofilo</text>
+            <text x="450" y="195" font-size="11" fill="#be123c">-OH (C5) → C2</text>
+            <defs><marker id="arrowRed2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#e11d48"/></marker></defs>
+          `;
+          exp.innerHTML = `<strong>D-Fruttosio (Chetoesoso):</strong> Possiede un gruppo chetonico in <strong>C2</strong> e <strong>3 carboni chirali</strong> (C3, C4, C5). L'-OH sul C5 è a destra (serie D). Ciclizzando tra C5 e C2 genera un <strong>anello furanosico a 5 atomi</strong> (4 C + 1 O).`;
+        }
+      } else {
+        if (molecule === 'glucosio') {
+          const isAlpha = anomer === 'alpha';
+          svg.innerHTML = `
+            <text x="280" y="28" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">${isAlpha ? 'α' : 'β'}-D-Glucopiranosio (Proiezione di Haworth)</text>
+            <polyline points="160,185 215,125 328,125" fill="none" stroke="#334155" stroke-width="2.5"/>
+            <polyline points="362,125 400,185" fill="none" stroke="#334155" stroke-width="2.5"/>
+            <polyline points="160,185 215,245 345,245 400,185" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round"/>
+            <text x="345" y="131" text-anchor="middle" font-size="18" font-weight="800" fill="#e11d48">O</text>
+            <circle cx="400" cy="185" r="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            ${hl.numbers ? '<text x="416" y="189" font-size="12" font-weight="800" fill="#b45309">C1*</text>' : ''}
+            <line x1="400" y1="142" x2="400" y2="175" stroke="#334155" stroke-width="2.2"/>
+            <line x1="400" y1="195" x2="400" y2="230" stroke="#334155" stroke-width="2.2"/>
+            <text x="400" y="134" text-anchor="middle" font-size="15" font-weight="800" fill="${!isAlpha ? '#059669' : '#475569'}">${isAlpha ? 'H' : 'OH'}</text>
+            <text x="400" y="248" text-anchor="middle" font-size="15" font-weight="800" fill="${isAlpha ? '#059669' : '#475569'}">${isAlpha ? 'OH' : 'H'}</text>
+            <line x1="345" y1="210" x2="345" y2="282" stroke="#334155" stroke-width="2"/>
+            <text x="345" y="203" text-anchor="middle" font-size="14" fill="#475569">H</text>
+            <text x="345" y="298" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">OH</text>
+            ${hl.numbers ? '<text x="360" y="262" font-size="11" font-weight="700" fill="#2563eb">C2</text>' : ''}
+            <line x1="215" y1="210" x2="215" y2="282" stroke="#334155" stroke-width="2"/>
+            <text x="215" y="203" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">OH</text>
+            <text x="215" y="298" text-anchor="middle" font-size="14" fill="#475569">H</text>
+            ${hl.numbers ? '<text x="195" y="262" font-size="11" font-weight="700" fill="#2563eb">C3</text>' : ''}
+            <line x1="160" y1="145" x2="160" y2="225" stroke="#334155" stroke-width="2"/>
+            <text x="160" y="138" text-anchor="middle" font-size="14" fill="#475569">H</text>
+            <text x="160" y="242" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">OH</text>
+            ${hl.numbers ? '<text x="138" y="189" font-size="11" font-weight="700" fill="#2563eb">C4</text>' : ''}
+            <line x1="215" y1="88" x2="215" y2="160" stroke="#334155" stroke-width="2"/>
+            <text x="215" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="${hl.seriesD ? '#047857' : '#0f172a'}">CH<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">OH</tspan></text>
+            <text x="215" y="175" text-anchor="middle" font-size="14" fill="#475569">H</text>
+            ${hl.numbers ? '<text x="195" y="122" font-size="11" font-weight="700" fill="#2563eb">C5</text><text x="255" y="80" font-size="11" font-weight="700" fill="#2563eb">C6</text>' : ''}
+            <text x="280" y="342" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">Equilibrio in acqua (Mutarotazione): ~36% α  ⇌  &lt;0,05% aperta  ⇌  ~64% β</text>
+          `;
+          exp.innerHTML = `<strong>Anomero ${isAlpha ? 'α (alfa)' : 'β (beta)'} del D-Glucosio:</strong> Il <strong>C1</strong> (evidenziato in ambra) è il nuovo <em>carbonio anomerico</em>. Nell'anomero <strong>α</strong> il gruppo -OH è <strong>in basso</strong> (trans rispetto al -CH<sub>2</sub>OH sul C6); nell'anomero <strong>β</strong> è <strong>in alto</strong> (cis).`;
+        } else {
+          const isAlpha = anomer === 'alpha';
+          svg.innerHTML = `
+            <text x="280" y="28" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">${isAlpha ? 'α' : 'β'}-D-Fruttofuranosio (Proiezione di Haworth)</text>
+            <polyline points="175,175 265,112" fill="none" stroke="#334155" stroke-width="2.5"/>
+            <polyline points="295,112 385,175" fill="none" stroke="#334155" stroke-width="2.5"/>
+            <polyline points="175,175 220,250 340,250 385,175" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round"/>
+            <text x="280" y="114" text-anchor="middle" font-size="18" font-weight="800" fill="#e11d48">O</text>
+            <circle cx="385" cy="175" r="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            ${hl.numbers ? '<text x="403" y="179" font-size="12" font-weight="800" fill="#b45309">C2*</text>' : ''}
+            <line x1="385" y1="132" x2="385" y2="165" stroke="#334155" stroke-width="2.2"/>
+            <line x1="385" y1="185" x2="385" y2="222" stroke="#334155" stroke-width="2.2"/>
+            <text x="385" y="124" text-anchor="middle" font-size="14" font-weight="800" fill="${!isAlpha ? '#059669' : '#1e293b'}">${isAlpha ? 'CH₂OH' : 'OH'}</text>
+            <text x="385" y="240" text-anchor="middle" font-size="14" font-weight="800" fill="${isAlpha ? '#059669' : '#1e293b'}">${isAlpha ? 'OH' : 'CH₂OH'}</text>
+            <line x1="340" y1="218" x2="340" y2="285" stroke="#334155" stroke-width="2"/>
+            <text x="340" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">OH</text>
+            <text x="340" y="302" text-anchor="middle" font-size="14" fill="#475569">H</text>
+            ${hl.numbers ? '<text x="355" y="266" font-size="11" font-weight="700" fill="#2563eb">C3</text>' : ''}
+            <line x1="220" y1="218" x2="220" y2="285" stroke="#334155" stroke-width="2"/>
+            <text x="220" y="210" text-anchor="middle" font-size="14" fill="#475569">H</text>
+            <text x="220" y="302" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">OH</text>
+            ${hl.numbers ? '<text x="198" y="266" font-size="11" font-weight="700" fill="#2563eb">C4</text>' : ''}
+            <line x1="175" y1="132" x2="175" y2="215" stroke="#334155" stroke-width="2"/>
+            <text x="175" y="124" text-anchor="middle" font-size="14" font-weight="800" fill="${hl.seriesD ? '#047857' : '#0f172a'}">CH<tspan dy="3" font-size="10">2</tspan><tspan dy="-3">OH</tspan></text>
+            <text x="175" y="232" text-anchor="middle" font-size="14" fill="#475569">H</text>
+            ${hl.numbers ? '<text x="152" y="179" font-size="11" font-weight="700" fill="#2563eb">C5</text>' : ''}
+          `;
+          exp.innerHTML = `<strong>Anomero ${isAlpha ? 'α (alfa)' : 'β (beta)'} del D-Fruttosio:</strong> Il carbonio anomerico è il <strong>C2</strong>. L'anello è a 5 atomi (furanosico), ma la molecola resta un <strong>esoso</strong> (6 atomi di carbonio, con C1 e C6 fuori dall'anello).`;
+        }
+      }
+    }
+
+    /* ===========================================================
+       4. MODULO 3: COSTRUTTORE DISACCARIDI
+    =========================================================== */
+    const disaccharideData = {
+      maltosio: { name: 'Maltosio', u1: 'α-D-Glucosio', u2: 'D-Glucosio', bond: 'α(1→4)', enzyme: 'Maltasi', reducing: true,
+        reason: 'È uno zucchero RIDUCENTE perché il carbonio anomerico C1 della seconda unità di glucosio rimane libero (emiacetale).' },
+      lattosio: { name: 'Lattosio', u1: 'β-D-Galattosio', u2: 'D-Glucosio', bond: 'β(1→4)', enzyme: 'Lattasi', reducing: true,
+        reason: 'È uno zucchero RIDUCENTE perché il carbonio anomerico C1 del glucosio non è impegnato nel legame glicosidico.' },
+      saccarosio: { name: 'Saccarosio', u1: 'α-D-Glucosio', u2: 'β-D-Fruttosio', bond: 'α(1→2)β', enzyme: 'Saccarasi', reducing: false,
+        reason: 'È NON RIDUCENTE perché il legame coinvolge entrambi i carboni anomerici (C1 del glucosio e C2 del fruttosio).' }
+    };
+    let currentDis = 'maltosio';
+    let currentDisState = 'condensed';
+
+    function selectDisaccharide(key) {
+      currentDis = key;
+      ['maltosio', 'lattosio', 'saccarosio'].forEach(k => {
+        const btn = document.getElementById('btnDis' + k.charAt(0).toUpperCase() + k.slice(1));
+        btn.className = k === key
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+      });
+      renderDisaccharide();
+    }
+    function setDisaccharideState(st) { currentDisState = st; renderDisaccharide(); }
+    function renderDisaccharide() {
+      const d = disaccharideData[currentDis];
+      const svg = document.getElementById('disaccharideSvg');
+      const isCond = currentDisState === 'condensed';
+      const isFruct = currentDis === 'saccarosio';
+      const shift = isCond ? 0 : 28;
+      svg.innerHTML = `
+        <g transform="translate(${-shift}, 0)">
+          <polygon points="100,115 135,70 215,70 250,115 215,160 135,160" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+          <text x="175" y="112" text-anchor="middle" font-size="13" font-weight="800" fill="#1e40af">${d.u1}</text>
+          <text x="236" y="119" font-size="11" font-weight="700" fill="#b45309">C1</text>
+          ${!isCond ? '<text x="262" y="120" font-size="13" font-weight="800" fill="#e11d48">-OH</text>' : ''}
+        </g>
+        ${isCond ? `
+          <path d="M250,115 Q340,155 430,115" fill="none" stroke="#059669" stroke-width="3.5"/>
+          <circle cx="340" cy="135" r="15" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+          <text x="340" y="140" text-anchor="middle" font-size="15" font-weight="800" fill="#065f46">O</text>
+          <text x="340" y="95" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">Legame ${d.bond}</text>
+          <text x="340" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">+ H<tspan dy="3" font-size="9">2</tspan><tspan dy="-3">O eliminata</tspan></text>
+        ` : `
+          <text x="340" y="95" text-anchor="middle" font-size="13" font-weight="800" fill="#d97706">Idrolisi (+ H₂O)</text>
+          <text x="340" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Enzima: ${d.enzyme}</text>
+          <text x="340" y="148" text-anchor="middle" font-size="11" fill="#64748b">Monosaccaridi separati</text>
+        `}
+        <g transform="translate(${shift}, 0)">
+          ${isFruct ? `
+            <polygon points="430,115 495,70 560,115 535,160 455,160" fill="#fefce8" stroke="#d97706" stroke-width="3"/>
+            <text x="495" y="120" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">${d.u2}</text>
+            <text x="442" y="119" font-size="11" font-weight="700" fill="#b45309">C2</text>
+          ` : `
+            <polygon points="430,115 465,70 545,70 580,115 545,160 465,160" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>
+            <text x="505" y="112" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">${d.u2}</text>
+            <text x="442" y="119" font-size="11" font-weight="700" fill="#2563eb">C4</text>
+          `}
+          ${!isCond ? '<text x="394" y="120" font-size="13" font-weight="800" fill="#e11d48">HO-</text>' : ''}
+        </g>
+      `;
+      document.getElementById('disaccharideInfo').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-bold uppercase text-slate-500">Legame & Enzima</div>
+          <div class="font-bold text-slate-900 mt-0.5">${d.name}: legame ${d.bond}</div>
+          <div class="text-slate-600 mt-0.5">Enzima digestivo: <strong>${d.enzyme}</strong></div>
+        </div>
+        <div class="md:col-span-2 p-3.5 rounded-xl ${d.reducing ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} border">
+          <div class="text-[11px] font-bold uppercase ${d.reducing ? 'text-emerald-700' : 'text-amber-700'}">Potere Riducente</div>
+          <div class="text-slate-800 font-medium mt-0.5">${d.reason}</div>
+        </div>
+      `;
+    }
+
+    /* ===========================================================
+       5. MODULO 4A: MOTORE 3D NATIVO Z-BUFFER (100% OFFLINE)
+    =========================================================== */
+    let current3DModel = 'glucopiranosio';
+    let autoRotate3D = true;
+    let rotX = 0.35, rotY = 0.55, zoomScale = 1.0;
+    let isDragging3D = false, lastDrag = { x: 0, y: 0 };
+    let animTime = 0;
+
+    // Parametri interattivi per i 5 modelli 3D
+    const state3D = {
+      glucAnomer: 'alpha',   // 'alpha' | 'beta'
+      glucBlend: 0,          // 0 = alpha, 1 = beta (animato fluido)
+      glucNumbers: true,
+      amilosioIodine: false,
+      iodineProgress: 0,     // 0..1 animazione scorrimento I2
+      cellulosaHBonds: true
+    };
+
+    const atomStyles = {
+      C:   { r: 16, c1: '#64748b', c2: '#1e293b', text: '#ffffff' },
+      O:   { r: 17, c1: '#fb7185', c2: '#be123c', text: '#ffffff' },
+      H:   { r: 10, c1: '#ffffff', c2: '#cbd5e1', text: '#334155' },
+      I:   { r: 22, c1: '#a855f7', c2: '#4c1d95', text: '#ffffff' },
+      C_A: { r: 18, c1: '#fbbf24', c2: '#b45309', text: '#ffffff' }, // Carbonio anomerico evidenziato
+      O_G: { r: 19, c1: '#fde047', c2: '#ca8a04', text: '#422006' }  // Ponte O-glicosidico dorato
+    };
+
+    function buildModelGeometry(key) {
+      const atoms = [];
+      const bonds = [];
+      const addA = (x, y, z, type, label = '') => { atoms.push({ x, y, z, type, label }); return atoms.length - 1; };
+      const addB = (a, b, style = 'covalent') => bonds.push({ a, b, style });
+
+      if (key === 'glucopiranosio') {
+        // Sedia 3D realistica (C1..C5 + O5)
+        const c1 = addA( 1.45,  0.25,  0.00, 'C_A', state3D.glucNumbers ? 'C1*' : '');
+        const c2 = addA( 0.72, -0.25,  1.22, 'C',   state3D.glucNumbers ? 'C2' : '');
+        const c3 = addA(-0.72,  0.25,  1.22, 'C',   state3D.glucNumbers ? 'C3' : '');
+        const c4 = addA(-1.45, -0.25,  0.00, 'C',   state3D.glucNumbers ? 'C4' : '');
+        const c5 = addA(-0.72,  0.25, -1.22, 'C',   state3D.glucNumbers ? 'C5' : '');
+        const o5 = addA( 0.72, -0.25, -1.22, 'O',   'O');
+        addB(c1, c2); addB(c2, c3); addB(c3, c4); addB(c4, c5); addB(c5, o5); addB(o5, c1);
+
+        // C6 (-CH2OH) equatoriale su C5
+        const c6 = addA(-1.35, 1.35, -2.05, 'C', state3D.glucNumbers ? 'C6' : '');
+        const o6 = addA(-0.55, 2.25, -2.55, 'O', 'OH');
+        addB(c5, c6); addB(c6, o6);
+
+        // Sostituenti equatoriali -OH su C2, C3, C4
+        const o2 = addA( 1.35, -0.55,  2.25, 'O', 'OH'); addB(c2, o2);
+        const o3 = addA(-1.35,  0.55,  2.25, 'O', 'OH'); addB(c3, o3);
+        const o4 = addA(-2.65, -0.55,  0.00, 'O', 'OH'); addB(c4, o4);
+
+        // Idrogeni assiali su C2, C3, C4, C5
+        addB(c2, addA( 0.72, -1.15,  1.22, 'H'));
+        addB(c3, addA(-0.72,  1.15,  1.22, 'H'));
+        addB(c4, addA(-1.45, -1.15,  0.00, 'H'));
+        addB(c5, addA(-0.72, -0.65, -1.22, 'H'));
+
+        // Transizione animata su C1 tra α (OH assiale giù) e β (OH equatoriale su)
+        const b = state3D.glucBlend;
+        const ohX = 1.45 + b * 1.15;
+        const ohY = -0.95 + b * 1.60;
+        const hX  = 2.60 - b * 1.15;
+        const hY  =  0.65 - b * 1.60;
+        const o1 = addA(ohX, ohY, 0.0, 'O', b < 0.5 ? 'OH (α)' : 'OH (β)');
+        const h1 = addA(hX, hY, 0.0, 'H', 'H');
+        addB(c1, o1, 'highlight');
+        addB(c1, h1);
+      } else if (key === 'fruttofuranosio') {
+        // Anello furanosico a 5 atomi (a busta)
+        const o5 = addA( 0.00,  0.85, -1.15, 'O', 'O');
+        const c2 = addA( 1.35,  0.10, -0.20, 'C_A', 'C2*');
+        const c3 = addA( 0.85, -0.45,  1.10, 'C', 'C3');
+        const c4 = addA(-0.85,  0.20,  1.10, 'C', 'C4');
+        const c5 = addA(-1.35,  0.05, -0.20, 'C', 'C5');
+        addB(o5, c2); addB(c2, c3); addB(c3, c4); addB(c4, c5); addB(c5, o5);
+
+        // C1 (-CH2OH) e -OH sul carbonio anomerico C2
+        const c1 = addA( 2.45,  0.95, -0.45, 'C', 'C1');
+        const o1 = addA( 3.25,  1.45,  0.35, 'O', 'OH');
+        addB(c2, c1); addB(c1, o1);
+        addB(c2, addA( 1.85, -0.95, -0.65, 'O', 'OH'), 'highlight');
+
+        // C6 (-CH2OH) su C5
+        const c6 = addA(-2.45,  0.95, -0.55, 'C', 'C6');
+        const o6 = addA(-3.25,  1.50,  0.25, 'O', 'OH');
+        addB(c5, c6); addB(c6, o6);
+
+        // Gruppi -OH su C3 e C4
+        addB(c3, addA( 1.25,  0.35,  2.05, 'O', 'OH'));
+        addB(c4, addA(-1.25, -0.85,  1.95, 'O', 'OH'));
+      } else if (key === 'saccarosio') {
+        // Anello 1: α-D-Glucopiranosio (sinistra)
+        const gx = -2.0;
+        const g1 = addA(gx + 1.1,  0.1,  0.0, 'C_A', 'C1*');
+        const g2 = addA(gx + 0.5, -0.2,  1.0, 'C');
+        const g3 = addA(gx - 0.6,  0.2,  1.0, 'C');
+        const g4 = addA(gx - 1.2, -0.2,  0.0, 'C');
+        const g5 = addA(gx - 0.6,  0.2, -1.0, 'C');
+        const go = addA(gx + 0.5, -0.2, -1.0, 'O', 'O');
+        addB(g1, g2); addB(g2, g3); addB(g3, g4); addB(g4, g5); addB(g5, go); addB(go, g1);
+        addB(g5, addA(gx - 1.0, 1.1, -1.6, 'C', 'C6'));
+
+        // Ponte O-glicosidico dorato α(1→2)β
+        const og = addA(0.0, -0.35, 0.0, 'O_G', 'O α(1→2)β');
+        addB(g1, og, 'highlight');
+
+        // Anello 2: β-D-Fruttofuranosio (destra)
+        const fx = 2.0;
+        const f2 = addA(fx - 1.1,  0.1,  0.0, 'C_A', 'C2*');
+        const fo = addA(fx - 0.1,  0.8, -0.9, 'O', 'O');
+        const f5 = addA(fx + 1.0,  0.1, -0.3, 'C');
+        const f4 = addA(fx + 0.6, -0.3,  0.9, 'C');
+        const f3 = addA(fx - 0.6,  0.2,  0.9, 'C');
+        addB(og, f2, 'highlight');
+        addB(f2, fo); addB(fo, f5); addB(f5, f4); addB(f4, f3); addB(f3, f2);
+        addB(f2, addA(fx - 1.3, 1.15, 0.45, 'C', 'C1'));
+        addB(f5, addA(fx + 1.8, 0.95, -0.65, 'C', 'C6'));
+      } else if (key === 'amilosio') {
+        // Elica destrorsa α(1→4) di unità esose
+        const steps = 16;
+        const R = 1.95;
+        let prev = -1;
+        for (let i = 0; i < steps; i++) {
+          const ang = i * 1.05;
+          const x = (i - steps / 2) * 0.42;
+          const y = Math.cos(ang) * R;
+          const z = Math.sin(ang) * R;
+          const idx = addA(x, y, z, i % 2 === 0 ? 'C' : 'O', i % 4 === 0 ? 'Glu' : '');
+          if (prev >= 0) addB(prev, idx, 'covalent');
+          // Piccolo gruppo -OH esterno
+          if (i % 2 === 0) {
+            const ox = x, oy = Math.cos(ang) * (R + 0.7), oz = Math.sin(ang) * (R + 0.7);
+            addB(idx, addA(ox, oy, oz, 'O'));
+          }
+          prev = idx;
+        }
+        // Catena di Iodio (I2) nel canale centrale se attivato
+        if (state3D.iodineProgress > 0.02) {
+          const p = state3D.iodineProgress;
+          const numI = 6;
+          let prevI = -1;
+          for (let j = 0; j < numI; j++) {
+            const targetX = (j - (numI - 1) / 2) * 1.05;
+            const curX = targetX + (1 - p) * 6.5;
+            const iIdx = addA(curX, 0, 0, 'I', 'I₂');
+            if (prevI >= 0) addB(prevI, iIdx, 'iodine');
+            prevI = iIdx;
+          }
+        }
+      } else if (key === 'cellulosa') {
+        // 3 catene parallele lineari β(1→4) con ponti H intercatena
+        const rowsY = [-1.65, 0, 1.65];
+        const chainNodes = [];
+        rowsY.forEach((yPos, rIdx) => {
+          const row = [];
+          for (let i = 0; i < 6; i++) {
+            const x = (i - 2.5) * 1.35;
+            const z = (i % 2 === 0 ? 0.25 : -0.25);
+            const cIdx = addA(x, yPos, z, 'C', i === 0 ? `β(1→4)` : '');
+            row.push(cIdx);
+            if (i > 0) {
+              const oMid = addA(x - 0.675, yPos + (i % 2 === 0 ? 0.22 : -0.22), 0, 'O');
+              addB(row[i - 1], oMid);
+              addB(oMid, cIdx);
+            }
+          }
+          chainNodes.push(row);
+        });
+        if (state3D.cellulosaHBonds) {
+          for (let i = 0; i < 6; i++) {
+            addB(chainNodes[0][i], chainNodes[1][i], 'hbond');
+            addB(chainNodes[1][i], chainNodes[2][i], 'hbond');
+          }
+        }
+      }
+      return { atoms, bonds };
+    }
+
+    function select3DModel(modelKey) {
+      current3DModel = modelKey;
+      document.querySelectorAll('.m3d-btn').forEach(b => {
+        const active = b.dataset.m3d === modelKey;
+        b.className = active
+          ? 'm3d-btn px-3 py-2.5 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 text-blue-900 transition'
+          : 'm3d-btn px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition';
+      });
+      render3DControls();
+    }
+
+    function render3DControls() {
+      const bar = document.getElementById('controls3DBar');
+      const desc = document.getElementById('desc3DBox');
+
+      if (current3DModel === 'glucopiranosio') {
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span class="text-slate-600">Anomero C1*:</span>
+            <button onclick="state3D.glucAnomer='alpha';render3DControls()" class="px-3 py-1.5 rounded-xl ${state3D.glucAnomer==='alpha'?'bg-emerald-600 text-white':'bg-white border border-slate-300 text-slate-700'}">α (OH assiale giù)</button>
+            <button onclick="state3D.glucAnomer='beta';render3DControls()" class="px-3 py-1.5 rounded-xl ${state3D.glucAnomer==='beta'?'bg-emerald-600 text-white':'bg-white border border-slate-300 text-slate-700'}">β (OH equatoriale su)</button>
+            <label class="ml-2 flex items-center gap-1.5 cursor-pointer bg-blue-50 border border-blue-200 text-blue-900 px-3 py-1.5 rounded-xl">
+              <input type="checkbox" ${state3D.glucNumbers ? 'checked' : ''} onchange="state3D.glucNumbers=this.checked" class="accent-blue-600"/>
+              Numerazione C1–C6
+            </label>
+          </div>
+        `;
+        desc.innerHTML = `<strong>Conformazione a Sedia 3D del D-Glucopiranosio:</strong> È la geometria più stabile perché riduce l'ingombro sterico. Nell'anomero <strong>β</strong> tutti i gruppi voluminosi (compreso l'-OH su C1*) sono in posizione <em>equatoriale</em>, spiegando perché in acqua il β-glucosio è più abbondante (~64%) dell'α (~36%).`;
+      } else if (current3DModel === 'fruttofuranosio') {
+        bar.innerHTML = `<span class="text-xs font-semibold text-slate-700">Anello furanosico a 5 atomi (4 C + 1 O) in conformazione a busta, con <strong>C1</strong> e <strong>C6</strong> esterni all'anello.</span>`;
+        desc.innerHTML = `<strong>D-Fruttofuranosio 3D:</strong> Pur formando un anello pentagonale, il fruttosio è un <strong>esoso</strong> (6 atomi di carbonio). Il carbonio anomerico è il <strong>C2*</strong> (evidenziato in ambra).`;
+      } else if (current3DModel === 'saccarosio') {
+        bar.innerHTML = `<span class="text-xs font-semibold text-slate-700">Legame O-glicosidico <strong>α(1→2)β</strong> evidenziato in oro tra α-D-glucosio (sinistra) e β-D-fruttosio (destra).</span>`;
+        desc.innerHTML = `<strong>Saccarosio 3D (Zucchero Non Riducente):</strong> Il ponte dorato unisce <strong>C1* del glucosio</strong> con <strong>C2* del fruttosio</strong>. Poiché entrambi i carboni anomerici sono bloccati, nessun anello può aprirsi: per questo il saggio di Fehling è negativo.`;
+      } else if (current3DModel === 'amilosio') {
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+            <button onclick="state3D.amilosioIodine=!state3D.amilosioIodine;render3DControls()" class="px-4 py-2 rounded-xl ${state3D.amilosioIodine ? 'bg-purple-600 text-white shadow-sm' : 'bg-white border border-purple-300 text-purple-800 hover:bg-purple-50'} transition">
+              ${state3D.amilosioIodine ? '🟣 Rimuovi Iodio (I₂) dal canale' : '💧 Inserisci Iodio (I₂) — Complesso Lugol'}
+            </button>
+            <span class="text-slate-600 font-medium">Osserva lo scorrimento dello iodio dentro l'elica α(1→4)!</span>
+          </div>
+        `;
+        desc.innerHTML = `<strong>Amilosio 3D & Saggio di Lugol:</strong> I legami α(1→4) inducono la catena dell'amido ad avvolgersi in un'<strong>elica cava</strong>. Quando si aggiunge il reattivo di Lugol, gli atomi di <strong>iodio (viola)</strong> si incastrano nel canale centrale generando la tipica colorazione <strong>blu-viola intenso</strong>.`;
+      } else if (current3DModel === 'cellulosa') {
+        bar.innerHTML = `
+          <label class="flex items-center gap-2 cursor-pointer bg-cyan-50 border border-cyan-200 text-cyan-900 px-3.5 py-1.5 rounded-xl text-xs font-bold">
+            <input type="checkbox" ${state3D.cellulosaHBonds ? 'checked' : ''} onchange="state3D.cellulosaHBonds=this.checked" class="accent-cyan-600"/>
+            Mostra Ponti a Idrogeno intercatena (ciano)
+          </label>
+        `;
+        desc.innerHTML = `<strong>Cellulosa 3D — Microfibrilla β(1→4):</strong> A differenza dell'amido, i legami β(1→4) generano catene <strong>lineari e rigide</strong> che si affiancano in parallelo, saldate da una fitta rete di <strong>ponti a idrogeno</strong> (linee ciano). Questo conferisce enorme resistenza meccanica alle piante.`;
+      }
+    }
+
+    function toggle3DAutoRotate() {
+      autoRotate3D = !autoRotate3D;
+      const btn = document.getElementById('btnAutoRot');
+      btn.textContent = `Auto-Rot: ${autoRotate3D ? 'ON' : 'OFF'}`;
+      btn.className = autoRotate3D ? 'px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold' : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold';
+    }
+    function zoom3D(factor) { zoomScale = Math.max(0.55, Math.min(1.9, zoomScale * factor)); }
+    function reset3DCamera() { rotX = 0.35; rotY = 0.55; zoomScale = 1.0; }
+
+    function resize3DCanvas() {
+      const canvas = document.getElementById('canvas3D');
+      const wrap = document.getElementById('viewport3DWrapper');
+      if (!canvas || !wrap || wrap.clientWidth === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = wrap.clientWidth * dpr;
+      canvas.height = wrap.clientHeight * dpr;
+    }
+
+    function render3DFrame() {
+      requestAnimationFrame(render3DFrame);
+      const canvas = document.getElementById('canvas3D');
+      if (!canvas || canvas.width === 0) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      animTime += 0.03;
+      if (autoRotate3D && !isDragging3D) rotY += 0.008;
+
+      // Animazione fluida anomero α <-> β
+      const targetBlend = state3D.glucAnomer === 'beta' ? 1 : 0;
+      state3D.glucBlend += (targetBlend - state3D.glucBlend) * 0.14;
+
+      // Animazione fluida scorrimento Iodio nell'amilosio
+      const targetI = state3D.amilosioIodine ? 1 : 0;
+      state3D.iodineProgress += (targetI - state3D.iodineProgress) * 0.1;
+
+      ctx.clearRect(0, 0, W, H);
+      const { atoms, bonds } = buildModelGeometry(current3DModel);
+
+      // Proiezione 3D prospettica
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const fov = 560 * dpr * zoomScale;
+      const camZ = 9.5;
+      const cx = W / 2, cy = H / 2;
+
+      const projected = atoms.map((a, idx) => {
+        const x1 = a.x * cosY - a.z * sinY;
+        const z1 = a.x * sinY + a.z * cosY;
+        const y2 = a.y * cosX - z1 * sinX;
+        const z2 = a.y * sinX + z1 * cosX;
+        const scale = fov / (camZ - z2);
+        return {
+          idx, type: a.type, label: a.label,
+          sx: cx + x1 * scale,
+          sy: cy - y2 * scale,
+          z: z2,
+          scale: scale / (65 * dpr)
+        };
+      });
+
+      // Creazione lista elementi ordinabili per Z-buffer
+      const drawList = [];
+      bonds.forEach(b => {
+        const p1 = projected[b.a], p2 = projected[b.b];
+        drawList.push({ kind: 'bond', z: (p1.z + p2.z) / 2, p1, p2, style: b.style });
+      });
+      projected.forEach(p => drawList.push({ kind: 'atom', z: p.z, p }));
+      drawList.sort((u, v) => u.z - v.z);
+
+      drawList.forEach(item => {
+        if (item.kind === 'bond') {
+          const { p1, p2, style } = item;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p1.sx, p1.sy);
+          ctx.lineTo(p2.sx, p2.sy);
+          ctx.lineCap = 'round';
+          if (style === 'hbond') {
+            ctx.setLineDash([6 * dpr, 5 * dpr]);
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3.2 * dpr;
+          } else if (style === 'highlight') {
+            const pulse = 0.75 + 0.25 * Math.sin(animTime * 2.5);
+            ctx.strokeStyle = `rgba(245, 158, 11, ${pulse})`;
+            ctx.lineWidth = 6.5 * dpr;
+          } else if (style === 'iodine') {
+            ctx.strokeStyle = '#7e22ce';
+            ctx.lineWidth = 5 * dpr;
+          } else {
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 4.5 * dpr;
+          }
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          const { p } = item;
+          const st = atomStyles[p.type] || atomStyles.C;
+          const r = Math.max(4, st.r * p.scale * dpr);
+          const grad = ctx.createRadialGradient(p.sx - r * 0.32, p.sy - r * 0.32, r * 0.1, p.sx, p.sy, r);
+          grad.addColorStop(0, st.c1);
+          grad.addColorStop(1, st.c2);
+
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(15,23,42,0.18)';
+          ctx.lineWidth = 1.2 * dpr;
+          ctx.stroke();
+
+          if (p.label) {
+            ctx.font = `800 ${Math.max(9, Math.round(10.5 * dpr))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = st.text;
+            ctx.fillText(p.label, p.sx, p.sy);
+          }
+        }
+      });
+    }
+
+    (function bind3DEvents() {
+      const canvas = document.getElementById('canvas3D');
+      const start = (x, y) => { isDragging3D = true; lastDrag = { x, y }; };
+      const move = (x, y) => {
+        if (!isDragging3D) return;
+        rotY += (x - lastDrag.x) * 0.01;
+        rotX += (y - lastDrag.y) * 0.01;
+        rotX = Math.max(-1.4, Math.min(1.4, rotX));
+        lastDrag = { x, y };
+      };
+      const end = () => { isDragging3D = false; };
+
+      canvas.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchend', end);
+      canvas.addEventListener('wheel', e => { e.preventDefault(); zoom3D(e.deltaY > 0 ? 0.92 : 1.08); }, { passive: false });
+    })();
+
+    /* ===========================================================
+       6. MODULO 4B: GALLERIA TAVOLE HD (INDEXEDDB + EXPORT HTML)
+    =========================================================== */
+    const DB_NAME = 'GlucidLab2_PlatesDB';
+    const STORE_NAME = 'plates';
+    let platesDB = null;
+
+    const plateSlots = [
+      { id: 'plate1', title: 'Tavola 1 — Ciclizzazione D-Glucosio (Anello Piranosico)', desc: 'Conformazione a sedia 3D, carbonio anomerico C1 e gruppi -OH', img: null },
+      { id: 'plate2', title: 'Tavola 2 — Amido (Elica + Iodio) vs Cellulosa (Microfibrille)', desc: 'Confronto tra α(1→4) elicoidale e β(1→4) lineare con ponti H', img: null },
+      { id: 'plate3', title: 'Tavola 3 — Legame Glicosidico nel Saccarosio', desc: 'Unione α(1→2)β tra glucosio e fruttosio con eliminazione di H₂O', img: null },
+      { id: 'plate4', title: 'Tavola 4 — Riserva di Glicogeno Ramificato', desc: 'Granulo polisaccaridico ad alta densità di ramificazioni α(1→6)', img: null }
+    ];
+
+    function openPlatesDB() {
+      return new Promise(resolve => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        };
+        req.onsuccess = e => { platesDB = e.target.result; resolve(platesDB); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function savePlateDB(id, img) {
+      if (!platesDB) return;
+      try {
+        const tx = platesDB.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put({ id, img });
+      } catch (e) {}
+    }
+
+    function loadAllPlatesDB() {
+      return new Promise(resolve => {
+        if (!platesDB) { resolve([]); return; }
+        try {
+          const tx = platesDB.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (e) { resolve([]); }
+      });
+    }
+
+    async function initPlatesGallery() {
+      const embedded = window.__EMBEDDED_PLATES__ || {};
+      await openPlatesDB();
+      const dbItems = await loadAllPlatesDB();
+      const dbMap = {};
+      dbItems.forEach(it => { dbMap[it.id] = it.img; });
+
+      plateSlots.forEach(s => {
+        if (embedded[s.id]) s.img = embedded[s.id];
+        else if (dbMap[s.id]) s.img = dbMap[s.id];
+      });
+      renderPlatesGrid();
+    }
+
+    function getPlatePlaceholderSvg(id) {
+      if (id === 'plate1') return `<svg viewBox="0 0 220 90" class="w-40 h-20 opacity-80"><polygon points="65,45 90,22 130,22 155,45 130,68 90,68" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/><circle cx="155" cy="45" r="7" fill="#f59e0b"/></svg>`;
+      if (id === 'plate2') return `<svg viewBox="0 0 220 90" class="w-40 h-20 opacity-80"><path d="M25,55 Q50,18 75,55 T125,55" fill="none" stroke="#d97706" stroke-width="4"/><line x1="145" y1="30" x2="200" y2="30" stroke="#059669" stroke-width="4"/><line x1="145" y1="60" x2="200" y2="60" stroke="#059669" stroke-width="4"/></svg>`;
+      if (id === 'plate3') return `<svg viewBox="0 0 220 90" class="w-40 h-20 opacity-80"><polygon points="35,45 55,25 85,25 100,45 85,65 55,65" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/><polygon points="125,45 150,25 180,45 168,68 138,68" fill="#fefce8" stroke="#d97706" stroke-width="2.5"/><circle cx="112" cy="48" r="8" fill="#10b981"/></svg>`;
+      return `<svg viewBox="0 0 220 90" class="w-40 h-20 opacity-80"><path d="M30,65 L190,65 M70,65 L95,30 L135,30 M125,65 L150,25 L190,25" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+    }
+
+    function renderPlatesGrid() {
+      const grid = document.getElementById('platesGrid');
+      grid.innerHTML = plateSlots.map(s => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm">${s.title}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">${s.desc}</p>
+          </div>
+          ${s.img ? `
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <img src="${s.img}" alt="${s.title}" class="w-full h-52 object-contain bg-white" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openLimModal('${s.id}')" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">🖊️ Apri su Lavagna LIM</button>
+              <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+                🔄 Sostituisci
+                <input type="file" accept="image/*" class="hidden" onchange="handlePlateUpload(event, '${s.id}')" />
+              </label>
+              <button onclick="removePlate('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-700 text-xs font-bold transition">✕</button>
+            </div>
+          ` : `
+            <div ondragover="event.preventDefault();this.classList.add('drop-active')" ondragleave="this.classList.remove('drop-active')" ondrop="handlePlateDrop(event, '${s.id}')"
+              onclick="this.querySelector('input').click()"
+              class="h-52 rounded-xl border-2 border-dashed border-slate-300 bg-white hover:border-blue-400 transition cursor-pointer flex flex-col items-center justify-center p-4 text-center">
+              ${getPlatePlaceholderSvg(s.id)}
+              <p class="text-xs font-bold text-slate-700 mt-2">Trascina qui l'immagine PNG/JPG</p>
+              <p class="text-[11px] text-slate-400">oppure clicca per caricare dal PC</p>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePlateUpload(event, '${s.id}')" />
+            </div>
+          `}
+        </div>
+      `).join('');
+    }
+
+    function loadPlateFile(file, id) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const slot = plateSlots.find(s => s.id === id);
+        if (!slot) return;
+        slot.img = e.target.result;
+        savePlateDB(id, slot.img);
+        renderPlatesGrid();
+        showToast(`Tavola caricata in "${slot.title}"!`);
+      };
+      reader.readAsDataURL(file);
+    }
+    function handlePlateUpload(e, id) { loadPlateFile(e.target.files[0], id); }
+    function handlePlateDrop(e, id) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drop-active');
+      loadPlateFile(e.dataTransfer.files[0], id);
+    }
+    function removePlate(id) {
+      const slot = plateSlots.find(s => s.id === id);
+      if (!slot) return;
+      slot.img = null;
+      savePlateDB(id, null);
+      renderPlatesGrid();
+      showToast('Immagine rimossa dallo slot.');
+    }
+    function requestClearGallery() {
+      openConfirmModal('Svuota Galleria Tavole HD', 'Vuoi rimuovere tutte le immagini caricate nei 4 slot?', () => {
+        plateSlots.forEach(s => { s.img = null; savePlateDB(s.id, null); });
+        renderPlatesGrid();
+        showToast('Galleria svuotata.');
+      });
+    }
+
+    function exportStandaloneHtml() {
+      closeLimModal();
+      const map = {};
+      let count = 0;
+      plateSlots.forEach(s => { if (s.img) { map[s.id] = s.img; count++; } });
+
+      const clone = document.documentElement.cloneNode(true);
+      const dataScript = clone.querySelector('#embedded-plates-data');
+      if (dataScript) {
+        dataScript.textContent = `window.__EMBEDDED_PLATES__ = ${JSON.stringify(map)};`;
+      }
+      const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'glucidlab-con-tavole-hd.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Esportato glucidlab-con-tavole-hd.html (${count} tavole HD incorporate)!`);
+    }
+
+    /* ===========================================================
+       LAVAGNA LIM FULLSCREEN (ANNOTAZIONE, UNDO, SCARICA PNG)
+    =========================================================== */
+    let limTool = 'pen', limColor = '#ef4444', limDrawing = false;
+    let limStart = { x: 0, y: 0 }, limSnap = null;
+    let limHistory = [];
+
+    function openLimModal(id) {
+      const slot = plateSlots.find(s => s.id === id);
+      if (!slot || !slot.img) return;
+      document.getElementById('limTitle').textContent = slot.title;
+      document.getElementById('limBgImg').src = slot.img;
+      document.getElementById('limModal').classList.remove('hidden');
+      limHistory = [];
+      setTimeout(setupLimCanvas, 50);
+    }
+    function closeLimModal() { document.getElementById('limModal').classList.add('hidden'); }
+    function setLimTool(tool, color) { limTool = tool; limColor = color; }
+
+    function setupLimCanvas() {
+      const canvas = document.getElementById('limDrawCanvas');
+      const stage = document.getElementById('limStage');
+      canvas.width = stage.clientWidth;
+      canvas.height = stage.clientHeight;
+      limHistory = [];
+    }
+    function clearLimCanvas() {
+      const canvas = document.getElementById('limDrawCanvas');
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      limHistory = [];
+    }
+    function undoLimStroke() {
+      const canvas = document.getElementById('limDrawCanvas');
+      const ctx = canvas.getContext('2d');
+      if (limHistory.length > 0) {
+        const prev = limHistory.pop();
+        ctx.putImageData(prev, 0, 0);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function downloadAnnotatedLimPng() {
+      const bgImg = document.getElementById('limBgImg');
+      const drawCanvas = document.getElementById('limDrawCanvas');
+      const stage = document.getElementById('limStage');
+      const out = document.createElement('canvas');
+      out.width = stage.clientWidth;
+      out.height = stage.clientHeight;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, out.width, out.height);
+
+      // Calcola rettangolo dell'immagine centrata (object-contain)
+      const imgRect = bgImg.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      octx.drawImage(bgImg, imgRect.left - stageRect.left, imgRect.top - stageRect.top, imgRect.width, imgRect.height);
+      octx.drawImage(drawCanvas, 0, 0);
+
+      const a = document.createElement('a');
+      a.download = 'GlucidLab_Tavola_Annotata_LIM.png';
+      a.href = out.toDataURL('image/png');
+      a.click();
+      showToast('Immagine annotata PNG scaricata!');
+    }
+
+    (function bindLimEvents() {
+      const canvas = document.getElementById('limDrawCanvas');
+      const ctx = canvas.getContext('2d');
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      };
+      const start = e => {
+        limDrawing = true;
+        limStart = getPos(e);
+        const snap = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        limHistory.push(snap);
+        if (limHistory.length > 25) limHistory.shift();
+        if (limTool === 'arrow') limSnap = snap;
+        ctx.beginPath();
+        ctx.moveTo(limStart.x, limStart.y);
+      };
+      const move = e => {
+        if (!limDrawing) return;
+        const pos = getPos(e);
+        if (limTool === 'pen' || limTool === 'highlighter') {
+          ctx.strokeStyle = limColor;
+          ctx.lineWidth = limTool === 'highlighter' ? 20 : 4;
+          ctx.lineCap = 'round';
+          ctx.lineTo(pos.x, pos.y);
+          ctx.stroke();
+        } else if (limTool === 'arrow' && limSnap) {
+          ctx.putImageData(limSnap, 0, 0);
+          ctx.strokeStyle = limColor;
+          ctx.fillStyle = limColor;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(limStart.x, limStart.y);
+          ctx.lineTo(pos.x, pos.y);
+          ctx.stroke();
+          const ang = Math.atan2(pos.y - limStart.y, pos.x - limStart.x);
+          ctx.beginPath();
+          ctx.moveTo(pos.x, pos.y);
+          ctx.lineTo(pos.x - 16 * Math.cos(ang - 0.45), pos.y - 16 * Math.sin(ang - 0.45));
+          ctx.lineTo(pos.x - 16 * Math.cos(ang + 0.45), pos.y - 16 * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+        }
+      };
+      const end = () => { limDrawing = false; };
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: true });
+      canvas.addEventListener('touchmove', move, { passive: true });
+      canvas.addEventListener('touchend', end);
+      window.addEventListener('keydown', e => { if (e.key === 'Escape') closeLimModal(); });
+    })();
+
+    /* ===========================================================
+       7. MODULO 5: BANCO DI LABORATORIO VIRTUALE
+    =========================================================== */
+    const labSamples = {
+      glucosio:   { label: 'Soluzione di Glucosio', fehling: true,  lugol: false, note: 'Aldoesoso con gruppo emiacetalico libero: riduce Cu²⁺ a Cu₂O rosso mattone.' },
+      fruttosio:  { label: 'Soluzione di Fruttosio', fehling: true,  lugol: false, note: 'Chetoesoso: in ambiente basico caldo isomerizza a glucosio dando Fehling positivo.' },
+      saccarosio: { label: 'Soluzione di Saccarosio', fehling: false, lugol: false, note: 'Zucchero non riducente (legame α1→2β): nessuna riduzione del rame.' },
+      amido:      { label: 'Salda d\'Amido', fehling: false, lugol: true,  note: 'L\'elica dell\'amilosio intrappola lo iodio (I₂) formando un complesso blu-viola scuro.' },
+      acqua:      { label: 'Acqua distillata', fehling: false, lugol: false, note: 'Controllo negativo: nessun carboidrato presente.' },
+      incognitoX: { label: 'Campione Incognito X', fehling: false, lugol: true,  note: 'Reazione netta con Lugol (blu-viola intenso), negativo al Fehling.' },
+      incognitoY: { label: 'Campione Incognito Y', fehling: true,  lugol: false, note: 'Precipitato rosso mattone al Fehling dopo riscaldamento, negativo al Lugol.' }
+    };
+    let currentReagent = null, isHeated = false, labLogs = [];
+
+    function resetTube() {
+      currentReagent = null; isHeated = false;
+      document.getElementById('tubeLiquid').setAttribute('fill', '#e2e8f0');
+      document.getElementById('tubePrecipitate').classList.add('hidden');
+      document.getElementById('tubeBubbles').classList.add('hidden');
+      document.getElementById('heatFlame').classList.add('hidden');
+      document.getElementById('btnHeat').disabled = true;
+      document.getElementById('labStatusBadge').className = 'inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+      document.getElementById('labStatusBadge').textContent = 'In attesa di reattivo';
+      document.getElementById('labResultTitle').textContent = 'Provetta pronta';
+      document.getElementById('labResultDesc').textContent = 'Aggiungi il reattivo di Fehling o di Lugol per osservare la reazione cromatica.';
+    }
+
+    function addReagent(reagent) {
+      resetTube();
+      currentReagent = reagent;
+      const sample = labSamples[document.getElementById('labSampleSelect').value];
+      if (reagent === 'fehling') {
+        document.getElementById('tubeLiquid').setAttribute('fill', '#2563eb');
+        document.getElementById('btnHeat').disabled = false;
+        document.getElementById('labStatusBadge').className = 'inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800';
+        document.getElementById('labStatusBadge').textContent = 'Fehling aggiunto (a freddo)';
+        document.getElementById('labResultTitle').textContent = 'Soluzione blu limpida (Cu²⁺)';
+        document.getElementById('labResultDesc').textContent = 'Per completare il saggio di Fehling è necessario riscaldare la provetta a bagnomaria.';
+      } else {
+        if (sample.lugol) {
+          document.getElementById('tubeLiquid').setAttribute('fill', '#1e1b4b');
+          document.getElementById('labStatusBadge').className = 'inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900';
+          document.getElementById('labStatusBadge').textContent = 'LUGOL POSITIVO';
+          document.getElementById('labResultTitle').textContent = 'Colorazione Blu-Viola Intenso!';
+          document.getElementById('labResultDesc').textContent = sample.note;
+          logExperiment(sample.label, 'Lugol', 'Positivo (Blu-viola)');
+        } else {
+          document.getElementById('tubeLiquid').setAttribute('fill', '#d97706');
+          document.getElementById('labStatusBadge').className = 'inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+          document.getElementById('labStatusBadge').textContent = 'LUGOL NEGATIVO';
+          document.getElementById('labResultTitle').textContent = 'Resta Giallo-Ambrato';
+          document.getElementById('labResultDesc').textContent = 'Assenza di amido (nessun complesso iodio-amilosio formato).';
+          logExperiment(sample.label, 'Lugol', 'Negativo (Ambrato)');
+        }
+      }
+    }
+
+    function heatTube() {
+      if (currentReagent !== 'fehling' || isHeated) return;
+      isHeated = true;
+      const sample = labSamples[document.getElementById('labSampleSelect').value];
+      document.getElementById('heatFlame').classList.remove('hidden');
+      document.getElementById('tubeBubbles').classList.remove('hidden');
+      document.getElementById('btnHeat').disabled = true;
+      setTimeout(() => {
+        if (sample.fehling) {
+          document.getElementById('tubeLiquid').setAttribute('fill', '#dc2626');
+          document.getElementById('tubePrecipitate').classList.remove('hidden');
+          document.getElementById('labStatusBadge').className = 'inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+          document.getElementById('labStatusBadge').textContent = 'FEHLING POSITIVO';
+          document.getElementById('labResultTitle').textContent = 'Precipitato Rosso Mattone (Cu₂O)!';
+          document.getElementById('labResultDesc').textContent = sample.note;
+          logExperiment(sample.label, 'Fehling + Calore', 'Positivo (Rosso mattone)');
+        } else {
+          document.getElementById('labStatusBadge').className = 'inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+          document.getElementById('labStatusBadge').textContent = 'FEHLING NEGATIVO';
+          document.getElementById('labResultTitle').textContent = 'Resta Blu Limpido';
+          document.getElementById('labResultDesc').textContent = sample.note;
+          logExperiment(sample.label, 'Fehling + Calore', 'Negativo (Blu)');
+        }
+      }, 650);
+    }
+
+    function logExperiment(sample, test, outcome) {
+      labLogs.unshift({ sample, test, outcome });
+      document.getElementById('labLogList').innerHTML = labLogs.map(l => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div><div class="font-bold text-slate-800">${l.sample}</div><div class="text-[11px] text-slate-500">${l.test}</div></div>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${l.outcome.startsWith('Positivo') ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${l.outcome}</span>
+        </div>
+      `).join('');
+    }
+    function clearLabLog() { labLogs = []; document.getElementById('labLogList').innerHTML = '<p class="text-slate-400 italic">Quaderno pulito.</p>'; }
+    function verifyUnknowns() {
+      const gx = document.getElementById('guessX').value, gy = document.getElementById('guessY').value;
+      const fb = document.getElementById('unknownFeedback');
+      fb.classList.remove('hidden');
+      if (!gx || !gy) {
+        fb.className = 'text-xs font-medium p-3 rounded-xl bg-amber-100 text-amber-900';
+        fb.textContent = 'Seleziona una diagnosi per entrambi i campioni incogniti X e Y.';
+      } else if (gx === 'amido' && gy === 'glucosio') {
+        fb.className = 'text-xs font-bold p-3 rounded-xl bg-emerald-600 text-white';
+        fb.textContent = '🎉 Diagnosi esatta! X è Amido (Lugol positivo) e Y è uno zucchero riducente come il Glucosio (Fehling positivo).';
+      } else {
+        fb.className = 'text-xs font-medium p-3 rounded-xl bg-rose-100 text-rose-900';
+        fb.textContent = '❌ Non del tutto esatto. Ricorda: il Lugol identifica l\'amido (blu-viola), mentre il Fehling a caldo identifica gli zuccheri riducenti (rosso mattone). Riprova!';
+      }
+    }
+
+    /* ===========================================================
+       8. MODULO 6: VERIFICA FORMATIVA (8 DOMANDE)
+    =========================================================== */
+    const quizQuestions = [
+      { topic: 'Classificazione', q: 'Quale tra i seguenti carboidrati è un monosaccaride chetoesoso?', options: ['D-Glucosio', 'D-Fruttosio', 'D-Ribosio', 'Saccarosio'], correct: 1, feedback: 'Il D-Fruttosio ha 6 atomi di carbonio (esoso) e un gruppo chetonico in C2 (chetoso). Il glucosio è un aldoesoso, il ribosio un aldopentoso.' },
+      { topic: 'Anomeri α e β', q: 'Nella proiezione di Haworth del D-glucopiranosio, cosa distingue l\'anomero α dall\'anomero β?', options: ['La posizione del gruppo -OH sul carbonio anomerico C1 (basso per α, alto per β)', 'Il numero di atomi di carbonio nell\'anello', 'La presenza di un gruppo chetonico anziché aldeidico', 'Il fatto che uno sia della serie D e l\'altro della serie L'], correct: 0, feedback: 'Gli anomeri α e β differiscono esclusivamente per la configurazione del carbonio anomerico (C1 nel glucosio): -OH in basso per α, in alto per β.' },
+      { topic: 'Legame Glicosidico', q: 'La formazione di un disaccaride a partire da due monosaccaridi avviene tramite:', options: ['Idrolisi con consumo di una molecola d\'acqua', 'Condensazione con eliminazione di una molecola d\'acqua', 'Ossidazione del gruppo alcolico in C6', 'Riduzione del legame emiacetalico'], correct: 1, feedback: 'Il legame O-glicosidico si forma per condensazione (-H₂O). La reazione inversa (digestione) è l\'idrolisi (+H₂O).' },
+      { topic: 'Zuccheri Riducenti', q: 'Perché il saccarosio NON è uno zucchero riducente (dà saggio di Fehling negativo)?', options: ['Perché è insolubile in acqua', 'Perché è un polisaccaride ad alto peso molecolare', 'Perché il legame α(1→2)β impegna entrambi i carboni anomerici di glucosio e fruttosio', 'Perché contiene solo gruppi chetonici'], correct: 2, feedback: 'Senza un carbonio emiacetalico libero, l\'anello non può aprirsi per esporre il gruppo riducente.' },
+      { topic: 'Saggi di Laboratorio', q: 'Aggiungendo poche gocce di reattivo di Lugol (I₂/KI) a una provetta si ottiene subito una colorazione blu-viola scuro. Il campione contiene:', options: ['Glucosio', 'Lattosio', 'Amido', 'Acqua distillata'], correct: 2, feedback: 'Il saggio di Lugol è specifico per l\'amido: le molecole di iodio si inseriscono nella struttura elicoidale dell\'amilosio.' },
+      { topic: 'Cellulosa vs Amido', q: 'Perché l\'organismo umano digerisce l\'amido ma non riesce a digerire la cellulosa?', options: ['La cellulosa non è fatta di glucosio', 'L\'uomo non possiede enzimi in grado di idrolizzare il legame β(1→4) glicosidico', 'La cellulosa è troppo solubile in acqua', 'L\'amido contiene azoto mentre la cellulosa no'], correct: 1, feedback: 'Entrambi sono polimeri del D-glucosio, ma le amilasi umane riconoscono solo i legami α(1→4) e non i legami β(1→4) della cellulosa.' },
+      { topic: 'Intolleranza al Lattosio', q: 'Da quali monosaccaridi è formato il lattosio e quale enzima è carente negli intolleranti?', options: ['Glucosio + Fruttosio; enzima saccarasi', 'Glucosio + Glucosio; enzima maltasi', 'β-D-Galattosio + D-Glucosio; enzima lattasi', 'Ribosio + Glucosio; enzima amilasi'], correct: 2, feedback: 'Il lattosio è formato da galattosio e glucosio uniti da legame β(1→4), scisso nell\'intestino dall\'enzima lattasi.' },
+      { topic: 'Ruolo Energetico', q: 'Qual è l\'apporto energetico medio dei carboidrati nell\'alimentazione umana?', options: ['4 kcal/g', '9 kcal/g', '1 kcal/g', '15 kcal/g'], correct: 0, feedback: 'I carboidrati forniscono circa 4 kcal per grammo (come le proteine), mentre i lipidi forniscono circa 9 kcal/g.' }
+    ];
+    let qIdx = 0, qScore = 0, wrongTopics = [];
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      document.getElementById('quizScoreBadge').textContent = `Punteggio: ${qScore} / ${quizQuestions.length}`;
+      if (qIdx >= quizQuestions.length) {
+        document.getElementById('quizProgressText').textContent = 'Verifica completata!';
+        document.getElementById('quizProgressBar').style.width = '100%';
+        const level = qScore >= 7 ? 'Eccellente (Padronanza avanzata)' : qScore >= 5 ? 'Buono (Obiettivi raggiunti)' : 'In consolidamento (Consigliato ripasso)';
+        container.innerHTML = `
+          <div class="text-center space-y-4 py-4 fade-in">
+            <div class="text-4xl font-extrabold text-blue-600">${qScore} / ${quizQuestions.length}</div>
+            <div class="inline-block px-3.5 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold">${level}</div>
+            ${wrongTopics.length > 0 ? `<div class="text-left max-w-md mx-auto bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900"><div class="font-bold mb-1">Argomenti da ripassare:</div><ul class="list-disc list-inside space-y-0.5">${[...new Set(wrongTopics)].map(t => `<li>${t}</li>`).join('')}</ul></div>` : '<p class="text-sm text-emerald-700 font-semibold">Perfetto! Hai risposto correttamente a tutte le domande.</p>'}
+            <button onclick="qIdx=0;qScore=0;wrongTopics=[];renderQuiz()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition">🔄 Ricomincia verifica</button>
+          </div>`;
+        return;
+      }
+      const item = quizQuestions[qIdx];
+      document.getElementById('quizProgressText').textContent = `Domanda ${qIdx + 1} di ${quizQuestions.length} • ${item.topic}`;
+      document.getElementById('quizProgressBar').style.width = `${((qIdx + 1) / quizQuestions.length) * 100}%`;
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${item.q}</h3>
+          <div id="quizOptions" class="space-y-2.5">
+            ${item.options.map((opt, i) => `<button onclick="answerQuiz(${i})" class="quiz-opt w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-xs sm:text-sm font-medium text-slate-800 transition"><span class="font-bold text-blue-600 mr-2">${String.fromCharCode(65 + i)}.</span>${opt}</button>`).join('')}
+          </div>
+          <div id="quizFeedback" class="hidden p-4 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+          <div class="flex justify-end"><button id="btnNextQ" onclick="qIdx++;renderQuiz()" class="hidden px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">${qIdx === quizQuestions.length - 1 ? 'Vedi Risultato Finale →' : 'Prossima Domanda →'}</button></div>
+        </div>`;
+    }
+    function answerQuiz(choice) {
+      const item = quizQuestions[qIdx];
+      document.querySelectorAll('.quiz-opt').forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.correct) b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'font-bold');
+        else if (i === choice && choice !== item.correct) b.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+      });
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden');
+      if (choice === item.correct) {
+        qScore++;
+        fb.className = 'p-4 rounded-xl text-xs sm:text-sm bg-emerald-50 border border-emerald-200 text-emerald-900';
+        fb.innerHTML = `<strong>✅ Risposta corretta!</strong> ${item.feedback}`;
+      } else {
+        wrongTopics.push(item.topic);
+        fb.className = 'p-4 rounded-xl text-xs sm:text-sm bg-rose-50 border border-rose-200 text-rose-900';
+        fb.innerHTML = `<strong>❌ Risposta errata.</strong> ${item.feedback}`;
+      }
+      document.getElementById('quizScoreBadge').textContent = `Punteggio: ${qScore} / ${quizQuestions.length}`;
+      document.getElementById('btnNextQ').classList.remove('hidden');
+    }
+
+    /* ===========================================================
+       INIZIALIZZAZIONE GLOBALE
+    =========================================================== */
+    window.onload = function () {
+      renderMoleculeGrid();
+      renderMoleculeDetail();
+      renderStructureSvg();
+      renderDisaccharide();
+      select3DModel('glucopiranosio');
+      resize3DCanvas();
+      render3DFrame();
+      initPlatesGallery();
+      renderQuiz();
+    };
+    window.addEventListener('resize', resize3DCanvas);
+  </script>
+</body>
+</html>

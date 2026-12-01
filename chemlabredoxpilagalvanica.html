@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChemLab Redox &amp; Pila Galvanica</title>
+    <style>
+        /* =========================================================================
+           1. VARIABILI DESIGN & RESET (100% CSS PURO, ZERO DIPENDENZE ESTERNE)
+           ========================================================================= */
+        :root {
+            --bg-main: #0b1220;
+            --bg-card: #131f35;
+            --bg-card-2: #0f1a2e;
+            --bg-input: #080e1a;
+            --border: #263859;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --cyan: #38bdf8;
+            --cyan-dark: #0284c7;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --coral: #f43f5e;
+            --violet: #a78bfa;
+            --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            line-height: 1.55;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+        }
+
+        /* =========================================================================
+           2. HEADER & NAVIGAZIONE A 3 SCHEDE
+           ========================================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: rgba(11, 18, 32, 0.96);
+            border-bottom: 1px solid var(--border);
+            padding: 0.8rem 1.25rem;
+        }
+
+        .header-inner {
+            max-width: 1260px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--cyan-dark), var(--cyan));
+            color: #0b1220;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        .brand-text h1 {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--cyan);
+            letter-spacing: -0.02em;
+        }
+
+        .brand-text p {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            background-color: var(--bg-input);
+            padding: 0.32rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-ui);
+            font-size: 0.86rem;
+            font-weight: 700;
+            padding: 0.58rem 1rem;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background-color: rgba(56, 189, 248, 0.1);
+        }
+
+        .tab-btn.active {
+            background-color: var(--cyan-dark);
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(2, 132, 199, 0.45);
+        }
+
+        /* =========================================================================
+           3. CONTENITORE PRINCIPALE & COMPONENTI COMUNI
+           ========================================================================= */
+        .main-container {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem 3.5rem;
+        }
+
+        .tab-section {
+            display: none;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0.24rem 0.65rem;
+            border-radius: 999px;
+            margin-bottom: 0.55rem;
+        }
+
+        .badge-cyan { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+        .badge-emerald { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
+        .badge-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+        .badge-coral { background: rgba(244, 63, 94, 0.16); color: var(--coral); border: 1px solid rgba(244, 63, 94, 0.35); }
+        .badge-violet { background: rgba(167, 139, 250, 0.16); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.35); }
+
+        h2 { font-size: 1.55rem; font-weight: 800; margin-bottom: 0.45rem; }
+        h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.35rem; }
+        .subtitle { color: var(--text-muted); font-size: 0.94rem; max-width: 860px; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+
+        .btn {
+            background-color: var(--cyan-dark);
+            color: #ffffff;
+            border: none;
+            padding: 0.55rem 1rem;
+            border-radius: 9px;
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn:hover { background-color: #0369a1; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-outline {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        .btn-outline:hover { border-color: var(--cyan); background-color: #101d36; }
+        .btn-emerald { background-color: #059669; }
+        .btn-emerald:hover { background-color: #047857; }
+        .btn-amber { background-color: #d97706; }
+        .btn-amber:hover { background-color: #b45309; }
+        .btn-sm { padding: 0.42rem 0.78rem; font-size: 0.8rem; }
+
+        /* =========================================================================
+           4. TAB 1: REGOLE REDOX & ESERCIZIO GUIDATO
+           ========================================================================= */
+        .concept-box {
+            background-color: var(--bg-card-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+        }
+        .concept-ox { border-left: 5px solid var(--coral); }
+        .concept-red { border-left: 5px solid var(--emerald); }
+
+        .eq-banner {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 1.06rem;
+            font-weight: 700;
+            margin-top: 0.85rem;
+        }
+
+        /* 7 Regole d'Oro */
+        .rule-card {
+            background-color: var(--bg-card-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.1rem;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+        .rule-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+        }
+        .rule-card.open {
+            border-color: var(--amber);
+            background-color: #162440;
+        }
+        .rule-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+        .rule-val {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--cyan);
+        }
+        .rule-toggle-hint {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--amber);
+            margin-top: 0.45rem;
+        }
+        .rule-extra {
+            display: none;
+            margin-top: 0.7rem;
+            padding-top: 0.7rem;
+            border-top: 1px dashed var(--border);
+            font-size: 0.85rem;
+            color: #e2e8f0;
+        }
+        .rule-card.open .rule-extra {
+            display: block;
+        }
+
+        /* Stepper 6 Passaggi */
+        .step-nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .step-pills {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.45rem;
+            margin: 1rem 0;
+        }
+        @media (max-width: 700px) {
+            .step-pills { grid-template-columns: repeat(3, 1fr); }
+        }
+        .step-pill {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.55rem 0.3rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .step-pill.active {
+            background-color: var(--cyan-dark);
+            border-color: var(--cyan);
+            color: #ffffff;
+        }
+        .step-pill.done {
+            border-color: var(--emerald);
+            color: var(--emerald);
+        }
+        .step-card {
+            background-color: var(--bg-card-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 0.85rem;
+        }
+
+        /* =========================================================================
+           5. TAB 2: PALESTRA DI BILANCIAMENTO (15 ESERCIZI)
+           ========================================================================= */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .filter-btn {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background-color: var(--cyan-dark);
+            border-color: var(--cyan);
+            color: #ffffff;
+        }
+
+        .score-pill {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid var(--emerald);
+            color: var(--emerald);
+            padding: 0.55rem 1rem;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.92rem;
+        }
+
+        .ex-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1.15rem;
+        }
+        .ex-card.solved {
+            border-color: var(--emerald);
+        }
+
+        .ex-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .eq-row {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 0.85rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .sp-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.6rem;
+            border-radius: 9px;
+        }
+
+        .coeff-in {
+            width: 46px;
+            height: 34px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--cyan);
+            background-color: var(--bg-input);
+            border: 2px solid #3b527a;
+            border-radius: 7px;
+            outline: none;
+        }
+        .coeff-in:focus {
+            border-color: var(--cyan);
+        }
+
+        .ex-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .ex-feedback {
+            display: none;
+            margin-top: 0.85rem;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            font-size: 0.88rem;
+        }
+        .ex-feedback.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--emerald); color: #d1fae5; }
+        .ex-feedback.warn { display: block; background: rgba(245, 158, 11, 0.15); border: 1px solid var(--amber); color: #fef3c7; }
+        .ex-feedback.err { display: block; background: rgba(244, 63, 94, 0.15); border: 1px solid var(--coral); color: #ffe4e6; }
+
+        .ex-half-box {
+            display: none;
+            margin-top: 0.85rem;
+            background-color: var(--bg-card-2);
+            border: 1px solid var(--cyan);
+            border-radius: 11px;
+            padding: 0.9rem 1rem;
+            font-size: 0.86rem;
+        }
+        .ex-half-box.open { display: block; }
+
+        /* =========================================================================
+           6. TAB 3: LABORATORIO VIRTUALE PILA GALVANICA (30 ELETTRODI)
+           ========================================================================= */
+        .preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.9rem;
+        }
+
+        .selectors-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1rem;
+            align-items: end;
+            margin-top: 1.1rem;
+            padding-top: 1.1rem;
+            border-top: 1px solid var(--border);
+        }
+        @media (max-width: 820px) {
+            .selectors-grid { grid-template-columns: 1fr; }
+        }
+
+        .sel-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .couple-select {
+            width: 100%;
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.65rem 0.85rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+        }
+        .couple-select:focus { border-color: var(--cyan); }
+
+        .svg-wrap {
+            background-color: #070d18;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.4rem;
+            overflow: hidden;
+        }
+        .svg-wrap svg {
+            width: 100%;
+            height: auto;
+            max-height: 460px;
+            display: block;
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .kpi-box {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 0.85rem;
+        }
+        .kpi-label { font-size: 0.74rem; color: var(--text-muted); }
+        .kpi-val { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 800; margin-top: 0.2rem; }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================================
+         HEADER & BARRA DI NAVIGAZIONE FISSA (VISIBILE IMMEDIATAMENTE)
+         ========================================================================= -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">e⁻</div>
+                <div class="brand-text">
+                    <h1>ChemLab Redox &amp; Pila Galvanica</h1>
+                    <p>Laboratorio Interattivo di Elettrochimica • 100% Offline</p>
+                </div>
+            </div>
+
+            <nav class="tab-nav" role="tablist">
+                <button class="tab-btn active" id="btn-tab1" onclick="ChemLab.switchTab('tab1')">
+                    <span>📘</span> <span>1. Regole &amp; Guida</span>
+                </button>
+                <button class="tab-btn" id="btn-tab2" onclick="ChemLab.switchTab('tab2')">
+                    <span>⚖️</span> <span>2. Palestra (15 Esercizi)</span>
+                </button>
+                <button class="tab-btn" id="btn-tab3" onclick="ChemLab.switchTab('tab3')">
+                    <span>🔋</span> <span>3. Lab Pila (30 Elettrodi)</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <!-- =====================================================================
+             TAB 1: REGOLE REDOX & PRIMO ESERCIZIO GUIDATO
+             ===================================================================== -->
+        <section id="sec-tab1" class="tab-section active">
+
+            <!-- Box visivo Cos'è una Ossidoriduzione -->
+            <div class="card">
+                <span class="badge badge-cyan">Fondamenti di Chimica</span>
+                <h2>Cos'è una Reazione di Ossidoriduzione (Redox)?</h2>
+                <p class="subtitle">
+                    Una reazione redox è una trasformazione chimica in cui avviene un <strong>trasferimento di elettroni (e⁻)</strong> da una specie chimica a un'altra, evidenziato dalla variazione del <strong>Numero di Ossidazione (N.O.)</strong>.
+                </p>
+
+                <div class="grid-2" style="margin-top: 1.2rem;">
+                    <div class="concept-box concept-ox">
+                        <span class="badge badge-coral">Semireazione di Ossidazione</span>
+                        <h3>OSSIDAZIONE (N.O. Aumenta ↑)</h3>
+                        <p style="font-size: 0.9rem; color: #cbd5e1; margin-top: 0.35rem;">
+                            La specie chimica <strong>PERDE elettroni (e⁻)</strong>. Cedendo elettroni a un'altra specie facendola ridurre, si comporta da <strong>AGENTE RIDUCENTE</strong>.
+                        </p>
+                        <div class="eq-banner">
+                            Fe²⁺ <span style="color: var(--text-muted);">──▶</span> Fe³⁺ + <span style="color: var(--coral);">1 e⁻</span>
+                        </div>
+                    </div>
+
+                    <div class="concept-box concept-red">
+                        <span class="badge badge-emerald">Semireazione di Riduzione</span>
+                        <h3>RIDUZIONE (N.O. Diminuisce ↓)</h3>
+                        <p style="font-size: 0.9rem; color: #cbd5e1; margin-top: 0.35rem;">
+                            La specie chimica <strong>ACQUISTA elettroni (e⁻)</strong>. Sottraendo elettroni a un'altra specie facendola ossidare, si comporta da <strong>AGENTE OSSIDANTE</strong>.
+                        </p>
+                        <div class="eq-banner">
+                            MnO₄⁻ + <span style="color: var(--emerald);">5 e⁻</span> <span style="color: var(--text-muted);">──▶</span> Mn²⁺
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Griglia interattiva: 7 Regole d'Oro -->
+            <div class="card">
+                <span class="badge badge-amber">Regole Operazionali</span>
+                <h3>Le 7 Regole d'Oro per i Numeri di Ossidazione</h3>
+                <p class="subtitle" style="margin-bottom: 1rem;">Clicca su qualsiasi regola per aprire gli esempi e le eccezioni fondamentali.</p>
+
+                <div class="grid-3">
+                    <div class="rule-card" onclick="this.classList.toggle('open')">
+                        <div class="rule-top">
+                            <strong>1. Sostanze Elementari</strong>
+                            <span class="rule-val">0</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Atomi allo stato elementare o molecole omonucleari.</p>
+                        <div class="rule-toggle-hint">Clicca per esempi ▾</div>
+                        <div class="rule-extra">
+                            <div class="mono" style="color: var(--cyan); margin-bottom: 0.3rem;">Fe, Cu, O₂, Cl₂, S₈, H₂, N₂</div>
+                            Tra atomi identici non c'è differenza di elettronegatività: il N.O. è sempre <strong>0</strong>.
+                        </div>
+                    </div>
+
+                    <div class="rule-card" onclick="this.classList.toggle('open')">
+                        <div class="rule-top">
+                            <strong>2. Ioni Monoatomici</strong>
+                            <span class="rule-val">= Carica</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Il N.O. coincide con la carica elettrica dello ione.</p>
+                        <div class="rule-toggle-hint">Clicca per esempi ▾</div>
+                        <div class="rule-extra">
+                            <div class="mono" style="color: var(--cyan); margin-bottom: 0.3rem;">Na⁺ (+1), Fe³⁺ (+3), Cl⁻ (-1), O²⁻ (-2)</div>
+                            Attenzione alla notazione: la carica si scrive <span class="mono">3+</span>, il N.O. si scrive <span class="mono">+3</span>.
+                        </div>
+                    </div>
+
+                    <div class="rule-card" onclick="this.classList.toggle('open')">
+                        <div class="rule-top">
+                            <strong>3. Ossigeno (O)</strong>
+                            <span class="rule-val">-2</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Quasi sempre -2 in ossidi, acidi, basi e sali.</p>
+                        <div class="rule-toggle-hint">Clicca per eccezioni ▾</div>
+                        <div class="rule-extra">
+                            • Perossidi (<span class="mono">H₂O₂, Na₂O₂</span>): <strong>-1</strong><br>
+                            • Superossidi (<span class="mono">KO₂</span>): <strong>-1/2</strong><br>
+                            • Fluoruro di ossigeno (<span class="mono">OF₂</span>): <strong>+2</strong>
+                        </div>
+                    </div>
+
+                    <div class="rule-card" onclick="this.classList.toggle('open')">
+                        <div class="rule-top">
+                            <strong>4. Idrogeno (H)</strong>
+                            <span class="rule-val">+1</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Quasi sempre +1 nei composti con i non metalli.</p>
+                        <div class="rule-toggle-hint">Clicca per eccezione idruri ▾</div>
+                        <div class="rule-extra">
+                            <div class="mono" style="color: var(--amber); margin-bottom: 0.3rem;">Eccezione: Idruri metallici → -1</div>
+                            Con i metalli (es. <span class="mono">NaH, CaH₂</span>), H è più elettronegativo e vale <strong>-1</strong>.
+                        </div>
+                    </div>
+
+                    <div class="rule-card" onclick="this.classList.toggle('open')">
+                        <div class="rule-top">
+                            <strong>5. Gruppi 1, 2, Al &amp; F</strong>
+                            <span class="rule-val">Fissi</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">Elementi con un solo stato di ossidazione nei composti.</p>
+                        <div class="rule-toggle-hint">Clicca per valori ▾</div>
+                        <div class="rule-extra">
+                            • Gruppo 1 (<span class="mono">Li, Na, K</span>): sempre <strong>+1</strong><br>
+                            • Gruppo 2 (<span class="mono">Mg, Ca, Ba</span>): sempre <strong>+2</strong><br>
+                            • Alluminio (<span class="mono">Al</span>): <strong>+3</strong> • Fluoro (<span class="mono">F</span>): sempre <strong>-1</strong>
+                        </div>
+                    </div>
+
+                    <div class="rule-card" onclick="this.classList.toggle('open')">
+                        <div class="rule-top">
+                            <strong>6. Molecole Neutre</strong>
+                            <span class="rule-val">Σ = 0</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">La somma algebrica di tutti i N.O. è uguale a zero.</p>
+                        <div class="rule-toggle-hint">Clicca per esempio ▾</div>
+                        <div class="rule-extra">
+                            In <span class="mono">H₂SO₄</span>: 2(+1) + x + 4(-2) = 0 → <strong>x = +6</strong> (Zolfo).
+                        </div>
+                    </div>
+
+                    <div class="rule-card" onclick="this.classList.toggle('open')">
+                        <div class="rule-top">
+                            <strong>7. Ioni Poliatomici</strong>
+                            <span class="rule-val">Σ = Q</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">La somma dei N.O. eguaglia la carica totale dello ione.</p>
+                        <div class="rule-toggle-hint">Clicca per esempi ▾</div>
+                        <div class="rule-extra">
+                            • In <span class="mono">MnO₄⁻</span>: x + 4(-2) = -1 → <strong>Mn = +7</strong><br>
+                            • In <span class="mono">Cr₂O₇²⁻</span>: 2x + 7(-2) = -2 → <strong>Cr = +6</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Primo Esercizio Spiegato Passo dopo Passo (6 Passaggi) -->
+            <div class="card" style="border-color: var(--cyan);">
+                <div class="step-nav-bar">
+                    <div>
+                        <span class="badge badge-cyan">Primo Esercizio Spiegato • Metodo delle Semireazioni</span>
+                        <h3>Bilanciamento Guidato in Ambiente Acido</h3>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                        <button class="btn btn-outline btn-sm" id="btn-step-prev" onclick="ChemLab.moveStep(-1)">← Indietro</button>
+                        <button class="btn btn-sm" id="btn-step-next" onclick="ChemLab.moveStep(1)">Avanti →</button>
+                        <button class="btn btn-amber btn-sm" id="btn-step-all" onclick="ChemLab.toggleAllSteps()">Mostra tutti i passaggi</button>
+                    </div>
+                </div>
+
+                <div class="eq-banner" style="font-size: 1.15rem;">
+                    MnO₄⁻ + Fe²⁺ + H⁺ <span style="color: var(--cyan); margin: 0 0.5rem;">──▶</span> Mn²⁺ + Fe³⁺ + H₂O
+                </div>
+
+                <div class="step-pills" id="guided-pills">
+                    <button class="step-pill active" onclick="ChemLab.goToStep(1)">Passo 1: N.O.</button>
+                    <button class="step-pill" onclick="ChemLab.goToStep(2)">Passo 2: Ox/Red</button>
+                    <button class="step-pill" onclick="ChemLab.goToStep(3)">Passo 3: Semireaz.</button>
+                    <button class="step-pill" onclick="ChemLab.goToStep(4)">Passo 4: Masse/e⁻</button>
+                    <button class="step-pill" onclick="ChemLab.goToStep(5)">Passo 5: m.c.m. e⁻</button>
+                    <button class="step-pill" onclick="ChemLab.goToStep(6)">Passo 6: Verifica</button>
+                </div>
+
+                <!-- Contenitore Step (Passo 1 già presente in HTML statico per visibilità istantanea) -->
+                <div id="guided-steps-container">
+                    <div class="step-card">
+                        <span class="badge badge-cyan">Passo 1 di 6</span>
+                        <h4 style="font-size: 1.08rem; margin-bottom: 0.4rem;">Assegnare i Numeri di Ossidazione (N.O.)</h4>
+                        <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 0.85rem;">
+                            In <strong>MnO₄⁻</strong> l'ossigeno vale -2 (4 × -2 = -8), quindi Mn deve valere <strong>+7</strong> affinché la somma sia -1. Negli ioni monoatomici il N.O. coincide con la carica.
+                        </p>
+                        <div class="eq-banner" style="margin-top: 0;">
+                            Mn(<span style="color: var(--amber);">+7</span>)O₄⁻ + Fe(<span style="color: var(--coral);">+2</span>)²⁺ + H(<span style="color: var(--text-muted);">+1</span>)⁺ ──▶ Mn(<span style="color: var(--emerald);">+2</span>)²⁺ + Fe(<span style="color: var(--coral);">+3</span>)³⁺ + H₂O
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 2: PALESTRA DI BILANCIAMENTO (15 ESERCIZI INTERATTIVI)
+             ===================================================================== -->
+        <section id="sec-tab2" class="tab-section">
+            <div class="card">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                    <div>
+                        <span class="badge badge-cyan">Esercitazione Interattiva</span>
+                        <h2>Palestra di Bilanciamento Redox (15 Esercizi)</h2>
+                        <p class="subtitle">
+                            Inserisci i coefficienti stechiometrici minimi interi. <strong>Nota:</strong> per il coefficiente <code>1</code> puoi scrivere <code>1</code> oppure lasciare la casella vuota (verrà interpretata come 1).
+                        </p>
+                    </div>
+                    <div class="score-pill">
+                        Risolti: <span id="palestra-score" class="mono">0</span> / 15
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-pills">
+                        <button class="filter-btn active" data-diff="Tutti" onclick="ChemLab.filterExercises('Tutti')">Tutti (15)</button>
+                        <button class="filter-btn" data-diff="Base" onclick="ChemLab.filterExercises('Base')">Base (6)</button>
+                        <button class="filter-btn" data-diff="Intermedio" onclick="ChemLab.filterExercises('Intermedio')">Intermedio (5)</button>
+                        <button class="filter-btn" data-diff="Avanzato" onclick="ChemLab.filterExercises('Avanzato')">Avanzato (4)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="exercises-list-container">
+                <!-- Popolato istantaneamente dallo script -->
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 3: LABORATORIO VIRTUALE DELLA PILA GALVANICA (30 ELETTRODI)
+             ===================================================================== -->
+        <section id="sec-tab3" class="tab-section">
+            <div class="card">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                    <div>
+                        <span class="badge badge-emerald">Simulatore Elettrochimico • 25°C, 1 M, 1 atm</span>
+                        <h2>Laboratorio Virtuale della Pila Galvanica (30 Elettrodi)</h2>
+                        <p class="subtitle">Scegli liberamente le due semicelle e osserva il flusso continuo di elettroni nel filo esterno e la migrazione ionica nel ponte salino.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-emerald" id="btn-switch-circuit" onclick="ChemLab.toggleCircuit()">🔌 Circuito: CHIUSO (ON)</button>
+                    </div>
+                </div>
+
+                <div class="preset-bar">
+                    <button class="btn btn-outline btn-sm" onclick="ChemLab.loadPreset(8, 19)">🔋 Pila Daniell (Zn/Cu)</button>
+                    <button class="btn btn-outline btn-sm" onclick="ChemLab.loadPreset(19, 22)">🥈 Pila Cu/Ag</button>
+                    <button class="btn btn-outline btn-sm" onclick="ChemLab.loadPreset(5, 10)">⚙️ Pila Mg/Fe</button>
+                    <button class="btn btn-outline btn-sm" onclick="ChemLab.loadPreset(16, 19)">🧪 Elettrodo a Idrogeno (SHE/Cu)</button>
+                    <button class="btn btn-outline btn-sm" onclick="ChemLab.swapCells()">⇄ Scambia Semicelle</button>
+                </div>
+
+                <div class="selectors-grid">
+                    <div>
+                        <label class="sel-label" for="sel-left">Semicella Sinistra (Becher A)</label>
+                        <select id="sel-left" class="couple-select" onchange="ChemLab.updateCell()"></select>
+                    </div>
+                    <div style="text-align: center; padding-bottom: 0.4rem;">
+                        <span class="mono" style="color: var(--cyan); font-weight: 800; font-size: 0.9rem;">VS</span>
+                    </div>
+                    <div>
+                        <label class="sel-label" for="sel-right">Semicella Destra (Becher B)</label>
+                        <select id="sel-right" class="couple-select" onchange="ChemLab.updateCell()"></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG ANIMATO DELLA PILA GALVANICA (PRESENTE IN HTML STATICO) -->
+            <div class="card">
+                <div class="svg-wrap">
+                    <svg id="pila-svg" viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="grid-bg" width="30" height="30" patternUnits="userSpaceOnUse">
+                                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(56,189,248,0.06)" stroke-width="1"/>
+                            </pattern>
+                            <filter id="glow-e" x="-40%" y="-40%" width="180%" height="180%">
+                                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                            </filter>
+                        </defs>
+
+                        <rect width="900" height="460" fill="#070d18"/>
+                        <rect width="900" height="460" fill="url(#grid-bg)"/>
+
+                        <!-- BADGE RUOLO ANODO / CATODO SOPRA I BECHER -->
+                        <g id="badge-left">
+                            <rect id="badge-left-bg" x="105" y="14" width="230" height="28" rx="9" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="1.5"/>
+                            <text id="badge-left-txt" x="220" y="33" text-anchor="middle" fill="#f59e0b" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">ANODO (−) OSSIDAZIONE</text>
+                        </g>
+
+                        <g id="badge-right">
+                            <rect id="badge-right-bg" x="565" y="14" width="230" height="28" rx="9" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text id="badge-right-txt" x="680" y="33" text-anchor="middle" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">CATODO (+) RIDUZIONE</text>
+                        </g>
+
+                        <!-- CAVO CIRCUITO ESTERNO -->
+                        <polyline points="205,195 205,74 695,74 695,195" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linejoin="round"/>
+
+                        <!-- INTERRUTTORE SUL FILO -->
+                        <g id="svg-switch">
+                            <rect x="275" y="62" width="46" height="24" fill="#070d18"/>
+                            <circle cx="277" cy="74" r="4.5" fill="#38bdf8"/>
+                            <circle cx="319" cy="74" r="4.5" fill="#38bdf8"/>
+                            <line id="svg-switch-bar" x1="277" y1="74" x2="319" y2="74" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- VOLTMETRO DIGITALE CENTRALE -->
+                        <g transform="translate(375, 42)">
+                            <rect x="0" y="0" width="150" height="64" rx="12" fill="#131f35" stroke="#38bdf8" stroke-width="2.2"/>
+                            <rect x="10" y="9" width="130" height="30" rx="6" fill="#050a14"/>
+                            <text id="svg-volt-val" x="75" y="30" text-anchor="middle" fill="#10b981" font-family="monospace" font-size="19" font-weight="bold">+1.10 V</text>
+                            <text id="svg-volt-dir" x="75" y="54" text-anchor="middle" fill="#f59e0b" font-family="system-ui, sans-serif" font-size="10.5" font-weight="bold">Flusso e⁻ ──▶</text>
+                        </g>
+
+                        <!-- BECHER SINISTRO (A) -->
+                        <g id="beaker-left">
+                            <rect id="sol-left-rect" x="115" y="255" width="210" height="153" rx="10" fill="rgba(203,213,225,0.28)"/>
+                            <line x1="115" y1="255" x2="325" y2="255" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+                            <rect id="elec-left-rect" x="190" y="195" width="30" height="175" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+                            <text id="elec-left-lbl" x="205" y="228" text-anchor="middle" fill="#0b1220" font-family="monospace" font-size="13" font-weight="bold">Zn</text>
+                            <g id="micro-left"></g>
+                            <path d="M 108 210 L 115 216 L 115 398 Q 115 408 125 408 L 315 408 Q 325 408 325 398 L 325 216 L 332 210" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                            <text id="sol-left-lbl" x="220" y="392" text-anchor="middle" fill="#f1f5f9" font-family="monospace" font-size="13" font-weight="bold">Zn²⁺(aq) 1M</text>
+                            <text id="action-left-lbl" x="220" y="432" text-anchor="middle" fill="#f59e0b" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Si corrode / cede e⁻ (E° = -0.76 V)</text>
+                        </g>
+
+                        <!-- BECHER DESTRO (B) -->
+                        <g id="beaker-right">
+                            <rect id="sol-right-rect" x="575" y="255" width="210" height="153" rx="10" fill="rgba(14,165,233,0.45)"/>
+                            <line x1="575" y1="255" x2="785" y2="255" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+                            <rect id="elec-right-rect" x="680" y="195" width="30" height="175" rx="4" fill="#d97706" stroke="#334155" stroke-width="2"/>
+                            <text id="elec-right-lbl" x="695" y="228" text-anchor="middle" fill="#0b1220" font-family="monospace" font-size="13" font-weight="bold">Cu</text>
+                            <g id="micro-right"></g>
+                            <path d="M 568 210 L 575 216 L 575 398 Q 575 408 585 408 L 775 408 Q 785 408 785 398 L 785 216 L 792 210" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+                            <text id="sol-right-lbl" x="680" y="392" text-anchor="middle" fill="#f1f5f9" font-family="monospace" font-size="13" font-weight="bold">Cu²⁺(aq) 1M</text>
+                            <text id="action-right-lbl" x="680" y="432" text-anchor="middle" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Si deposita / acquista e⁻ (E° = +0.34 V)</text>
+                        </g>
+
+                        <!-- PONTE SALINO A U (KNO3) -->
+                        <g id="salt-bridge">
+                            <path d="M 285 335 L 285 178 Q 285 160 303 160 L 597 160 Q 615 160 615 178 L 615 335" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="34" stroke-linecap="round"/>
+                            <path d="M 285 335 L 285 178 Q 285 160 303 160 L 597 160 Q 615 160 615 178 L 615 335" fill="none" stroke="rgba(19,31,53,0.8)" stroke-width="26" stroke-linecap="round"/>
+                            <text x="450" y="135" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="11.5" font-weight="bold">Ponte Salino (KNO₃)</text>
+                        </g>
+
+                        <!-- LAYER ANIMAZIONI DINAMICHE -->
+                        <g id="layer-electrons"></g>
+                        <g id="layer-ions"></g>
+                    </svg>
+                </div>
+
+                <div class="legend-row">
+                    <div>
+                        <span style="margin-right: 1rem;"><i class="dot" style="background: #f59e0b;"></i>Elettroni (<span class="mono">e⁻</span>)</span>
+                        <span style="margin-right: 1rem;"><i class="dot" style="background: #38bdf8;"></i>Cationi <span class="mono">K⁺</span> (verso Catodo +)</span>
+                        <span><i class="dot" style="background: #f43f5e;"></i>Anioni <span class="mono">NO₃⁻</span> (verso Anodo −)</span>
+                    </div>
+                    <div class="mono">T = 298.15 K • F = 96485 C/mol</div>
+                </div>
+            </div>
+
+            <!-- PANNELLO RIEPILOGO ELETTROCHIMICO -->
+            <div class="card" id="cell-summary-card">
+                <!-- Popolato da JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================================
+         UNICO SCRIPT VANILLA JS IN IIFE SICURA CON GESTIONE ERRORI
+         ========================================================================= -->
+    <script>
+    (function() {
+        "use strict";
+
+        /* =====================================================================
+           A. STATO GLOBALE E DATI TAB 1 (6 PASSAGGI GUIDATI)
+           ===================================================================== */
+        var currentStep = 1;
+        var showAllStepsMode = false;
+
+        var guidedStepsData = [
+            {
+                num: 1,
+                title: "Assegnare i Numeri di Ossidazione (N.O.)",
+                desc: "In MnO₄⁻ l'ossigeno vale -2 (4 × -2 = -8), quindi Mn deve valere +7 affinché la somma sia -1. Negli ioni monoatomici il N.O. coincide con la carica; O (-2) e H (+1) non cambiano.",
+                html: '<div class="eq-banner" style="margin-top:0;">Mn(<span style="color:var(--amber);">+7</span>)O₄⁻ + Fe(<span style="color:var(--coral);">+2</span>)²⁺ + H(<span style="color:var(--text-muted);">+1</span>)⁺ ──▶ Mn(<span style="color:var(--emerald);">+2</span>)²⁺ + Fe(<span style="color:var(--coral);">+3</span>)³⁺ + H₂O</div>'
+            },
+            {
+                num: 2,
+                title: "Individuare Ossidazione e Riduzione",
+                desc: "Confrontiamo i N.O. tra reagenti e prodotti per stabilire chi perde e chi acquista elettroni:",
+                html: '<div class="grid-2"><div class="concept-box concept-ox"><strong style="color:var(--coral);">OSSIDAZIONE (Agente Riducente)</strong><div class="mono" style="margin-top:0.35rem;font-weight:800;">Fe²⁺ (+2) ──▶ Fe³⁺ (+3)</div><p style="font-size:0.84rem;color:#cbd5e1;margin-top:0.25rem;">Il N.O. aumenta: Fe²⁺ perde 1 e⁻.</p></div><div class="concept-box concept-red"><strong style="color:var(--emerald);">RIDUZIONE (Agente Ossidante)</strong><div class="mono" style="margin-top:0.35rem;font-weight:800;">MnO₄⁻ (+7) ──▶ Mn²⁺ (+2)</div><p style="font-size:0.84rem;color:#cbd5e1;margin-top:0.25rem;">Il N.O. diminuisce: Mn acquista 5 e⁻.</p></div></div>'
+            },
+            {
+                num: 3,
+                title: "Dividere nelle Due Semireazioni",
+                desc: "Scriviamo separatamente la semireazione di ossidazione e quella di riduzione (senza mai spezzare lo ione poliatomico MnO₄⁻):",
+                html: '<div class="grid-2 mono"><div class="concept-box concept-ox"><div style="font-family:var(--font-ui);font-size:0.78rem;color:var(--coral);font-weight:700;">Semireazione di Ossidazione:</div><strong>Fe²⁺ ──▶ Fe³⁺</strong></div><div class="concept-box concept-red"><div style="font-family:var(--font-ui);font-size:0.78rem;color:var(--emerald);font-weight:700;">Semireazione di Riduzione:</div><strong>MnO₄⁻ ──▶ Mn²⁺</strong></div></div>'
+            },
+            {
+                num: 4,
+                title: "Bilanciare Masse (O con H₂O, H con H⁺) e Cariche (con e⁻)",
+                desc: "Nella riduzione mancano 4 O a destra: aggiungiamo 4 H₂O a destra e 8 H⁺ a sinistra. Poi bilanciamo le cariche elettriche con gli elettroni:",
+                html: '<div style="display:flex;flex-direction:column;gap:0.65rem;" class="mono"><div class="concept-box concept-ox"><strong>Ossidazione:</strong> Fe²⁺ ──▶ Fe³⁺ + <span style="color:var(--coral);">1 e⁻</span></div><div class="concept-box concept-red"><strong>Riduzione:</strong> MnO₄⁻ + <span style="color:var(--cyan);">8 H⁺</span> + <span style="color:var(--emerald);">5 e⁻</span> ──▶ Mn²⁺ + <span style="color:var(--cyan);">4 H₂O</span></div></div>'
+            },
+            {
+                num: 5,
+                title: "Uguagliare gli Elettroni Scambiati (m.c.m. tra 1 e 5 = 5)",
+                desc: "Gli elettroni ceduti devono eguagliare quelli acquistati. Moltiplichiamo tutta la semireazione di ossidazione × 5 e la riduzione × 1:",
+                html: '<div style="display:flex;flex-direction:column;gap:0.65rem;" class="mono"><div class="concept-box concept-ox"><strong>Ossidazione × 5:</strong> <span style="color:var(--amber);">5</span> Fe²⁺ ──▶ <span style="color:var(--amber);">5</span> Fe³⁺ + <span style="text-decoration:underline;">5 e⁻</span></div><div class="concept-box concept-red"><strong>Riduzione × 1:</strong> MnO₄⁻ + 8 H⁺ + <span style="text-decoration:underline;">5 e⁻</span> ──▶ Mn²⁺ + 4 H₂O</div></div>'
+            },
+            {
+                num: 6,
+                title: "Sommare, Semplificare i 5 e⁻ e Verificare Masse e Cariche",
+                desc: "Sommiamo membro a membro le due semireazioni, eliminiamo i 5 e⁻ presenti su entrambi i lati e verifichiamo il bilancio finale:",
+                html: '<div class="eq-banner" style="border-color:var(--emerald);margin-top:0;margin-bottom:0.85rem;">MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ ──▶ Mn²⁺ + 5 Fe³⁺ + 4 H₂O</div><div class="grid-2" style="font-size:0.85rem;"><div class="kpi-box"><strong style="color:var(--emerald);">✓ Verifica Atomi:</strong><div class="mono" style="margin-top:0.25rem;">Mn: 1=1 | Fe: 5=5 | O: 4=4 | H: 8=8</div></div><div class="kpi-box"><strong style="color:var(--emerald);">✓ Verifica Cariche:</strong><div class="mono" style="margin-top:0.25rem;">Sx: (-1) + 5(+2) + 8(+1) = +17<br>Dx: (+2) + 5(+3) = +17 (Bilanciata!)</div></div></div>'
+            }
+        ];
+
+        function renderGuidedSteps() {
+            var container = document.getElementById('guided-steps-container');
+            var pills = document.querySelectorAll('#guided-pills .step-pill');
+            var btnPrev = document.getElementById('btn-step-prev');
+            var btnNext = document.getElementById('btn-step-next');
+            var btnAll = document.getElementById('btn-step-all');
+
+            if (showAllStepsMode) {
+                btnAll.textContent = 'Torna a passo singolo';
+                btnPrev.disabled = true;
+                btnNext.disabled = true;
+                pills.forEach(function(p) { p.classList.remove('active'); p.classList.add('done'); });
+                container.innerHTML = guidedStepsData.map(function(s) {
+                    return '<div class="step-card">' +
+                        '<span class="badge badge-cyan">Passo ' + s.num + ' di 6</span>' +
+                        '<h4 style="font-size:1.05rem;margin-bottom:0.35rem;">' + s.title + '</h4>' +
+                        '<p style="font-size:0.9rem;color:#cbd5e1;margin-bottom:0.8rem;">' + s.desc + '</p>' +
+                        s.html +
+                    '</div>';
+                }).join('');
+            } else {
+                btnAll.textContent = 'Mostra tutti i passaggi';
+                btnPrev.disabled = (currentStep === 1);
+                btnNext.disabled = false;
+                btnNext.textContent = (currentStep === 6) ? 'Ricomincia ↻' : 'Avanti →';
+                pills.forEach(function(p, i) {
+                    var n = i + 1;
+                    p.classList.remove('active', 'done');
+                    if (n === currentStep) p.classList.add('active');
+                    else if (n < currentStep) p.classList.add('done');
+                });
+                var s = guidedStepsData[currentStep - 1];
+                container.innerHTML = '<div class="step-card">' +
+                    '<span class="badge badge-cyan">Passo ' + s.num + ' di 6</span>' +
+                    '<h4 style="font-size:1.08rem;margin-bottom:0.4rem;">' + s.title + '</h4>' +
+                    '<p style="font-size:0.9rem;color:#cbd5e1;margin-bottom:0.85rem;">' + s.desc + '</p>' +
+                    s.html +
+                '</div>';
+            }
+        }
+
+        /* =====================================================================
+           B. DATI & LOGICA TAB 2 (15 ESERCIZI INTERATTIVI VERIFICATI)
+           ===================================================================== */
+        var exercises = [
+            { id: 1,  diff: "Base",       env: "Neutro",                  r: [[1,"Zn"],[1,"Cu²⁺"]],                             p: [[1,"Zn²⁺"],[1,"Cu"]],                         ox: "Zn → Zn²⁺ + 2e⁻",                       red: "Cu²⁺ + 2e⁻ → Cu" },
+            { id: 2,  diff: "Base",       env: "Neutro",                  r: [[1,"Cu"],[2,"Ag⁺"]],                              p: [[1,"Cu²⁺"],[2,"Ag"]],                         ox: "Cu → Cu²⁺ + 2e⁻",                       red: "2Ag⁺ + 2e⁻ → 2Ag" },
+            { id: 3,  diff: "Base",       env: "Neutro",                  r: [[2,"Al"],[3,"Cu²⁺"]],                             p: [[2,"Al³⁺"],[3,"Cu"]],                         ox: "2Al → 2Al³⁺ + 6e⁻",                     red: "3Cu²⁺ + 6e⁻ → 3Cu" },
+            { id: 4,  diff: "Base",       env: "Acido",                   r: [[1,"Fe"],[2,"H⁺"]],                               p: [[1,"Fe²⁺"],[1,"H₂"]],                         ox: "Fe → Fe²⁺ + 2e⁻",                       red: "2H⁺ + 2e⁻ → H₂" },
+            { id: 5,  diff: "Base",       env: "Neutro",                  r: [[1,"Cl₂"],[2,"Br⁻"]],                             p: [[2,"Cl⁻"],[1,"Br₂"]],                         ox: "2Br⁻ → Br₂ + 2e⁻",                      red: "Cl₂ + 2e⁻ → 2Cl⁻" },
+            { id: 6,  diff: "Base",       env: "Neutro",                  r: [[2,"Fe³⁺"],[1,"Sn²⁺"]],                           p: [[2,"Fe²⁺"],[1,"Sn⁴⁺"]],                       ox: "Sn²⁺ → Sn⁴⁺ + 2e⁻",                     red: "2Fe³⁺ + 2e⁻ → 2Fe²⁺" },
+            { id: 7,  diff: "Intermedio", env: "Acido",                   r: [[1,"Cr₂O₇²⁻"],[6,"Fe²⁺"],[14,"H⁺"]],              p: [[2,"Cr³⁺"],[6,"Fe³⁺"],[7,"H₂O"]],             ox: "6Fe²⁺ → 6Fe³⁺ + 6e⁻",                   red: "Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O" },
+            { id: 8,  diff: "Intermedio", env: "Acido",                   r: [[3,"Cu"],[2,"NO₃⁻"],[8,"H⁺"]],                    p: [[3,"Cu²⁺"],[2,"NO"],[4,"H₂O"]],               ox: "3Cu → 3Cu²⁺ + 6e⁻",                     red: "2NO₃⁻ + 8H⁺ + 6e⁻ → 2NO + 4H₂O" },
+            { id: 9,  diff: "Intermedio", env: "Acido",                   r: [[2,"MnO₄⁻"],[5,"C₂O₄²⁻"],[16,"H⁺"]],              p: [[2,"Mn²⁺"],[10,"CO₂"],[8,"H₂O"]],             ox: "5C₂O₄²⁻ → 10CO₂ + 10e⁻",                red: "2MnO₄⁻ + 16H⁺ + 10e⁻ → 2Mn²⁺ + 8H₂O" },
+            { id: 10, diff: "Intermedio", env: "Acido",                   r: [[1,"Cr₂O₇²⁻"],[6,"I⁻"],[14,"H⁺"]],                p: [[2,"Cr³⁺"],[3,"I₂"],[7,"H₂O"]],               ox: "6I⁻ → 3I₂ + 6e⁻",                       red: "Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O" },
+            { id: 11, diff: "Intermedio", env: "Acido",                   r: [[2,"MnO₄⁻"],[5,"H₂O₂"],[6,"H⁺"]],                 p: [[2,"Mn²⁺"],[5,"O₂"],[8,"H₂O"]],               ox: "5H₂O₂ → 5O₂ + 10H⁺ + 10e⁻",             red: "2MnO₄⁻ + 16H⁺ + 10e⁻ → 2Mn²⁺ + 8H₂O" },
+            { id: 12, diff: "Avanzato",   env: "Acido",                   r: [[1,"IO₃⁻"],[5,"I⁻"],[6,"H⁺"]],                    p: [[3,"I₂"],[3,"H₂O"]],                          ox: "10I⁻ → 5I₂ + 10e⁻ (poi ÷2)",            red: "2IO₃⁻ + 12H⁺ + 10e⁻ → I₂ + 6H₂O (poi ÷2)" },
+            { id: 13, diff: "Avanzato",   env: "Basico",                  r: [[2,"MnO₄⁻"],[6,"I⁻"],[4,"H₂O"]],                  p: [[2,"MnO₂"],[3,"I₂"],[8,"OH⁻"]],               ox: "6I⁻ → 3I₂ + 6e⁻",                       red: "2MnO₄⁻ + 4H₂O + 6e⁻ → 2MnO₂ + 8OH⁻" },
+            { id: 14, diff: "Avanzato",   env: "Basico - Disproporzione", r: [[3,"Cl₂"],[6,"OH⁻"]],                             p: [[5,"Cl⁻"],[1,"ClO₃⁻"],[3,"H₂O"]],             ox: "Cl₂ + 12OH⁻ → 2ClO₃⁻ + 6H₂O + 10e⁻ (÷2)", red: "5Cl₂ + 10e⁻ → 10Cl⁻ (÷2)" },
+            { id: 15, diff: "Avanzato",   env: "Basico",                  r: [[2,"Al"],[2,"OH⁻"],[6,"H₂O"]],                    p: [[2,"Al(OH)₄⁻"],[3,"H₂"]],                     ox: "2Al + 8OH⁻ → 2Al(OH)₄⁻ + 6e⁻",          red: "6H₂O + 6e⁻ → 3H₂ + 6OH⁻" }
+        ];
+
+        var activeFilter = 'Tutti';
+        var solvedIds = {};
+
+        function renderExercises() {
+            var container = document.getElementById('exercises-list-container');
+            var html = '';
+
+            exercises.forEach(function(ex) {
+                if (activeFilter !== 'Tutti' && ex.diff !== activeFilter) return;
+
+                var diffClass = ex.diff === 'Base' ? 'badge-emerald' : (ex.diff === 'Intermedio' ? 'badge-amber' : 'badge-coral');
+                var isSolved = !!solvedIds[ex.id];
+
+                var buildSide = function(arr, side) {
+                    return arr.map(function(sp, idx) {
+                        return '<div class="sp-box">' +
+                            '<input type="number" min="1" max="50" placeholder="1" class="coeff-in" id="ex-' + ex.id + '-' + side + '-' + idx + '">' +
+                            '<span class="mono" style="font-size:1.05rem;font-weight:700;">' + sp[1] + '</span>' +
+                        '</div>';
+                    }).join('<span style="font-weight:800;color:var(--text-muted);">+</span>');
+                };
+
+                html += '<div class="ex-card ' + (isSolved ? 'solved' : '') + '" id="ex-card-' + ex.id + '">' +
+                    '<div class="ex-header">' +
+                        '<div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">' +
+                            '<strong class="mono" style="color:var(--cyan);">#' + ex.id + '</strong>' +
+                            '<span class="badge ' + diffClass + '" style="margin:0;">' + ex.diff + '</span>' +
+                            '<span class="badge badge-violet" style="margin:0;">' + ex.env + '</span>' +
+                        '</div>' +
+                        '<span id="ex-status-' + ex.id + '" style="font-size:0.85rem;font-weight:700;color:' + (isSolved ? 'var(--emerald)' : 'var(--text-muted)') + ';">' + (isSolved ? '✅ Risolto' : '⚪ Da bilanciare') + '</span>' +
+                    '</div>' +
+                    '<div class="eq-row">' +
+                        buildSide(ex.r, 'r') +
+                        '<span class="mono" style="font-size:1.25rem;font-weight:800;color:var(--cyan);margin:0 0.4rem;">──▶</span>' +
+                        buildSide(ex.p, 'p') +
+                    '</div>' +
+                    '<div class="ex-actions">' +
+                        '<button class="btn btn-emerald btn-sm" onclick="ChemLab.checkExercise(' + ex.id + ')">✓ Verifica</button>' +
+                        '<button class="btn btn-outline btn-sm" onclick="ChemLab.toggleHalf(' + ex.id + ')">🔍 Semireazioni</button>' +
+                        '<button class="btn btn-amber btn-sm" onclick="ChemLab.fillSolution(' + ex.id + ')">✨ Soluzione</button>' +
+                        '<button class="btn btn-outline btn-sm" onclick="ChemLab.resetExercise(' + ex.id + ')">↺ Azzera</button>' +
+                    '</div>' +
+                    '<div class="ex-feedback" id="ex-fb-' + ex.id + '"></div>' +
+                    '<div class="ex-half-box" id="ex-half-' + ex.id + '">' +
+                        '<div style="margin-bottom:0.35rem;"><strong style="color:var(--coral);">Ossidazione:</strong> <span class="mono">' + ex.ox + '</span></div>' +
+                        '<div><strong style="color:var(--emerald);">Riduzione:</strong> <span class="mono">' + ex.red + '</span></div>' +
+                    '</div>' +
+                '</div>';
+            });
+
+            container.innerHTML = html;
+        }
+
+        function getExerciseById(id) {
+            for (var i = 0; i < exercises.length; i++) {
+                if (exercises[i].id === id) return exercises[i];
+            }
+            return null;
+        }
+
+        function updateScoreDisplay() {
+            var count = Object.keys(solvedIds).length;
+            document.getElementById('palestra-score').textContent = count;
+        }
+
+        /* =====================================================================
+           C. DATI & LOGICA TAB 3 (LABORATORIO PILA GALVANICA - 30 ELETTRODI)
+           ===================================================================== */
+        var couples30 = [
+            { name: "Li⁺ / Li",          E0: -3.04, n: 1, type: "metallo",      oxF: "Li(s)",     redF: "Li⁺(aq)",      lbl: "Li", eCol: "#cbd5e1", sCol: "rgba(226,232,240,0.22)", oxEq: "Li(s) → Li⁺(aq) + e⁻", redEq: "Li⁺(aq) + e⁻ → Li(s)" },
+            { name: "K⁺ / K",            E0: -2.93, n: 1, type: "metallo",      oxF: "K(s)",      redF: "K⁺(aq)",       lbl: "K",  eCol: "#cbd5e1", sCol: "rgba(226,232,240,0.22)", oxEq: "K(s) → K⁺(aq) + e⁻", redEq: "K⁺(aq) + e⁻ → K(s)" },
+            { name: "Ba²⁺ / Ba",         E0: -2.90, n: 2, type: "metallo",      oxF: "Ba(s)",     redF: "Ba²⁺(aq)",     lbl: "Ba", eCol: "#cbd5e1", sCol: "rgba(226,232,240,0.22)", oxEq: "Ba(s) → Ba²⁺(aq) + 2e⁻", redEq: "Ba²⁺(aq) + 2e⁻ → Ba(s)" },
+            { name: "Ca²⁺ / Ca",         E0: -2.87, n: 2, type: "metallo",      oxF: "Ca(s)",     redF: "Ca²⁺(aq)",     lbl: "Ca", eCol: "#d1d5db", sCol: "rgba(226,232,240,0.22)", oxEq: "Ca(s) → Ca²⁺(aq) + 2e⁻", redEq: "Ca²⁺(aq) + 2e⁻ → Ca(s)" },
+            { name: "Na⁺ / Na",          E0: -2.71, n: 1, type: "metallo",      oxF: "Na(s)",     redF: "Na⁺(aq)",      lbl: "Na", eCol: "#e2e8f0", sCol: "rgba(226,232,240,0.22)", oxEq: "Na(s) → Na⁺(aq) + e⁻", redEq: "Na⁺(aq) + e⁻ → Na(s)" },
+            { name: "Mg²⁺ / Mg",         E0: -2.37, n: 2, type: "metallo",      oxF: "Mg(s)",     redF: "Mg²⁺(aq)",     lbl: "Mg", eCol: "#94a3b8", sCol: "rgba(226,232,240,0.25)", oxEq: "Mg(s) → Mg²⁺(aq) + 2e⁻", redEq: "Mg²⁺(aq) + 2e⁻ → Mg(s)" },
+            { name: "Al³⁺ / Al",         E0: -1.66, n: 3, type: "metallo",      oxF: "Al(s)",     redF: "Al³⁺(aq)",     lbl: "Al", eCol: "#cbd5e1", sCol: "rgba(226,232,240,0.25)", oxEq: "Al(s) → Al³⁺(aq) + 3e⁻", redEq: "Al³⁺(aq) + 3e⁻ → Al(s)" },
+            { name: "Mn²⁺ / Mn",         E0: -1.18, n: 2, type: "metallo",      oxF: "Mn(s)",     redF: "Mn²⁺(aq)",     lbl: "Mn", eCol: "#64748b", sCol: "rgba(244,114,182,0.25)", oxEq: "Mn(s) → Mn²⁺(aq) + 2e⁻", redEq: "Mn²⁺(aq) + 2e⁻ → Mn(s)" },
+            { name: "Zn²⁺ / Zn",         E0: -0.76, n: 2, type: "metallo",      oxF: "Zn(s)",     redF: "Zn²⁺(aq)",     lbl: "Zn", eCol: "#94a3b8", sCol: "rgba(203,213,225,0.28)", oxEq: "Zn(s) → Zn²⁺(aq) + 2e⁻", redEq: "Zn²⁺(aq) + 2e⁻ → Zn(s)" },
+            { name: "Cr³⁺ / Cr",         E0: -0.74, n: 3, type: "metallo",      oxF: "Cr(s)",     redF: "Cr³⁺(aq)",     lbl: "Cr", eCol: "#cbd5e1", sCol: "rgba(16,185,129,0.38)",  oxEq: "Cr(s) → Cr³⁺(aq) + 3e⁻", redEq: "Cr³⁺(aq) + 3e⁻ → Cr(s)" },
+            { name: "Fe²⁺ / Fe",         E0: -0.44, n: 2, type: "metallo",      oxF: "Fe(s)",     redF: "Fe²⁺(aq)",     lbl: "Fe", eCol: "#475569", sCol: "rgba(52,211,153,0.30)",  oxEq: "Fe(s) → Fe²⁺(aq) + 2e⁻", redEq: "Fe²⁺(aq) + 2e⁻ → Fe(s)" },
+            { name: "Cd²⁺ / Cd",         E0: -0.40, n: 2, type: "metallo",      oxF: "Cd(s)",     redF: "Cd²⁺(aq)",     lbl: "Cd", eCol: "#9ca3af", sCol: "rgba(226,232,240,0.25)", oxEq: "Cd(s) → Cd²⁺(aq) + 2e⁻", redEq: "Cd²⁺(aq) + 2e⁻ → Cd(s)" },
+            { name: "Co²⁺ / Co",         E0: -0.28, n: 2, type: "metallo",      oxF: "Co(s)",     redF: "Co²⁺(aq)",     lbl: "Co", eCol: "#64748b", sCol: "rgba(244,63,94,0.35)",   oxEq: "Co(s) → Co²⁺(aq) + 2e⁻", redEq: "Co²⁺(aq) + 2e⁻ → Co(s)" },
+            { name: "Ni²⁺ / Ni",         E0: -0.25, n: 2, type: "metallo",      oxF: "Ni(s)",     redF: "Ni²⁺(aq)",     lbl: "Ni", eCol: "#a1a1aa", sCol: "rgba(16,185,129,0.40)",  oxEq: "Ni(s) → Ni²⁺(aq) + 2e⁻", redEq: "Ni²⁺(aq) + 2e⁻ → Ni(s)" },
+            { name: "Sn²⁺ / Sn",         E0: -0.14, n: 2, type: "metallo",      oxF: "Sn(s)",     redF: "Sn²⁺(aq)",     lbl: "Sn", eCol: "#cbd5e1", sCol: "rgba(226,232,240,0.25)", oxEq: "Sn(s) → Sn²⁺(aq) + 2e⁻", redEq: "Sn²⁺(aq) + 2e⁻ → Sn(s)" },
+            { name: "Pb²⁺ / Pb",         E0: -0.13, n: 2, type: "metallo",      oxF: "Pb(s)",     redF: "Pb²⁺(aq)",     lbl: "Pb", eCol: "#334155", sCol: "rgba(226,232,240,0.25)", oxEq: "Pb(s) → Pb²⁺(aq) + 2e⁻", redEq: "Pb²⁺(aq) + 2e⁻ → Pb(s)" },
+            { name: "2H⁺ / H₂ (SHE)",    E0:  0.00, n: 2, type: "gas",          oxF: "H₂(g)",     redF: "2H⁺(aq)",      lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(186,230,253,0.28)", oxEq: "H₂(g) → 2H⁺(aq) + 2e⁻", redEq: "2H⁺(aq) + 2e⁻ → H₂(g)" },
+            { name: "Sn⁴⁺ / Sn²⁺",       E0: +0.15, n: 2, type: "ioni",         oxF: "Sn²⁺(aq)",  redF: "Sn⁴⁺(aq)",     lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(226,232,240,0.28)", oxEq: "Sn²⁺(aq) → Sn⁴⁺(aq) + 2e⁻", redEq: "Sn⁴⁺(aq) + 2e⁻ → Sn²⁺(aq)" },
+            { name: "Cu²⁺ / Cu⁺",        E0: +0.16, n: 1, type: "ioni",         oxF: "Cu⁺(aq)",   redF: "Cu²⁺(aq)",     lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(14,165,233,0.38)",  oxEq: "Cu⁺(aq) → Cu²⁺(aq) + e⁻", redEq: "Cu²⁺(aq) + e⁻ → Cu⁺(aq)" },
+            { name: "Cu²⁺ / Cu",         E0: +0.34, n: 2, type: "metallo",      oxF: "Cu(s)",     redF: "Cu²⁺(aq)",     lbl: "Cu", eCol: "#d97706", sCol: "rgba(14,165,233,0.48)",  oxEq: "Cu(s) → Cu²⁺(aq) + 2e⁻", redEq: "Cu²⁺(aq) + 2e⁻ → Cu(s)" },
+            { name: "I₂ / 2I⁻",          E0: +0.54, n: 2, type: "ioni",         oxF: "2I⁻(aq)",   redF: "I₂(s)",        lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(180,83,9,0.48)",    oxEq: "2I⁻(aq) → I₂(s) + 2e⁻", redEq: "I₂(s) + 2e⁻ → 2I⁻(aq)" },
+            { name: "Fe³⁺ / Fe²⁺",       E0: +0.77, n: 1, type: "ioni",         oxF: "Fe²⁺(aq)",  redF: "Fe³⁺(aq)",     lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(234,179,8,0.42)",   oxEq: "Fe²⁺(aq) → Fe³⁺(aq) + e⁻", redEq: "Fe³⁺(aq) + e⁻ → Fe²⁺(aq)" },
+            { name: "Ag⁺ / Ag",          E0: +0.80, n: 1, type: "metallo",      oxF: "Ag(s)",     redF: "Ag⁺(aq)",      lbl: "Ag", eCol: "#f8fafc", sCol: "rgba(226,232,240,0.25)", oxEq: "Ag(s) → Ag⁺(aq) + e⁻", redEq: "Ag⁺(aq) + e⁻ → Ag(s)" },
+            { name: "Hg²⁺ / Hg",         E0: +0.85, n: 2, type: "ioni",         oxF: "Hg(l)",     redF: "Hg²⁺(aq)",     lbl: "Pt", eCol: "#cbd5e1", sCol: "rgba(226,232,240,0.25)", oxEq: "Hg(l) → Hg²⁺(aq) + 2e⁻", redEq: "Hg²⁺(aq) + 2e⁻ → Hg(l)" },
+            { name: "Br₂ / 2Br⁻",        E0: +1.07, n: 2, type: "ioni",         oxF: "2Br⁻(aq)",  redF: "Br₂(l)",       lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(194,65,12,0.52)",   oxEq: "2Br⁻(aq) → Br₂(l) + 2e⁻", redEq: "Br₂(l) + 2e⁻ → 2Br⁻(aq)" },
+            { name: "Cr₂O₇²⁻ / 2Cr³⁺",   E0: +1.33, n: 6, type: "ioni",         oxF: "2Cr³⁺(aq)", redF: "Cr₂O₇²⁻(aq)",  lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(249,115,22,0.55)",  oxEq: "2Cr³⁺ + 7H₂O → Cr₂O₇²⁻ + 14H⁺ + 6e⁻", redEq: "Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O" },
+            { name: "Cl₂ / 2Cl⁻",        E0: +1.36, n: 2, type: "gas",          oxF: "2Cl⁻(aq)",  redF: "Cl₂(g)",       lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(163,230,53,0.36)",  oxEq: "2Cl⁻(aq) → Cl₂(g) + 2e⁻", redEq: "Cl₂(g) + 2e⁻ → 2Cl⁻(aq)" },
+            { name: "Au³⁺ / Au",         E0: +1.50, n: 3, type: "metallo",      oxF: "Au(s)",     redF: "Au³⁺(aq)",     lbl: "Au", eCol: "#f59e0b", sCol: "rgba(250,204,21,0.35)",  oxEq: "Au(s) → Au³⁺(aq) + 3e⁻", redEq: "Au³⁺(aq) + 3e⁻ → Au(s)" },
+            { name: "MnO₄⁻ / Mn²⁺",      E0: +1.51, n: 5, type: "ioni",         oxF: "Mn²⁺(aq)",  redF: "MnO₄⁻(aq)",    lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(168,85,247,0.55)",  oxEq: "Mn²⁺ + 4H₂O → MnO₄⁻ + 8H⁺ + 5e⁻", redEq: "MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O" },
+            { name: "F₂ / 2F⁻",          E0: +2.87, n: 2, type: "gas",          oxF: "2F⁻(aq)",   redF: "F₂(g)",        lbl: "Pt", eCol: "#e2e8f0", sCol: "rgba(254,240,138,0.28)", oxEq: "2F⁻(aq) → F₂(g) + 2e⁻", redEq: "F₂(g) + 2e⁻ → 2F⁻(aq)" }
+        ];
+
+        var leftIdx = 8;   // Zn2+/Zn
+        var rightIdx = 19; // Cu2+/Cu
+        var circuitOn = true;
+        var animTime = 0;
+
+        function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+        function lcm(a, b) { return (a * b) / gcd(a, b); }
+
+        function initCellSelectors() {
+            var sL = document.getElementById('sel-left');
+            var sR = document.getElementById('sel-right');
+            couples30.forEach(function(c, i) {
+                var sign = c.E0 > 0 ? '+' : '';
+                var txt = (i + 1) + '. ' + c.name + '  (E° = ' + sign + c.E0.toFixed(2) + ' V)';
+                sL.add(new Option(txt, i));
+                sR.add(new Option(txt, i));
+            });
+            sL.value = leftIdx;
+            sR.value = rightIdx;
+            updateCell();
+        }
+
+        function updateCell() {
+            leftIdx = parseInt(document.getElementById('sel-left').value, 10);
+            rightIdx = parseInt(document.getElementById('sel-right').value, 10);
+
+            var cL = couples30[leftIdx];
+            var cR = couples30[rightIdx];
+
+            document.getElementById('sol-left-rect').setAttribute('fill', cL.sCol);
+            document.getElementById('sol-right-rect').setAttribute('fill', cR.sCol);
+            document.getElementById('elec-left-rect').setAttribute('fill', cL.eCol);
+            document.getElementById('elec-right-rect').setAttribute('fill', cR.eCol);
+            document.getElementById('elec-left-lbl').textContent = cL.lbl;
+            document.getElementById('elec-right-lbl').textContent = cR.lbl;
+            document.getElementById('sol-left-lbl').textContent = cL.redF + ' 1M';
+            document.getElementById('sol-right-lbl').textContent = cR.redF + ' 1M';
+
+            var isEq = (cL.E0 === cR.E0);
+            var leftIsAnode = cL.E0 < cR.E0;
+            var anode = leftIsAnode ? cL : cR;
+            var cathode = leftIsAnode ? cR : cL;
+            var dE = cathode.E0 - anode.E0;
+
+            var vVal = document.getElementById('svg-volt-val');
+            var vDir = document.getElementById('svg-volt-dir');
+            if (isEq) {
+                vVal.textContent = '0.00 V';
+                vVal.setAttribute('fill', '#f59e0b');
+                vDir.textContent = 'Equilibrio (0 e⁻)';
+                vDir.setAttribute('fill', '#94a3b8');
+            } else if (!circuitOn) {
+                vVal.textContent = '+' + dE.toFixed(2) + ' V';
+                vVal.setAttribute('fill', '#f59e0b');
+                vDir.textContent = 'Circuito APERTO';
+                vDir.setAttribute('fill', '#f59e0b');
+            } else {
+                vVal.textContent = '+' + dE.toFixed(2) + ' V';
+                vVal.setAttribute('fill', '#10b981');
+                vDir.textContent = leftIsAnode ? 'Flusso e⁻ ──▶' : '◀── Flusso e⁻';
+                vDir.setAttribute('fill', '#f59e0b');
+            }
+
+            // Badge Anodo / Catodo e azioni elettrodi
+            var bLBg = document.getElementById('badge-left-bg');
+            var bLTx = document.getElementById('badge-left-txt');
+            var bRBg = document.getElementById('badge-right-bg');
+            var bRTx = document.getElementById('badge-right-txt');
+            var actL = document.getElementById('action-left-lbl');
+            var actR = document.getElementById('action-right-lbl');
+            var eLRect = document.getElementById('elec-left-rect');
+            var eRRect = document.getElementById('elec-right-rect');
+
+            var signL = cL.E0 > 0 ? '+' : '';
+            var signR = cR.E0 > 0 ? '+' : '';
+
+            if (isEq) {
+                bLBg.setAttribute('fill', 'rgba(148,163,184,0.2)'); bLBg.setAttribute('stroke', '#94a3b8');
+                bLTx.setAttribute('fill', '#cbd5e1'); bLTx.textContent = 'EQUILIBRIO';
+                bRBg.setAttribute('fill', 'rgba(148,163,184,0.2)'); bRBg.setAttribute('stroke', '#94a3b8');
+                bRTx.setAttribute('fill', '#cbd5e1'); bRTx.textContent = 'EQUILIBRIO';
+                actL.setAttribute('fill', '#94a3b8'); actL.textContent = 'Nessuna reazione (E° = ' + signL + cL.E0.toFixed(2) + ' V)';
+                actR.setAttribute('fill', '#94a3b8'); actR.textContent = 'Nessuna reazione (E° = ' + signR + cR.E0.toFixed(2) + ' V)';
+                eLRect.setAttribute('width', '30'); eLRect.setAttribute('x', '190');
+                eRRect.setAttribute('width', '30'); eRRect.setAttribute('x', '680');
+            } else if (leftIsAnode) {
+                bLBg.setAttribute('fill', 'rgba(245,158,11,0.22)'); bLBg.setAttribute('stroke', '#f59e0b');
+                bLTx.setAttribute('fill', '#f59e0b'); bLTx.textContent = 'ANODO (−) OSSIDAZIONE';
+                bRBg.setAttribute('fill', 'rgba(56,189,248,0.22)'); bRBg.setAttribute('stroke', '#38bdf8');
+                bRTx.setAttribute('fill', '#38bdf8'); bRTx.textContent = 'CATODO (+) RIDUZIONE';
+                actL.setAttribute('fill', '#f59e0b');
+                actL.textContent = (cL.type === 'metallo' ? 'Si corrode / cede e⁻' : 'Cede e⁻ su Pt') + ' (E° = ' + signL + cL.E0.toFixed(2) + ' V)';
+                actR.setAttribute('fill', '#38bdf8');
+                actR.textContent = (cR.type === 'metallo' ? 'Si deposita / acquista e⁻' : 'Acquista e⁻ su Pt') + ' (E° = ' + signR + cR.E0.toFixed(2) + ' V)';
+                eLRect.setAttribute('width', (circuitOn && cL.type === 'metallo') ? '24' : '30');
+                eLRect.setAttribute('x', (circuitOn && cL.type === 'metallo') ? '193' : '190');
+                eRRect.setAttribute('width', (circuitOn && cR.type === 'metallo') ? '36' : '30');
+                eRRect.setAttribute('x', (circuitOn && cR.type === 'metallo') ? '677' : '680');
+            } else {
+                bLBg.setAttribute('fill', 'rgba(56,189,248,0.22)'); bLBg.setAttribute('stroke', '#38bdf8');
+                bLTx.setAttribute('fill', '#38bdf8'); bLTx.textContent = 'CATODO (+) RIDUZIONE';
+                bRBg.setAttribute('fill', 'rgba(245,158,11,0.22)'); bRBg.setAttribute('stroke', '#f59e0b');
+                bRTx.setAttribute('fill', '#f59e0b'); bRTx.textContent = 'ANODO (−) OSSIDAZIONE';
+                actL.setAttribute('fill', '#38bdf8');
+                actL.textContent = (cL.type === 'metallo' ? 'Si deposita / acquista e⁻' : 'Acquista e⁻ su Pt') + ' (E° = ' + signL + cL.E0.toFixed(2) + ' V)';
+                actR.setAttribute('fill', '#f59e0b');
+                actR.textContent = (cR.type === 'metallo' ? 'Si corrode / cede e⁻' : 'Cede e⁻ su Pt') + ' (E° = ' + signR + cR.E0.toFixed(2) + ' V)';
+                eRRect.setAttribute('width', (circuitOn && cR.type === 'metallo') ? '24' : '30');
+                eRRect.setAttribute('x', (circuitOn && cR.type === 'metallo') ? '683' : '680');
+                eLRect.setAttribute('width', (circuitOn && cL.type === 'metallo') ? '36' : '30');
+                eLRect.setAttribute('x', (circuitOn && cL.type === 'metallo') ? '187' : '190');
+            }
+
+            // Pannello Riepilogo Elettrochimico
+            var sumCard = document.getElementById('cell-summary-card');
+            if (isEq) {
+                sumCard.innerHTML = '<div style="text-align:center;padding:1rem;">' +
+                    '<h3 style="color:var(--amber);">⚖️ Sistema all\'Equilibrio (ΔE° = 0.00 V)</h3>' +
+                    '<p class="subtitle" style="margin:0.4rem auto 0;">Le due semicelle hanno identico potenziale standard di riduzione. Non vi è differenza di potenziale né flusso spontaneo di elettroni.</p>' +
+                '</div>';
+                return;
+            }
+
+            var nTot = lcm(anode.n, cathode.n);
+            var mAn = nTot / anode.n;
+            var mCat = nTot / cathode.n;
+            var dG = -(nTot * 96.485 * dE);
+
+            var iupacL = anode.type === 'metallo' ? (anode.oxF + ' | ' + anode.redF) : ('Pt(s) | ' + anode.oxF + ', ' + anode.redF);
+            var iupacR = cathode.type === 'metallo' ? (cathode.redF + ' | ' + cathode.oxF) : (cathode.redF + ', ' + cathode.oxF + ' | Pt(s)');
+            var iupac = iupacL + '  ||  ' + iupacR;
+
+            var globEq = (mAn > 1 ? mAn + ' ' : '') + anode.oxF + ' + ' + (mCat > 1 ? mCat + ' ' : '') + cathode.redF +
+                         '  ──▶  ' + (mAn > 1 ? mAn + ' ' : '') + anode.redF + ' + ' + (mCat > 1 ? mCat + ' ' : '') + cathode.oxF;
+
+            sumCard.innerHTML =
+                '<span class="badge badge-cyan">Riepilogo Elettrochimico &amp; Termodinamico</span>' +
+                '<div class="kpi-grid">' +
+                    '<div class="kpi-box"><div class="kpi-label">ΔE° = E°(cat) − E°(an)</div><div class="kpi-val" style="color:var(--emerald);">+' + dE.toFixed(2) + ' V</div></div>' +
+                    '<div class="kpi-box"><div class="kpi-label">Elettroni scambiati (n)</div><div class="kpi-val" style="color:var(--amber);">' + nTot + ' e⁻</div></div>' +
+                    '<div class="kpi-box"><div class="kpi-label">ΔG° = −n·F·ΔE°</div><div class="kpi-val" style="color:var(--cyan);">' + dG.toFixed(1) + ' kJ/mol</div></div>' +
+                    '<div class="kpi-box"><div class="kpi-label">Spontaneità (ΔG° &lt; 0)</div><div class="kpi-val" style="color:var(--emerald);font-size:1.05rem;">✓ Spontanea</div></div>' +
+                '</div>' +
+                '<div class="grid-2" style="margin-bottom:0.9rem;">' +
+                    '<div class="concept-box concept-ox" style="padding:0.9rem;">' +
+                        '<div style="font-size:0.76rem;color:var(--amber);font-weight:800;">ANODO (−) Ossidazione:</div>' +
+                        '<div class="mono" style="font-size:0.95rem;font-weight:700;margin-top:0.2rem;">' + (mAn > 1 ? mAn + ' × (' + anode.oxEq + ')' : anode.oxEq) + '</div>' +
+                    '</div>' +
+                    '<div class="concept-box concept-red" style="padding:0.9rem;">' +
+                        '<div style="font-size:0.76rem;color:var(--cyan);font-weight:800;">CATODO (+) Riduzione:</div>' +
+                        '<div class="mono" style="font-size:0.95rem;font-weight:700;margin-top:0.2rem;">' + (mCat > 1 ? mCat + ' × (' + cathode.redEq + ')' : cathode.redEq) + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                    '<div class="kpi-box"><div class="kpi-label">Reazione Ionica Globale Bilanciata:</div><div class="mono" style="font-size:0.94rem;font-weight:800;margin-top:0.3rem;">' + globEq + '</div></div>' +
+                    '<div class="kpi-box"><div class="kpi-label">Notazione Schematica IUPAC della Cella:</div><div class="mono" style="font-size:0.92rem;font-weight:800;color:var(--amber);margin-top:0.3rem;">' + iupac + '</div></div>' +
+                '</div>';
+        }
+
+        /* =====================================================================
+           D. ANIMAZIONE FLUIDA SVG (requestAnimationFrame)
+           ===================================================================== */
+        function animateSVG() {
+            var cL = couples30[leftIdx];
+            var cR = couples30[rightIdx];
+            var isEq = (cL.E0 === cR.E0);
+            var leftIsAnode = cL.E0 < cR.E0;
+            var dE = Math.abs(cR.E0 - cL.E0);
+
+            var speedFactor = 0.008 + Math.min(dE, 4) * 0.0045;
+            animTime += speedFactor;
+
+            var layerE = document.getElementById('layer-electrons');
+            var layerI = document.getElementById('layer-ions');
+            var microL = document.getElementById('micro-left');
+            var microR = document.getElementById('micro-right');
+
+            if (!layerE || !layerI) {
+                requestAnimationFrame(animateSVG);
+                return;
+            }
+
+            layerE.innerHTML = '';
+            layerI.innerHTML = '';
+            microL.innerHTML = '';
+            microR.innerHTML = '';
+
+            if (!isEq && circuitOn) {
+                var ns = 'http://www.w3.org/2000/svg';
+                // Percorso filo: (205,195) -> (205,74) -> (695,74) -> (695,195)
+                var s1 = 121, s2 = 490, s3 = 121, tot = s1 + s2 + s3;
+                var nDots = 9;
+
+                for (var i = 0; i < nDots; i++) {
+                    var dist = ((animTime * 150) + (i * tot / nDots)) % tot;
+                    var x, y;
+                    if (dist < s1) {
+                        x = leftIsAnode ? 205 : 695;
+                        y = 195 - dist;
+                    } else if (dist < s1 + s2) {
+                        var h = dist - s1;
+                        x = leftIsAnode ? (205 + h) : (695 - h);
+                        y = 74;
+                    } else {
+                        var d = dist - s1 - s2;
+                        x = leftIsAnode ? 695 : 205;
+                        y = 74 + d;
+                    }
+                    if (y === 74 && x > 372 && x < 528) continue;
+
+                    var g = document.createElementNS(ns, 'g');
+                    g.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')');
+                    g.innerHTML = '<circle r="8.5" fill="#f59e0b" filter="url(#glow-e)"/><text y="3" text-anchor="middle" fill="#0b1220" font-family="monospace" font-size="9" font-weight="bold">e⁻</text>';
+                    layerE.appendChild(g);
+                }
+
+                // Ioni ponte salino: K+ (blu) verso Catodo, NO3- (rosso) verso Anodo
+                var anX = leftIsAnode ? 295 : 605;
+                var catX = leftIsAnode ? 605 : 295;
+
+                for (var j = 0; j < 3; j++) {
+                    var p = (animTime * 0.45 + j * 0.333) % 1;
+                    var kx = anX + (catX - anX) * p;
+                    var gK = document.createElementNS(ns, 'g');
+                    gK.setAttribute('transform', 'translate(' + kx.toFixed(1) + ',153)');
+                    gK.innerHTML = '<circle r="8.5" fill="#38bdf8"/><text y="3" text-anchor="middle" fill="#0b1220" font-family="monospace" font-size="8.5" font-weight="bold">K⁺</text>';
+                    layerI.appendChild(gK);
+
+                    var nx = catX + (anX - catX) * p;
+                    var gN = document.createElementNS(ns, 'g');
+                    gN.setAttribute('transform', 'translate(' + nx.toFixed(1) + ',168)');
+                    gN.innerHTML = '<circle r="9.5" fill="#f43f5e"/><text y="3" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="7.5" font-weight="bold">NO₃⁻</text>';
+                    layerI.appendChild(gN);
+                }
+
+                // Bollicine gassose per elettrodi a gas (H2, Cl2, F2)
+                if (cL.type === 'gas') {
+                    for (var b1 = 0; b1 < 5; b1++) {
+                        var bp1 = (animTime * 1.1 + b1 * 0.2) % 1;
+                        var c1 = document.createElementNS(ns, 'circle');
+                        c1.setAttribute('cx', (205 + Math.sin(animTime * 5 + b1) * 15).toFixed(1));
+                        c1.setAttribute('cy', (360 - bp1 * 100).toFixed(1));
+                        c1.setAttribute('r', '3.5');
+                        c1.setAttribute('fill', 'rgba(255,255,255,0.75)');
+                        microL.appendChild(c1);
+                    }
+                }
+                if (cR.type === 'gas') {
+                    for (var b2 = 0; b2 < 5; b2++) {
+                        var bp2 = (animTime * 1.1 + b2 * 0.2) % 1;
+                        var c2 = document.createElementNS(ns, 'circle');
+                        c2.setAttribute('cx', (695 + Math.sin(animTime * 5 + b2) * 15).toFixed(1));
+                        c2.setAttribute('cy', (360 - bp2 * 100).toFixed(1));
+                        c2.setAttribute('r', '3.5');
+                        c2.setAttribute('fill', 'rgba(255,255,255,0.75)');
+                        microR.appendChild(c2);
+                    }
+                }
+            }
+
+            requestAnimationFrame(animateSVG);
+        }
+
+        /* =====================================================================
+           E. API PUBBLICA ESPOSTA A window.ChemLab
+           ===================================================================== */
+        window.ChemLab = {
+            switchTab: function(tabId) {
+                document.querySelectorAll('.tab-section').forEach(function(s) { s.classList.remove('active'); });
+                document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+                document.getElementById('sec-' + tabId).classList.add('active');
+                document.getElementById('btn-' + tabId).classList.add('active');
+            },
+            goToStep: function(n) {
+                showAllStepsMode = false;
+                currentStep = n;
+                renderGuidedSteps();
+            },
+            moveStep: function(delta) {
+                showAllStepsMode = false;
+                currentStep += delta;
+                if (currentStep > 6) currentStep = 1;
+                if (currentStep < 1) currentStep = 1;
+                renderGuidedSteps();
+            },
+            toggleAllSteps: function() {
+                showAllStepsMode = !showAllStepsMode;
+                renderGuidedSteps();
+            },
+            filterExercises: function(diff) {
+                activeFilter = diff;
+                document.querySelectorAll('.filter-btn').forEach(function(b) {
+                    b.classList.toggle('active', b.getAttribute('data-diff') === diff);
+                });
+                renderExercises();
+            },
+            checkExercise: function(id) {
+                var ex = getExerciseById(id);
+                if (!ex) return;
+                var userR = ex.r.map(function(_, i) {
+                    var val = parseInt(document.getElementById('ex-' + id + '-r-' + i).value, 10);
+                    return (isNaN(val) || val < 1) ? 1 : val;
+                });
+                var userP = ex.p.map(function(_, i) {
+                    var val = parseInt(document.getElementById('ex-' + id + '-p-' + i).value, 10);
+                    return (isNaN(val) || val < 1) ? 1 : val;
+                });
+
+                var exactR = ex.r.every(function(sp, i) { return userR[i] === sp[0]; });
+                var exactP = ex.p.every(function(sp, i) { return userP[i] === sp[0]; });
+
+                var fb = document.getElementById('ex-fb-' + id);
+                fb.className = 'ex-feedback';
+
+                if (exactR && exactP) {
+                    solvedIds[id] = true;
+                    updateScoreDisplay();
+                    document.getElementById('ex-card-' + id).classList.add('solved');
+                    var st = document.getElementById('ex-status-' + id);
+                    st.textContent = '✅ Risolto';
+                    st.style.color = 'var(--emerald)';
+                    fb.classList.add('ok');
+                    fb.innerHTML = '<strong>🎉 Perfetto!</strong> Equazione bilanciata correttamente ai minimi termini (masse e cariche verificate).';
+                    return;
+                }
+
+                var ratio = userR[0] / ex.r[0][0];
+                var isMult = ratio > 1 && Number.isInteger(ratio) &&
+                             ex.r.every(function(sp, i) { return userR[i] === sp[0] * ratio; }) &&
+                             ex.p.every(function(sp, i) { return userP[i] === sp[0] * ratio; });
+
+                if (isMult) {
+                    fb.classList.add('warn');
+                    fb.innerHTML = '<strong>⚠️ Multiplo esatto (×' + ratio + ')!</strong> Il bilancio torna, ma dividi tutti i coefficienti per ' + ratio + ' per ottenere i minimi termini.';
+                } else {
+                    fb.classList.add('err');
+                    fb.innerHTML = '<strong>❌ Non ancora bilanciata.</strong> Ricontrolla gli elettroni scambiati tra ossidazione e riduzione (clicca su "Semireazioni" per un aiuto).';
+                }
+            },
+            toggleHalf: function(id) {
+                var box = document.getElementById('ex-half-' + id);
+                if (box) box.classList.toggle('open');
+            },
+            fillSolution: function(id) {
+                var ex = getExerciseById(id);
+                if (!ex) return;
+                ex.r.forEach(function(sp, i) { document.getElementById('ex-' + id + '-r-' + i).value = sp[0]; });
+                ex.p.forEach(function(sp, i) { document.getElementById('ex-' + id + '-p-' + i).value = sp[0]; });
+                this.checkExercise(id);
+            },
+            resetExercise: function(id) {
+                var ex = getExerciseById(id);
+                if (!ex) return;
+                ex.r.forEach(function(_, i) { document.getElementById('ex-' + id + '-r-' + i).value = ''; });
+                ex.p.forEach(function(_, i) { document.getElementById('ex-' + id + '-p-' + i).value = ''; });
+                var fb = document.getElementById('ex-fb-' + id);
+                fb.className = 'ex-feedback';
+                fb.innerHTML = '';
+            },
+            updateCell: updateCell,
+            loadPreset: function(l, r) {
+                document.getElementById('sel-left').value = l;
+                document.getElementById('sel-right').value = r;
+                updateCell();
+            },
+            swapCells: function() {
+                var sL = document.getElementById('sel-left');
+                var sR = document.getElementById('sel-right');
+                var tmp = sL.value;
+                sL.value = sR.value;
+                sR.value = tmp;
+                updateCell();
+            },
+            toggleCircuit: function() {
+                circuitOn = !circuitOn;
+                var btn = document.getElementById('btn-switch-circuit');
+                var bar = document.getElementById('svg-switch-bar');
+                if (circuitOn) {
+                    btn.textContent = '🔌 Circuito: CHIUSO (ON)';
+                    btn.className = 'btn btn-emerald';
+                    bar.setAttribute('x2', '319');
+                    bar.setAttribute('y2', '74');
+                    bar.setAttribute('stroke', '#10b981');
+                } else {
+                    btn.textContent = '🔌 Circuito: APERTO (OFF)';
+                    btn.className = 'btn btn-amber';
+                    bar.setAttribute('x2', '313');
+                    bar.setAttribute('y2', '54');
+                    bar.setAttribute('stroke', '#f59e0b');
+                }
+                updateCell();
+            }
+        };
+
+        /* =====================================================================
+           F. AVVIO SICURO
+           ===================================================================== */
+        try {
+            renderGuidedSteps();
+            renderExercises();
+            initCellSelectors();
+            requestAnimationFrame(animateSVG);
+        } catch (err) {
+            console.error('Errore avvio ChemLab:', err);
+        }
+    })();
+    </script>
+</body>
+</html>

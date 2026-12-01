@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LewisLab — Legami Covalenti Omopolari ed Eteropolari</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef3f9;
+    --border: #d5e0ec;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #1d4ed8;
+    --primary-light: #dbeafe;
+    --homo: #0f766e;
+    --homo-bg: #ccfbf1;
+    --hetero: #b45309;
+    --hetero-bg: #fef3c7;
+    --sigma: #0d9488;
+    --pi: #7c3aed;
+    --pi2: #d97706;
+    --dative: #db2777;
+    --pos: #2563eb;
+    --neg: #dc2626;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --err: #b91c1c;
+    --err-bg: #fee2e2;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 16px 24px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .header-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: #93c5fd;
+  }
+
+  .brand h1 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .brand p {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .tab-btn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+  .tab-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 1380px;
+    margin: 20px auto 40px;
+    padding: 0 20px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr 330px;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 1180px) {
+    .lab-grid { grid-template-columns: 250px 1fr; }
+    .info-col { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 820px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+  }
+
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* MOLECULE SELECTOR */
+  .group-label {
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 5px 10px;
+    border-radius: 7px;
+    margin: 12px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .group-label:first-of-type { margin-top: 0; }
+  .group-homo { background: var(--homo-bg); color: var(--homo); }
+  .group-hetero { background: var(--hetero-bg); color: var(--hetero); }
+
+  .mol-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mol-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: all 0.15s ease;
+    color: var(--text);
+  }
+
+  .mol-btn:hover {
+    border-color: var(--primary);
+    background: #f8fbff;
+    transform: translateX(2px);
+  }
+
+  .mol-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.14);
+  }
+
+  .mol-formula {
+    font-size: 1.05rem;
+    font-weight: 800;
+    min-width: 56px;
+  }
+
+  .mol-name {
+    font-size: 0.82rem;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .bond-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: #334155;
+    white-space: nowrap;
+  }
+  .mol-btn.active .bond-badge {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* STAGE AREA */
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .stage-title-wrap h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .pill-homo { background: var(--homo-bg); color: var(--homo); }
+  .pill-hetero { background: var(--hetero-bg); color: var(--hetero); }
+  .pill-blue { background: var(--primary-light); color: var(--primary); }
+
+  .svg-wrapper {
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5f9 100%);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #lewis-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .phase-banner {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .phase-banner strong { color: #93c5fd; }
+
+  /* ANIMATION CONTROLS */
+  .controls-bar {
+    margin-top: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .play-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: #1e40af; }
+
+  .slider-wrap {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+    height: 6px;
+    cursor: pointer;
+  }
+
+  .stage-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .step-chip {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .step-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  /* VIEW TOGGLES */
+  .toggles-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .toggle-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .toggle-pill input { accent-color: var(--primary); cursor: pointer; }
+  .toggle-pill.on { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+
+  /* LEGEND STRIP */
+  .legend-strip {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.79rem;
+    color: var(--muted);
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-radius: 9px;
+    border: 1px dashed var(--border);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot-swatch { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+  /* RIGHT INFO COLUMN */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .stat-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 1.02rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+  .detail-block {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .detail-block h3 {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+  .detail-block p, .detail-block li {
+    font-size: 0.87rem;
+    color: #1e293b;
+  }
+  .detail-block ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+  .teacher-note {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 0.84rem;
+    color: #78350f;
+  }
+  .teacher-note strong { display: block; margin-bottom: 3px; color: #92400e; }
+
+  /* RULES TAB */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 18px;
+  }
+
+  .step-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .step-list li {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    background: var(--surface-2);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  .step-num {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  table.chem-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 8px;
+  }
+  table.chem-table th, table.chem-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  table.chem-table th {
+    background: #1e293b;
+    color: #fff;
+    font-weight: 700;
+  }
+  table.chem-table tr:nth-child(even) td { background: #f8fafc; }
+
+  .pauling-bar {
+    height: 26px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #0d9488 0%, #0d9488 18%, #f59e0b 20%, #ea580c 68%, #dc2626 70%, #991b1b 100%);
+    margin: 14px 0 8px;
+    position: relative;
+  }
+  .pauling-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .pauling-rule-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid var(--primary);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 0.86rem;
+    color: #1e3a8a;
+  }
+  .pauling-rule-box strong {
+    color: #0f172a;
+  }
+  .pauling-rule-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    font-style: italic;
+    color: #475569;
+  }
+
+  /* QUIZ TAB */
+  .quiz-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .score-box {
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 480px) {
+    .quiz-grid { grid-template-columns: 1fr; }
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .q-card.correct { border-color: var(--ok); background: #f7fef9; }
+  .q-card.wrong { border-color: var(--err); background: #fff9f9; }
+
+  .q-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .q-num { font-size: 0.76rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+  .q-text { font-size: 0.94rem; font-weight: 700; color: var(--text); }
+
+  .q-options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .opt-btn {
+    text-align: left;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+    color: var(--text);
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+  .opt-btn.selected-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .opt-btn.selected-err { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+  .opt-btn.reveal-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+
+  .q-feedback {
+    display: none;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+    font-size: 0.84rem;
+    color: #1e293b;
+  }
+  .q-feedback.show { display: block; }
+
+  .mini-svg-box {
+    margin-top: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 4px;
+  }
+
+  /* LIM FULLSCREEN HELPER */
+  body.lim-mode .lab-grid {
+    grid-template-columns: 230px 1fr;
+  }
+  body.lim-mode .info-col {
+    grid-column: 1 / -1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">e⁻</div>
+      <div>
+        <h1>LewisLab — Legami Covalenti Omopolari ed Eteropolari</h1>
+        <p>Strutture di Lewis rigorose, doppietti condivisi e non condivisi, legami singoli/doppi/tripli e orbitali &sigma;/&pi;</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="lab">1. Laboratorio Formazione</button>
+      <button class="tab-btn" data-tab="rules">2. Regole di Lewis &amp; Polarit&agrave;</button>
+      <button class="tab-btn" data-tab="quiz">3. Palestra di Verifica (12)</button>
+      <button class="tab-btn" id="lim-toggle" title="Ingrandisce lo stage per la proiezione su LIM">Modalit&agrave; LIM</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: LABORATORIO ==================== -->
+  <section id="tab-lab" class="panel active">
+    <div class="lab-grid">
+
+      <!-- COLONNA SINISTRA: SELETTORE MOLECOLE -->
+      <aside class="card">
+        <div class="card-title">
+          <span>Catalogo Molecole (11)</span>
+        </div>
+
+        <div class="group-label group-homo">
+          <span>Covalenti Omopolari</span>
+          <span>&Delta;&chi; = 0</span>
+        </div>
+        <div class="mol-list" id="list-homo"></div>
+
+        <div class="group-label group-hetero">
+          <span>Covalenti Eteropolari</span>
+          <span>&Delta;&chi; &gt; 0</span>
+        </div>
+        <div class="mol-list" id="list-hetero"></div>
+      </aside>
+
+      <!-- COLONNA CENTRALE: STAGE SVG + CONTROLLI -->
+      <section class="card">
+        <div class="stage-header">
+          <div class="stage-title-wrap">
+            <h2 id="mol-heading">Cl₂ — Cloro molecolare</h2>
+          </div>
+          <div id="mol-badges" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="svg-wrapper">
+          <svg id="lewis-svg" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="phase-banner">
+            <span id="phase-text"><strong>Fase 4 — Molecola stabile:</strong> Ottetto completato.</span>
+            <span id="phase-pct" style="font-weight:800; color:#93c5fd;">100%</span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="play-row">
+            <button class="btn btn-primary" id="btn-play">&#9654; Anima Formazione</button>
+            <button class="btn" id="btn-reset">&#8634; Atomi Isolati</button>
+            <div class="slider-wrap">
+              <span style="font-size:0.78rem; font-weight:700; color:var(--muted);">Avanzamento</span>
+              <input type="range" id="anim-slider" min="0" max="100" value="100">
+            </div>
+          </div>
+
+          <div class="stage-steps">
+            <button class="step-chip" data-step="0">1. Atomi isolati</button>
+            <button class="step-chip" data-step="38">2. Avvicinamento</button>
+            <button class="step-chip" data-step="72">3. Condivisione</button>
+            <button class="step-chip active" data-step="100">4. Molecola stabile</button>
+          </div>
+
+          <div class="toggles-grid">
+            <div>
+              <span style="font-size:0.75rem; font-weight:800; color:var(--muted); margin-right:6px;">LEWIS:</span>
+              <div class="segmented" id="style-seg">
+                <button class="seg-btn active" data-style="dots">Solo Punti</button>
+                <button class="seg-btn" data-style="mixed">Misto (Trattini + Punti)</button>
+                <button class="seg-btn" data-style="dashes">Solo Trattini</button>
+              </div>
+            </div>
+
+            <div class="toggle-checks">
+              <label class="toggle-pill" id="lbl-octet">
+                <input type="checkbox" id="chk-octet"> Cerchi Ottetto/Duetto
+              </label>
+              <label class="toggle-pill" id="lbl-orbitals">
+                <input type="checkbox" id="chk-orbitals"> Orbitali &sigma; / &pi;
+              </label>
+              <label class="toggle-pill on" id="lbl-polarity">
+                <input type="checkbox" id="chk-polarity" checked> Polarit&agrave; (&delta;⁺/&delta;⁻)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend-strip" id="legend-strip"></div>
+      </section>
+
+      <!-- COLONNA DESTRA: SCHEDA SCIENTIFICA E DIDATTICA -->
+      <aside class="card info-col">
+        <div class="card-title">
+          <span>Analisi Strutturale</span>
+          <span id="info-formula" style="color:var(--primary); font-size:1rem;">Cl₂</span>
+        </div>
+
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <div class="detail-block">
+          <h3>Conteggio Elettroni &amp; Posizione Doppietti</h3>
+          <ul id="info-electrons"></ul>
+        </div>
+
+        <div class="detail-block">
+          <h3>Orbitali Molecolari &amp; Geometria</h3>
+          <p id="info-geometry"></p>
+        </div>
+
+        <div class="detail-block">
+          <h3>Polarit&agrave; dei Legami vs Molecola</h3>
+          <p id="info-polarity"></p>
+        </div>
+
+        <div class="teacher-note" id="info-teacher"></div>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: REGOLE & TEORIA ==================== -->
+  <section id="tab-rules" class="panel">
+    <div class="rules-grid">
+
+      <div class="card">
+        <div class="card-title"><span>Metodo Rigoroso di Lewis in 5 Passaggi</span></div>
+        <ol class="step-list">
+          <li><span class="step-num">1</span><div><strong>Conta gli elettroni di valenza totali:</strong> somma gli elettroni dell'ultimo livello di ciascun atomo (uguali al numero del gruppo principale, es. H=1, C=4, N=5, O=6, Cl=7).</div></li>
+          <li><span class="step-num">2</span><div><strong>Disponi lo scheletro molecolare:</strong> poni al centro l'atomo meno elettronegativo (mai l'idrogeno, che forma sempre un solo legame terminale).</div></li>
+          <li><span class="step-num">3</span><div><strong>Collega con legami singoli (&sigma;):</strong> traccia una coppia condivisa (2 e⁻) tra l'atomo centrale e ciascun atomo periferico e sottrai questi elettroni dal totale.</div></li>
+          <li><span class="step-num">4</span><div><strong>Completa gli ottetti periferici (e il duetto su H):</strong> distribuisci gli elettroni residui come <em>doppietti non condivisi</em> (coppie solitarie) prima sugli atomi esterni, poi sul centrale.</div></li>
+          <li><span class="step-num">5</span><div><strong>Verifica l'ottetto dell'atomo centrale:</strong> se ha meno di 8 e⁻, trasforma uno o due doppietti solitari di un atomo vicino in <strong>legami doppi (&sigma;+&pi;)</strong> o <strong>tripli (&sigma;+2&pi;)</strong>.</div></li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Scala di Elettronegativit&agrave; (Pauling)</span></div>
+        <p style="font-size:0.89rem; color:#1e293b;">La differenza di elettronegativit&agrave; <strong>&Delta;&chi; = |&chi;<sub>A</sub> &minus; &chi;<sub>B</sub>|</strong> determina quanto simmetricamente vengono condivisi gli elettroni di legame:</p>
+
+        <div class="pauling-bar"></div>
+        <div class="pauling-labels">
+          <span>0.0 (Omopolare)</span>
+          <span>0.4 (Soglia Polare)</span>
+          <span>1.9 (Ionico)</span>
+        </div>
+
+        <table class="chem-table" style="margin-top:14px;">
+          <thead>
+            <tr><th>Tipo di Legame</th><th>&Delta;&chi;</th><th>Distribuzione e⁻</th><th>Esempi</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Covalente Omopolare (puro)</strong></td><td>0 &ndash; 0,4</td><td>Condivisione simmetrica (nube centrata)</td><td>H₂, Cl₂, O₂, N₂</td></tr>
+            <tr><td><strong>Covalente Eteropolare (polare)</strong></td><td>0,4 &ndash; 1,9</td><td>Spostati verso l'atomo pi&ugrave; elettronegativo (&delta;⁻)</td><td>HCl, H₂O, NH₃, CO₂, HCN, CO</td></tr>
+            <tr><td><strong>Ionico</strong></td><td>&gt; 1,9</td><td>Trasferimento completo di elettroni (catione/anione)</td><td>NaCl, MgO, CaF₂</td></tr>
+          </tbody>
+        </table>
+
+        <div class="pauling-rule-box">
+          <strong>Regola pratica rapida (Metallo + Non metallo):</strong>
+          Metalli e non metalli danno di norma un <strong>legame ionico</strong> (regola generale per il riconoscimento immediato dalla tavola periodica).
+          <span class="pauling-rule-note">Nota di rigore: esistono rare eccezioni con &Delta;&chi; &lt; 1,9 a prevalente carattere covalente (es. BeCl₂, AlCl₃, Mn₂O₇).</span>
+        </div>
+
+        <div class="teacher-note" style="margin-top:14px;">
+          <strong>Attenzione in classe — Legame polare &ne; Molecola polare!</strong>
+          In <strong>CO₂</strong> i due legami C=O sono eteropolari (&Delta;&chi; = 0,89), ma la geometria lineare a 180° fa s&igrave; che i due dipoli uguali e opposti si annullino (&mu;<sub>tot</sub> = 0): la molecola &egrave; apolare. In <strong>H₂O</strong>, invece, i due doppietti solitari sull'ossigeno piegano la molecola a 104,5° impedendo l'annullamento dei dipoli.
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-title"><span>Confronto tra Legame Singolo, Doppio e Triplo</span></div>
+        <table class="chem-table">
+          <thead>
+            <tr>
+              <th>Ordine di Legame</th>
+              <th>Coppie Condivise</th>
+              <th>Elettroni Condivisi</th>
+              <th>Orbitali Molecolari</th>
+              <th>Lunghezza &amp; Forza</th>
+              <th>Esempi nel Laboratorio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Singolo ( &mdash; )</strong></td>
+              <td>1 coppia</td>
+              <td>2 e⁻</td>
+              <td><strong>1 &sigma;</strong> (sovrapposizione frontale lungo l'asse)</td>
+              <td>Pi&ugrave; lungo, energia minore, rotazione libera</td>
+              <td>H₂, Cl₂, HCl, H₂O, NH₃</td>
+            </tr>
+            <tr>
+              <td><strong>Doppio ( = )</strong></td>
+              <td>2 coppie</td>
+              <td>4 e⁻</td>
+              <td><strong>1 &sigma; + 1 &pi;</strong> (&pi; sopra e sotto l'asse internucleare)</td>
+              <td>Intermedio, pi&ugrave; forte, impedisce la rotazione</td>
+              <td>O₂, CO₂, CH₂O (gruppo C=O)</td>
+            </tr>
+            <tr>
+              <td><strong>Triplo ( &equiv; )</strong></td>
+              <td>3 coppie</td>
+              <td>6 e⁻</td>
+              <td><strong>1 &sigma; + 2 &pi;</strong> (due orbitali &pi; ortogonali tra loro)</td>
+              <td>Pi&ugrave; corto e pi&ugrave; forte (es. N₂ = 945 kJ/mol)</td>
+              <td>N₂, HCN, CO (con 1 legame dativo)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: PALESTRA DI VERIFICA ==================== -->
+  <section id="tab-quiz" class="panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="quiz-header" style="margin-bottom:0;">
+        <div>
+          <h2 style="font-size:1.2rem; font-weight:800;">Palestra di Verifica — Strutture di Lewis e Polarit&agrave;</h2>
+          <p style="font-size:0.87rem; color:var(--muted);">Seleziona la risposta corretta: al clic appare la spiegazione dettagliata e la struttura di Lewis SVG rigorosa.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="score-box" id="quiz-score">Punteggio: 0 / 12</div>
+          <button class="btn" id="btn-quiz-reset">&#8634; Ricomincia Quiz</button>
+        </div>
+      </div>
+    </div>
+    <div class="quiz-grid" id="quiz-grid"></div>
+  </section>
+</main>
+
+<script>
+(function() {
+  "use strict";
+
+  // Palette elementi (alta leggibilità su sfondo chiaro)
+  const ELEM = {
+    H:  { symbol: "H",  name: "Idrogeno",  val: 1, chi: 2.20, r: 25, fill: "#eff6ff", stroke: "#2563eb", dot: "#1d4ed8", text: "#1e3a8a" },
+    C:  { symbol: "C",  name: "Carbonio",  val: 4, chi: 2.55, r: 34, fill: "#f1f5f9", stroke: "#334155", dot: "#0f172a", text: "#0f172a" },
+    N:  { symbol: "N",  name: "Azoto",     val: 5, chi: 3.04, r: 34, fill: "#eef2ff", stroke: "#4338ca", dot: "#4338ca", text: "#312e81" },
+    O:  { symbol: "O",  name: "Ossigeno",  val: 6, chi: 3.44, r: 34, fill: "#fef2f2", stroke: "#dc2626", dot: "#dc2626", text: "#991b1b" },
+    Cl: { symbol: "Cl", name: "Cloro",     val: 7, chi: 3.16, r: 35, fill: "#ecfdf5", stroke: "#059669", dot: "#047857", text: "#065f46" }
+  };
+
+  // Database rigoroso delle 11 molecole
+  // Angoli lonePairs in gradi matematici standard: 0=Est, 90=Nord, 180=Ovest, 270=Sud
+  const MOLECULES = [
+    // --- OMOPOLARI ---
+    {
+      id: "H2",
+      formula: "H₂",
+      name: "Idrogeno molecolare",
+      category: "homo",
+      bondLabel: "Singolo",
+      bondSummary: "1 singolo (1σ)",
+      dChi: "0,00",
+      totalValence: 2,
+      sharedPairs: 1,
+      lonePairsCount: 0,
+      geometry: "Lineare (180°) — sovrapposizione 1s–1s",
+      polarity: "Legame covalente omopolare puro (Δχ = 0). La coppia condivisa è perfettamente equidistante dai due nuclei; molecola apolare (μ = 0).",
+      electronSteps: [
+        "Ogni atomo di H (Gruppo 1) porta 1 elettrone di valenza → Totale: 2 e⁻.",
+        "I due elettroni spaiati vengono condivisi formando 1 legame singolo (1 coppia condivisa).",
+        "Doppietti non condivisi: 0. Entrambi gli H raggiungono il duetto stabile (configurazione He, 1s²)."
+      ],
+      teacherNote: "Ricorda agli studenti che l'idrogeno fa eccezione alla regola dell'ottetto: è stabile con 2 elettroni (duetto) e non può mai essere atomo centrale né formare legami multipli.",
+      atoms: [
+        { id: "a", el: "H", x0: 215, y0: 215, x1: 325, y1: 215, lonePairs: [], delta: "" },
+        { id: "b", el: "H", x0: 545, y0: 215, x1: 435, y1: 215, lonePairs: [], delta: "" }
+      ],
+      bonds: [
+        { from: "a", to: "b", order: 1, dative: false }
+      ],
+      netDipole: null
+    },
+    {
+      id: "Cl2",
+      formula: "Cl₂",
+      name: "Cloro molecolare",
+      category: "homo",
+      bondLabel: "Singolo",
+      bondSummary: "1 singolo (1σ)",
+      dChi: "0,00",
+      totalValence: 14,
+      sharedPairs: 1,
+      lonePairsCount: 6,
+      geometry: "Lineare (180°) — sovrapposizione frontale 3p–3p",
+      polarity: "Legame covalente omopolare puro (Δχ = 3,16 − 3,16 = 0). Nube elettronica simmetrica; molecola apolare (μ = 0).",
+      electronSteps: [
+        "Ogni Cl (Gruppo 17) possiede 7 elettroni di valenza (3 coppie già appaiate + 1 e⁻ spaiato) → Totale: 14 e⁻.",
+        "I due elettroni spaiati formano 1 legame singolo condiviso (2 e⁻).",
+        "Restano 6 doppietti non condivisi (3 su ciascun Cl: Nord, lato esterno e Sud). Ogni Cl conta 6 + 2 = 8 e⁻."
+      ],
+      teacherNote: "Errore tipico in verifica: disegnare solo il trattino Cl—Cl dimenticando i 6 doppietti solitari. Senza i 3 doppietti su ogni cloro la struttura di Lewis è incompleta.",
+      atoms: [
+        { id: "a", el: "Cl", x0: 205, y0: 215, x1: 312, y1: 215, lonePairs: [90, 180, 270], delta: "" },
+        { id: "b", el: "Cl", x0: 555, y0: 215, x1: 448, y1: 215, lonePairs: [90, 0, 270], delta: "" }
+      ],
+      bonds: [
+        { from: "a", to: "b", order: 1, dative: false }
+      ],
+      netDipole: null
+    },
+    {
+      id: "O2",
+      formula: "O₂",
+      name: "Ossigeno molecolare",
+      category: "homo",
+      bondLabel: "Doppio",
+      bondSummary: "1 doppio (1σ + 1π)",
+      dChi: "0,00",
+      totalValence: 12,
+      sharedPairs: 2,
+      lonePairsCount: 4,
+      geometry: "Lineare (180°) — doppietti solitari a ~120° (ibridazione sp²)",
+      polarity: "Legame doppio covalente omopolare puro (Δχ = 3,44 − 3,44 = 0). Molecola apolare (μ = 0).",
+      electronSteps: [
+        "Ogni O (Gruppo 16) porta 6 elettroni di valenza (2 doppietti + 2 e⁻ spaiati) → Totale: 12 e⁻.",
+        "Con un solo legame semplice ogni O avrebbe solo 7 e⁻: servono 2 coppie condivise (legame doppio, 4 e⁻).",
+        "I 4 doppietti non condivisi (2 per ogni O) si dispongono simmetricamente a 120° rispetto al doppio legame per minimizzare la repulsione."
+      ],
+      teacherNote: "Nota per il biennio/triennio: il modello di Lewis spiega perfettamente l'ottetto e il doppio legame di O₂; in 4ª/5ª si può accennare che la teoria degli orbitali molecolari (MO) spiega anche il suo paramagnetismo.",
+      atoms: [
+        { id: "a", el: "O", x0: 205, y0: 215, x1: 312, y1: 215, lonePairs: [120, 240], delta: "" },
+        { id: "b", el: "O", x0: 555, y0: 215, x1: 448, y1: 215, lonePairs: [60, 300], delta: "" }
+      ],
+      bonds: [
+        { from: "a", to: "b", order: 2, dative: false }
+      ],
+      netDipole: null
+    },
+    {
+      id: "N2",
+      formula: "N₂",
+      name: "Azoto molecolare",
+      category: "homo",
+      bondLabel: "Triplo",
+      bondSummary: "1 triplo (1σ + 2π)",
+      dChi: "0,00",
+      totalValence: 10,
+      sharedPairs: 3,
+      lonePairsCount: 2,
+      geometry: "Lineare (180°) — ibridazione sp, doppietti solitari opposti a 180°",
+      polarity: "Legame triplo covalente omopolare puro (Δχ = 3,04 − 3,04 = 0). Molecola apolare, estremamente stabile (945 kJ/mol).",
+      electronSteps: [
+        "Ogni N (Gruppo 15) porta 5 elettroni di valenza (1 doppietto + 3 e⁻ spaiati) → Totale: 10 e⁻.",
+        "I 3 elettroni spaiati di ciascun azoto si accoppiano formando 1 legame triplo (3 coppie = 6 e⁻ condivisi).",
+        "I 2 doppietti non condivisi (1 per ogni N) si collocano esattamente all'opposto del legame (180° Ovest e 0° Est). Ogni N conta 2 + 6 = 8 e⁻."
+      ],
+      teacherNote: "Il triplo legame rende l'azoto atmosferico quasi inerte a temperatura ambiente: ottimo collegamento per spiegare la differenza tra energia di legame singolo, doppio e triplo.",
+      atoms: [
+        { id: "a", el: "N", x0: 205, y0: 215, x1: 314, y1: 215, lonePairs: [180], delta: "" },
+        { id: "b", el: "N", x0: 555, y0: 215, x1: 446, y1: 215, lonePairs: [0], delta: "" }
+      ],
+      bonds: [
+        { from: "a", to: "b", order: 3, dative: false }
+      ],
+      netDipole: null
+    },
+
+    // --- ETEROPOLARI ---
+    {
+      id: "HCl",
+      formula: "HCl",
+      name: "Cloruro di idrogeno",
+      category: "hetero",
+      bondLabel: "Singolo",
+      bondSummary: "1 singolo polare (1σ)",
+      dChi: "0,96",
+      totalValence: 8,
+      sharedPairs: 1,
+      lonePairsCount: 3,
+      geometry: "Lineare (180°)",
+      polarity: "Legame covalente eteropolare (Δχ = 3,16 − 2,20 = 0,96). La coppia condivisa è attratta dal Cl (δ⁻), lasciando una parziale carica positiva su H (δ⁺). Molecola polare (μ = 1,08 D).",
+      electronSteps: [
+        "H porta 1 e⁻ di valenza; Cl porta 7 e⁻ di valenza → Totale: 8 e⁻.",
+        "Condividono 1 coppia di elettroni (legame singolo σ) leggermente spostata verso Cl.",
+        "Cl conserva 3 doppietti non condivisi (Nord, Est, Sud) raggiungendo l'ottetto (8 e⁻); H completa il duetto (2 e⁻)."
+      ],
+      teacherNote: "Attiva il toggle 'Polarità' per far notare agli studenti come i due elettroni condivisi si avvicinino al cloro senza staccarsi del tutto dall'idrogeno (a differenza del legame ionico).",
+      atoms: [
+        { id: "a", el: "H",  x0: 215, y0: 215, x1: 320, y1: 215, lonePairs: [], delta: "δ⁺" },
+        { id: "b", el: "Cl", x0: 545, y0: 215, x1: 438, y1: 215, lonePairs: [90, 0, 270], delta: "δ⁻" }
+      ],
+      bonds: [
+        { from: "a", to: "b", order: 1, dative: false }
+      ],
+      netDipole: { x1: 328, y1: 120, x2: 440, y2: 120, label: "μ totale →" }
+    },
+    {
+      id: "H2O",
+      formula: "H₂O",
+      name: "Acqua",
+      category: "hetero",
+      bondLabel: "2 Singoli",
+      bondSummary: "2 singoli polari (2σ)",
+      dChi: "1,24",
+      totalValence: 8,
+      sharedPairs: 2,
+      lonePairsCount: 2,
+      geometry: "Angolare / piegata (104,5°) — ibridazione sp³ (4 domini: 2 legami + 2 solitari)",
+      polarity: "Due legami eteropolari O—H (Δχ = 1,24). Poiché la geometria è piegata a 104,5°, i due dipoli si sommano verso l'ossigeno: molecola fortemente polare (μ = 1,85 D).",
+      electronSteps: [
+        "O centrale porta 6 e⁻; ciascuno dei 2 H porta 1 e⁻ → Totale: 8 e⁻.",
+        "O forma 2 legami singoli polari con i due atomi di H (4 e⁻ condivisi).",
+        "I 2 doppietti non condivisi sull'ossigeno occupano la parte superiore e respingono i legami O—H comprimendo l'angolo da 109,5° a 104,5°."
+      ],
+      teacherNote: "Sottolinea perché NON si deve disegnare H—O—H lineare quando si spiega la polarità: sono proprio i 2 doppietti solitari sull'ossigeno a piegare la molecola e renderla polare!",
+      atoms: [
+        { id: "o",  el: "O", x0: 380, y0: 145, x1: 380, y1: 195, lonePairs: [52, 128], delta: "δ⁻" },
+        { id: "h1", el: "H", x0: 205, y0: 325, x1: 292, y1: 264, lonePairs: [], delta: "δ⁺" },
+        { id: "h2", el: "H", x0: 555, y0: 325, x1: 468, y1: 264, lonePairs: [], delta: "δ⁺" }
+      ],
+      bonds: [
+        { from: "o", to: "h1", order: 1, dative: false },
+        { from: "o", to: "h2", order: 1, dative: false }
+      ],
+      netDipole: { x1: 380, y1: 332, x2: 380, y2: 268, label: "μ totale ↑" }
+    },
+    {
+      id: "NH3",
+      formula: "NH₃",
+      name: "Ammoniaca",
+      category: "hetero",
+      bondLabel: "3 Singoli",
+      bondSummary: "3 singoli polari (3σ)",
+      dChi: "0,84",
+      totalValence: 8,
+      sharedPairs: 3,
+      lonePairsCount: 1,
+      geometry: "Piramidale trigonale (107°) — ibridazione sp³ (3 legami + 1 solitario)",
+      polarity: "Tre legami eteropolari N—H (Δχ = 0,84). Il doppietto solitario spinge i 3 H verso la base della piramide: i dipoli si sommano verso N. Molecola polare (μ = 1,47 D).",
+      electronSteps: [
+        "N centrale porta 5 e⁻; i 3 atomi di H portano 1 e⁻ ciascuno → Totale: 8 e⁻.",
+        "N forma 3 legami singoli polari N—H usando i suoi 3 elettroni spaiati (6 e⁻ condivisi).",
+        "Resta 1 doppietto non condiviso esattamente sopra l'azoto (Nord), che riduce l'angolo H—N—H da 109,5° a 107°."
+      ],
+      teacherNote: "Confronta in aula H₂O (2 doppietti solitari → 104,5°), NH₃ (1 doppietto solitario → 107°) e CH₄ (0 doppietti → 109,5°): è l'esempio più chiaro della repulsione dei doppietti solitari.",
+      atoms: [
+        { id: "n",  el: "N", x0: 380, y0: 150, x1: 380, y1: 192, lonePairs: [90], delta: "δ⁻" },
+        { id: "h1", el: "H", x0: 195, y0: 300, x1: 280, y1: 256, lonePairs: [], delta: "δ⁺" },
+        { id: "h2", el: "H", x0: 380, y0: 365, x1: 380, y1: 304, lonePairs: [], delta: "δ⁺" },
+        { id: "h3", el: "H", x0: 565, y0: 300, x1: 480, y1: 256, lonePairs: [], delta: "δ⁺" }
+      ],
+      bonds: [
+        { from: "n", to: "h1", order: 1, dative: false },
+        { from: "n", to: "h2", order: 1, dative: false },
+        { from: "n", to: "h3", order: 1, dative: false }
+      ],
+      netDipole: { x1: 585, y1: 285, x2: 585, y2: 185, label: "μ totale ↑" }
+    },
+    {
+      id: "CO2",
+      formula: "CO₂",
+      name: "Diossido di carbonio",
+      category: "hetero",
+      bondLabel: "2 Doppi",
+      bondSummary: "2 doppi polari (2σ + 2π)",
+      dChi: "0,89",
+      totalValence: 16,
+      sharedPairs: 4,
+      lonePairsCount: 4,
+      geometry: "Lineare (180°) — ibridazione sp sul carbonio (0 doppietti solitari su C)",
+      polarity: "Ogni legame C=O è eteropolare (Δχ = 0,89, C δ⁺ e O δ⁻), MA i due vettori dipolo sono uguali e opposti a 180° e si elidono: la molecola nel complesso è APOLARE (μ = 0).",
+      electronSteps: [
+        "C centrale porta 4 e⁻; ciascuno dei 2 O porta 6 e⁻ → Totale: 16 e⁻.",
+        "Il carbonio forma 2 legami doppi (O=C=O), condividendo 4 coppie (8 e⁻) per raggiungere l'ottetto.",
+        "Restano 4 doppietti non condivisi (2 per ciascun O, disposti a 120° rispetto al doppio legame). Su C non vi sono coppie solitarie."
+      ],
+      teacherNote: "Questa è la molecola regina per distinguere la polarità del singolo legame dalla polarità globale della molecola: ottima domanda da verifica orale o scritta.",
+      atoms: [
+        { id: "o1", el: "O", x0: 155, y0: 215, x1: 240, y1: 215, lonePairs: [120, 240], delta: "δ⁻" },
+        { id: "c",  el: "C", x0: 380, y0: 215, x1: 380, y1: 215, lonePairs: [], delta: "δ⁺" },
+        { id: "o2", el: "O", x0: 605, y0: 215, x1: 520, y1: 215, lonePairs: [60, 300], delta: "δ⁻" }
+      ],
+      bonds: [
+        { from: "c", to: "o1", order: 2, dative: false },
+        { from: "c", to: "o2", order: 2, dative: false }
+      ],
+      netDipole: { x1: 380, y1: 105, x2: 380, y2: 105, label: "← μ₁  +  μ₂ →  =  0 (Apolare)", cancel: true }
+    },
+    {
+      id: "CH2O",
+      formula: "CH₂O",
+      name: "Formaldeide (Metanale)",
+      category: "hetero",
+      bondLabel: "Sing. + Doppio",
+      bondSummary: "2 singoli + 1 doppio (3σ + 1π)",
+      dChi: "0,89 (C=O)",
+      totalValence: 12,
+      sharedPairs: 4,
+      lonePairsCount: 2,
+      geometry: "Trigonale planare (120°) — ibridazione sp² del carbonio",
+      polarity: "Il doppio legame C=O è fortemente eteropolare (Δχ = 0,89, δ⁻ su O), mentre i legami C—H sono quasi apolari (Δχ = 0,35). Risultante netta verso l'ossigeno: molecola polare (μ = 2,33 D).",
+      electronSteps: [
+        "C porta 4 e⁻, O porta 6 e⁻, i due H portano 1 e⁻ ciascuno → Totale: 12 e⁻.",
+        "C forma 2 legami singoli con gli H (4 e⁻) e 1 legame doppio con O (4 e⁻), raggiungendo esattamente 8 e⁻.",
+        "L'ossigeno trattiene 2 doppietti non condivisi a 120° dal doppio legame (Nord-Ovest 150° e Nord-Est 30°)."
+      ],
+      teacherNote: "Perfetta come ponte verso la chimica organica: introduce il gruppo carbonilico (C=O) planare a 120° mostrando insieme legami singoli e un legame doppio nella stessa molecola.",
+      atoms: [
+        { id: "o",  el: "O", x0: 380, y0: 75,  x1: 380, y1: 122, lonePairs: [30, 150], delta: "δ⁻" },
+        { id: "c",  el: "C", x0: 380, y0: 255, x1: 380, y1: 252, lonePairs: [], delta: "δ⁺" },
+        { id: "h1", el: "H", x0: 210, y0: 355, x1: 286, y1: 306, lonePairs: [], delta: "" },
+        { id: "h2", el: "H", x0: 550, y0: 355, x1: 474, y1: 306, lonePairs: [], delta: "" }
+      ],
+      bonds: [
+        { from: "c", to: "o",  order: 2, dative: false },
+        { from: "c", to: "h1", order: 1, dative: false },
+        { from: "c", to: "h2", order: 1, dative: false }
+      ],
+      netDipole: { x1: 580, y1: 265, x2: 580, y2: 140, label: "μ totale ↑" }
+    },
+    {
+      id: "HCN",
+      formula: "HCN",
+      name: "Acido cianidrico",
+      category: "hetero",
+      bondLabel: "Sing. + Triplo",
+      bondSummary: "1 singolo + 1 triplo (2σ + 2π)",
+      dChi: "0,49 (C≡N)",
+      totalValence: 10,
+      sharedPairs: 4,
+      lonePairsCount: 1,
+      geometry: "Lineare (180°) — ibridazione sp su C e N",
+      polarity: "Legame triplo eteropolare C≡N (Δχ = 0,49) con elettroni attratti verso N (δ⁻) e dipolo concorde da H verso C e N. Molecola decisamente polare (μ = 2,98 D).",
+      electronSteps: [
+        "H (1 e⁻) + C (4 e⁻) + N (5 e⁻) → Totale: 10 e⁻ di valenza.",
+        "C si lega con 1 legame singolo a H (2 e⁻) e con 1 legame triplo eteropolare a N (6 e⁻) → C raggiunge 8 e⁻.",
+        "L'azoto mantiene 1 doppietto non condiviso a 180° dal triplo legame (lato destro, Est) completando il proprio ottetto (6 + 2 = 8 e⁻)."
+      ],
+      teacherNote: "Ottimo esempio di legame triplo ETEROPOLARE (da contrapporre a N₂ omopolare). Mostra come il carbonio raggiunga sempre 4 legami totali (1 singolo + 1 triplo = 4).",
+      atoms: [
+        { id: "h", el: "H", x0: 150, y0: 215, x1: 238, y1: 215, lonePairs: [], delta: "δ⁺" },
+        { id: "c", el: "C", x0: 365, y0: 215, x1: 356, y1: 215, lonePairs: [], delta: "" },
+        { id: "n", el: "N", x0: 590, y0: 215, x1: 492, y1: 215, lonePairs: [0], delta: "δ⁻" }
+      ],
+      bonds: [
+        { from: "h", to: "c", order: 1, dative: false },
+        { from: "c", to: "n", order: 3, dative: false }
+      ],
+      netDipole: { x1: 255, y1: 112, x2: 492, y2: 112, label: "μ totale →" }
+    },
+    {
+      id: "CO",
+      formula: "CO",
+      name: "Monossido di carbonio",
+      category: "hetero",
+      bondLabel: "Triplo + Dativo",
+      bondSummary: "1 triplo (2 cov. + 1 dativo; 1σ + 2π)",
+      dChi: "0,89",
+      totalValence: 10,
+      sharedPairs: 3,
+      lonePairsCount: 2,
+      geometry: "Lineare (180°) — isoelettronico con N₂ (10 e⁻ di valenza)",
+      polarity: "Legame triplo eteropolare (Δχ = 0,89). Il legame dativo O→C genera cariche formali C(−1) e O(+1) che controbilanciano l'elettronegatività di O, dando un dipolo debole (μ = 0,11 D).",
+      electronSteps: [
+        "C porta 4 e⁻ e O porta 6 e⁻ → Totale: 10 e⁻ di valenza (come in N₂).",
+        "Con un doppio legame C avrebbe solo 6 e⁻: per completare l'ottetto di C, l'ossigeno dona un proprio doppietto formando un legame dativo (evidenziato in magenta).",
+        "Risultato: 1 legame triplo (6 e⁻ condivisi) + 1 doppietto non condiviso su C (Ovest) + 1 doppietto non condiviso su O (Est)."
+      ],
+      teacherNote: "Fai notare in modalità 'Solo Punti' i colori della terza coppia di legame: entrambi gli elettroni provengono dall'ossigeno! È il miglior esempio visivo di legame covalente dativo (di coordinazione).",
+      atoms: [
+        { id: "c", el: "C", x0: 205, y0: 215, x1: 312, y1: 215, lonePairs: [180], delta: "CF −1" },
+        { id: "o", el: "O", x0: 555, y0: 215, x1: 448, y1: 215, lonePairs: [0], delta: "CF +1" }
+      ],
+      bonds: [
+        { from: "c", to: "o", order: 3, dative: true, donor: "o" }
+      ],
+      netDipole: { x1: 445, y1: 112, x2: 315, y2: 112, label: "Legame dativo O → C (μ = 0,11 D)" }
+    }
+  ];
+
+  // Quiz di verifica (12 domande rigorose con mini-SVG della molecola)
+  const QUIZ_DATA = [
+    {
+      molId: "Cl2",
+      q: "Quanti doppietti NON condivisi (solitari) sono presenti in totale nella molecola di Cl₂?",
+      opts: ["2 doppietti (1 per atomo)", "4 doppietti (2 per atomo)", "6 doppietti (3 per atomo)", "Nessuno"],
+      ans: 2,
+      exp: "Ogni Cl (Gruppo 17) ha 7 e⁻ di valenza: 1 serve per il legame singolo Cl—Cl e i restanti 6 formano 3 doppietti solitari su ciascun atomo (totale = 6 doppietti)."
+    },
+    {
+      molId: "N2",
+      q: "Quale tipo di legame unisce i due atomi di azoto nella molecola N₂?",
+      opts: ["Legame doppio omopolare (1σ + 1π)", "Legame triplo omopolare (1σ + 2π)", "Legame triplo eteropolare (1σ + 2π)", "Legame singolo con 3 doppietti solitari"],
+      ans: 1,
+      exp: "In N₂ entrambi gli atomi sono identici (Δχ = 0, omopolare) e condividono 3 coppie di elettroni (1σ + 2π), lasciando 1 doppietto solitario su ciascun N."
+    },
+    {
+      molId: "O2",
+      q: "Nella struttura di Lewis di O₂, come sono distribuiti i 12 elettroni di valenza?",
+      opts: ["2 coppie condivise + 4 doppietti solitari", "3 coppie condivise + 3 doppietti solitari", "1 coppia condivisa + 5 doppietti solitari", "2 coppie condivise + 2 doppietti solitari"],
+      ans: 0,
+      exp: "O₂ ha 12 e⁻ totali: 4 e⁻ formano il doppio legame O=O (2 coppie condivise) e gli altri 8 e⁻ formano 4 doppietti non condivisi (2 su ciascun ossigeno)."
+    },
+    {
+      molId: "HCl",
+      q: "Perché il legame in HCl è classificato come covalente eteropolare (polare)?",
+      opts: ["Perché H cede completamente il suo elettrone a Cl", "Perché Δχ = 0,96: Cl attrae più fortemente la coppia condivisa", "Perché Cl forma un legame doppio con H", "Perché H raggiunge l'ottetto con 8 elettroni"],
+      ans: 1,
+      exp: "Con Δχ = 3,16 − 2,20 = 0,96 (tra 0,4 e 1,9), la condivisione è asimmetrica: la coppia di legame si sposta verso Cl (δ⁻), creando un dipolo con H (δ⁺)."
+    },
+    {
+      molId: "H2O",
+      q: "Perché la molecola d'acqua (H₂O) ha geometria angolare (104,5°) anziché lineare?",
+      opts: ["Perché gli atomi di idrogeno si attraggono tra loro", "Per la repulsione dei 2 doppietti non condivisi presenti sull'ossigeno", "Perché l'ossigeno forma legami doppi con H", "Perché Δχ è uguale a zero"],
+      ans: 1,
+      exp: "L'ossigeno in H₂O possiede 2 doppietti solitari che occupano più spazio angolare dei legami O—H, comprimendo l'angolo H—O—H fino a 104,5°."
+    },
+    {
+      molId: "CO2",
+      q: "Quale affermazione su CO₂ è chimicamente corretta?",
+      opts: ["Ha legami apolari e molecola apolare", "Ha legami eteropolari (C=O), ma la molecola è apolare per simmetria lineare", "Ha legami singoli e 2 doppietti solitari sul carbonio", "È una molecola polare piegata come H₂O"],
+      ans: 1,
+      exp: "In O=C=O ogni doppio legame è eteropolare (Δχ = 0,89), ma il carbonio non ha doppietti solitari: la geometria lineare a 180° annulla i due dipoli opposti."
+    },
+    {
+      molId: "NH3",
+      q: "Quanti doppietti non condivisi possiede l'atomo di azoto nell'ammoniaca (NH₃)?",
+      opts: ["0 doppietti", "1 doppietto solitario", "2 doppietti solitari", "3 doppietti solitari"],
+      ans: 1,
+      exp: "N (5 e⁻ di valenza) usa 3 elettroni per i 3 legami singoli N—H e trattiene 1 doppietto non condiviso al vertice della piramide trigonale."
+    },
+    {
+      molId: "HCN",
+      q: "Quali legami sono presenti nell'acido cianidrico (H—C≡N)?",
+      opts: ["2 legami doppi", "1 legame singolo + 1 legame triplo eteropolare (totale 2σ + 2π)", "2 legami singoli + 2 doppietti su C", "1 legame triplo omopolare"],
+      ans: 1,
+      exp: "H—C è un legame singolo (1σ) e C≡N è un legame triplo eteropolare (1σ + 2π), con 1 doppietto non condiviso sull'azoto."
+    },
+    {
+      molId: "CH2O",
+      q: "Nella formaldeide (CH₂O), quanti doppietti non condivisi ci sono e su quale atomo?",
+      opts: ["2 doppietti sul carbonio", "1 doppietto sull'ossigeno e 1 sul carbonio", "2 doppietti sull'ossigeno", "Nessun doppietto non condiviso"],
+      ans: 2,
+      exp: "C usa tutti i suoi 4 e⁻ nei legami (2 singoli con H, 1 doppio con O). L'ossigeno usa 2 e⁻ nel doppio legame C=O e conserva 2 doppietti non condivisi."
+    },
+    {
+      molId: "CO",
+      q: "Come riesce il carbonio a completare l'ottetto nel monossido di carbonio (CO)?",
+      opts: ["Formando solo un doppio legame C=O", "Ricevendo un doppietto dall'ossigeno tramite un legame dativo (formando un triplo legame)", "Cedendo 2 elettroni all'ossigeno", "Rimanendo stabile con 6 elettroni"],
+      ans: 1,
+      exp: "C (4 e⁻) e O (6 e⁻) formano 2 legami covalenti normali più 1 legame dativo donato dall'O: si ottiene un triplo legame C≡O con 1 doppietto solitario su C e 1 su O."
+    },
+    {
+      molId: "H2",
+      q: "Quale regola di stabilità elettronica segue l'idrogeno nella molecola H₂?",
+      opts: ["Regola dell'ottetto (8 e⁻)", "Regola del duetto (2 e⁻, configurazione dell'elio)", "Ottetto espanso (10 e⁻)", "Regola del sestetto (6 e⁻)"],
+      ans: 1,
+      exp: "Il primo livello energetico (1s) ospita al massimo 2 elettroni: condividendo 1 coppia, ogni atomo di H completa il duetto."
+    },
+    {
+      molId: "O2",
+      q: "Quanti orbitali σ e quanti orbitali π costituiscono un legame doppio come in O₂ o C=O?",
+      opts: ["2 orbitali σ", "2 orbitali π", "1 orbitale σ e 1 orbitale π", "1 orbitale σ e 2 orbitali π"],
+      ans: 2,
+      exp: "Il primo legame tra due atomi è sempre di tipo σ (sovrapposizione frontale lungo l'asse); il secondo legame di un doppio legame è sempre di tipo π (sovrapposizione laterale)."
+    }
+  ];
+
+  // STATO APPLICAZIONE
+  let currentMol = MOLECULES[1]; // Parte da Cl2 (molto ricco di doppietti, immediato!)
+  let progress = 1.0;            // 0..1
+  let lewisStyle = "dots";       // "dots" | "mixed" | "dashes"
+  let showOctet = false;
+  let showOrbitals = false;
+  let showPolarity = true;
+  let animId = null;
+  let quizAnswered = {};
+
+  // Helper SVG
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function elSvg(tag, attrs, parent) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const k in attrs) {
+      if (attrs[k] !== undefined && attrs[k] !== null) node.setAttribute(k, String(attrs[k]));
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeInOut(t) { return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2; }
+
+  // Calcola posizioni correnti degli atomi al tempo t (0..1)
+  function getAtomMap(mol, t) {
+    const et = easeInOut(Math.max(0, Math.min(1, t)));
+    const map = {};
+    for (const a of mol.atoms) {
+      const info = ELEM[a.el];
+      map[a.id] = {
+        ...a,
+        info,
+        x: lerp(a.x0, a.x1, et),
+        y: lerp(a.y0, a.y1, et)
+      };
+    }
+    return map;
+  }
+
+  // Motore di rendering SVG (riutilizzato sia per lo stage grande sia per i mini-diagrammi del quiz!)
+  function renderMoleculeSVG(svg, mol, t, opts) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    const style = opts.style || "dots";
+    const octet = !!opts.octet;
+    const orbitals = !!opts.orbitals;
+    const polarity = !!opts.polarity;
+    const mini = !!opts.mini;
+
+    const atomMap = getAtomMap(mol, t);
+
+    // Defs (frecce + gradienti)
+    const defs = elSvg("defs", {}, svg);
+
+    const mkArrow = (id, color) => {
+      const m = elSvg("marker", { id, markerWidth: 8, markerHeight: 8, refX: 6, refY: 3.5, orient: "auto" }, defs);
+      elSvg("polygon", { points: "0 0, 7 3.5, 0 7", fill: color }, m);
+    };
+    mkArrow("arr-dip-" + (mini ? mol.id : "main"), "#dc2626");
+    mkArrow("arr-dat-" + (mini ? mol.id : "main"), "#db2777");
+
+    // Griglia leggera di sfondo sullo stage principale
+    if (!mini) {
+      const gridG = elSvg("g", { opacity: "0.35" }, svg);
+      for (let gx = 40; gx < 760; gx += 40) {
+        elSvg("line", { x1: gx, y1: 0, x2: gx, y2: 430, stroke: "#cbd5e1", "stroke-width": 0.6 }, gridG);
+      }
+      for (let gy = 40; gy < 430; gy += 40) {
+        elSvg("line", { x1: 0, y1: gy, x2: 760, y2: gy, stroke: "#cbd5e1", "stroke-width": 0.6 }, gridG);
+      }
+    }
+
+    // Layer ordinati: 1. Nube polarità -> 2. Orbitali -> 3. Cerchi Ottetto -> 4. Legami/Elettroni -> 5. Atomi -> 6. Doppietti solitari -> 7. Annotazioni
+    const layerPol = elSvg("g", {}, svg);
+    const layerOrb = elSvg("g", {}, svg);
+    const layerOct = elSvg("g", {}, svg);
+    const layerBonds = elSvg("g", {}, svg);
+    const layerAtoms = elSvg("g", {}, svg);
+    const layerLone = elSvg("g", {}, svg);
+    const layerAnn = elSvg("g", {}, svg);
+
+    // 1. NUBE DI POLARITÀ (aloni δ+ / δ-)
+    if (polarity && t > 0.45 && mol.category === "hetero") {
+      const op = Math.min(1, (t - 0.45) / 0.45) * 0.22;
+      for (const id in atomMap) {
+        const a = atomMap[id];
+        if (a.delta === "δ⁻" || a.delta === "δ⁺") {
+          const col = a.delta === "δ⁻" ? "#ef4444" : "#3b82f6";
+          elSvg("circle", { cx: a.x, cy: a.y, r: a.info.r + 30, fill: col, opacity: op.toFixed(2) }, layerPol);
+        }
+      }
+    }
+
+    // 2. ORBITALI MOLECOLARI (σ e π)
+    if (orbitals && t > 0.5) {
+      const op = Math.min(1, (t - 0.5) / 0.4);
+      for (const b of mol.bonds) {
+        const A = atomMap[b.from], B = atomMap[b.to];
+        const dx = B.x - A.x, dy = B.y - A.y;
+        const len = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        const cx = (A.x + B.x) / 2, cy = (A.y + B.y) / 2;
+
+        const g = elSvg("g", { transform: `translate(${cx},${cy}) rotate(${ang})`, opacity: op.toFixed(2) }, layerOrb);
+
+        // Orbitale σ (sovrapposizione frontale)
+        elSvg("rect", {
+          x: -len / 2 + 6, y: -15, width: Math.max(10, len - 12), height: 30, rx: 15,
+          fill: "rgba(13, 148, 136, 0.22)", stroke: "#0d9488", "stroke-width": 1.6
+        }, g);
+
+        if (!mini) {
+          const lblS = elSvg("text", {
+            x: 0, y: 4, "text-anchor": "middle", fill: "#0f766e", "font-size": 12, "font-weight": 800,
+            transform: `rotate(${-ang}, 0, 0)`
+          }, g);
+          lblS.textContent = "σ";
+        }
+
+        // Primo orbitale π (sopra e sotto l'asse)
+        if (b.order >= 2) {
+          const piW = Math.max(16, len - 24);
+          elSvg("ellipse", {
+            cx: 0, cy: -38, rx: piW / 2, ry: 13,
+            fill: "rgba(124, 58, 237, 0.18)", stroke: "#7c3aed", "stroke-width": 1.6
+          }, g);
+          elSvg("ellipse", {
+            cx: 0, cy: 38, rx: piW / 2, ry: 13,
+            fill: "rgba(124, 58, 237, 0.18)", stroke: "#7c3aed", "stroke-width": 1.6
+          }, g);
+          // Connettori p-p
+          elSvg("line", { x1: -piW/2 + 8, y1: -25, x2: -piW/2 + 8, y2: 25, stroke: "#7c3aed", "stroke-dasharray": "3 3", "stroke-width": 1.2 }, g);
+          elSvg("line", { x1: piW/2 - 8, y1: -25, x2: piW/2 - 8, y2: 25, stroke: "#7c3aed", "stroke-dasharray": "3 3", "stroke-width": 1.2 }, g);
+
+          if (!mini) {
+            const lblP = elSvg("text", {
+              x: 0, y: -56, "text-anchor": "middle", fill: "#6d28d9", "font-size": 12, "font-weight": 800,
+              transform: `rotate(${-ang}, 0, -56)`
+            }, g);
+            lblP.textContent = b.order === 3 ? "π₁" : "π";
+          }
+        }
+
+        // Secondo orbitale π ortogonale (in prospettiva) per legame triplo
+        if (b.order === 3) {
+          const piW2 = Math.max(16, len - 28);
+          elSvg("ellipse", {
+            cx: 0, cy: -24, rx: piW2 / 2, ry: 8,
+            fill: "rgba(217, 119, 6, 0.14)", stroke: "#d97706", "stroke-width": 1.5, "stroke-dasharray": "5 3"
+          }, g);
+          elSvg("ellipse", {
+            cx: 0, cy: 24, rx: piW2 / 2, ry: 8,
+            fill: "rgba(217, 119, 6, 0.14)", stroke: "#d97706", "stroke-width": 1.5, "stroke-dasharray": "5 3"
+          }, g);
+
+          if (!mini) {
+            const lblP2 = elSvg("text", {
+              x: 0, y: 64, "text-anchor": "middle", fill: "#b45309", "font-size": 12, "font-weight": 800,
+              transform: `rotate(${-ang}, 0, 64)`
+            }, g);
+            lblP2.textContent = "π₂ (⊥)";
+          }
+        }
+      }
+    }
+
+    // 3. CERCHI OTTETTO / DUETTO
+    if (octet && t > 0.72) {
+      const op = Math.min(1, (t - 0.72) / 0.25);
+      for (const id in atomMap) {
+        const a = atomMap[id];
+        const isH = a.el === "H";
+        // Calcola raggio sufficiente a racchiudere tutti i doppietti condivisi e solitari
+        let rOct = isH ? 72 : 86;
+        if (mol.id === "CO2" || mol.id === "HCN") rOct = isH ? 70 : 88;
+        if (mol.id === "H2O" || mol.id === "NH3") rOct = isH ? 66 : 78;
+        if (mol.id === "CH2O") rOct = isH ? 66 : 82;
+
+        elSvg("circle", {
+          cx: a.x, cy: a.y, r: rOct,
+          fill: "rgba(37, 99, 235, 0.04)",
+          stroke: a.info.stroke,
+          "stroke-width": 2,
+          "stroke-dasharray": "7 5",
+          opacity: (op * 0.85).toFixed(2)
+        }, layerOct);
+
+        if (!mini) {
+          const badgeY = (mol.id === "CH2O" && a.el === "O") ? a.y - rOct - 8 : a.y + rOct + 16;
+          const txt = elSvg("text", {
+            x: a.x, y: badgeY, "text-anchor": "middle",
+            fill: a.info.stroke, "font-size": 11.5, "font-weight": 800, opacity: op.toFixed(2)
+          }, layerAnn);
+          txt.textContent = isH ? "Duetto (2 e⁻) ✓" : "Ottetto (8 e⁻) ✓";
+        }
+      }
+    }
+
+    // 4. LEGAMI E COPPIE CONDIVISE
+    const dotR = mini ? 4.3 : 5.2;
+    const pairPhase = Math.max(0, Math.min(1, (t - 0.15) / 0.85)); // transizione fluida degli elettroni
+
+    for (const b of mol.bonds) {
+      const A = atomMap[b.from], B = atomMap[b.to];
+      const dx = B.x - A.x, dy = B.y - A.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const nx = -uy, ny = ux;
+
+      // Punto medio visivo tra i bordi dei due atomi
+      const edgeAx = A.x + (A.info.r + 12) * ux;
+      const edgeAy = A.y + (A.info.r + 12) * uy;
+      const edgeBx = B.x - (B.info.r + 12) * ux;
+      const edgeBy = B.y - (B.info.r + 12) * uy;
+
+      // Shift di polarità verso l'atomo più elettronegativo
+      const dChi = B.info.chi - A.info.chi;
+      let polShift = 0;
+      if (polarity && Math.abs(dChi) >= 0.35 && t > 0.45) {
+        const pFactor = Math.min(1, (t - 0.45) / 0.55);
+        polShift = Math.sign(dChi) * Math.min(13, Math.abs(dChi) * 11) * pFactor;
+      }
+
+      const midX = (edgeAx + edgeBx) / 2 + polShift * ux;
+      const midY = (edgeAy + edgeBy) / 2 + polShift * uy;
+
+      const useDashes = (style === "mixed" || style === "dashes") && t >= 0.72;
+
+      if (useDashes) {
+        // Disegna 1, 2 o 3 trattini rigorosamente paralleli tra i bordi degli atomi
+        const offsets = b.order === 1 ? [0] : b.order === 2 ? [-7.5, 7.5] : [-12, 0, 12];
+        const lineStartX = A.x + (A.info.r + 6) * ux;
+        const lineStartY = A.y + (A.info.r + 6) * uy;
+        const lineEndX   = B.x - (B.info.r + 6) * ux;
+        const lineEndY   = B.y - (B.info.r + 6) * uy;
+
+        offsets.forEach((off, idx) => {
+          const isDativeLine = b.dative && idx === 0;
+          if (isDativeLine) {
+            // Freccia dal donatore (O) all'accettore (C)
+            const donorIsB = (b.donor === b.to);
+            const sx = (donorIsB ? lineEndX : lineStartX) + off * nx;
+            const sy = (donorIsB ? lineEndY : lineStartY) + off * ny;
+            const ex = (donorIsB ? lineStartX + 4*ux : lineEndX - 4*ux) + off * nx;
+            const ey = (donorIsB ? lineStartY + 4*uy : lineEndY - 4*uy) + off * ny;
+            elSvg("line", {
+              x1: sx, y1: sy, x2: ex, y2: ey,
+              stroke: "#db2777", "stroke-width": 3.4, "stroke-linecap": "round",
+              "marker-end": `url(#arr-dat-${mini ? mol.id : "main"})`
+            }, layerBonds);
+          } else {
+            elSvg("line", {
+              x1: lineStartX + off * nx, y1: lineStartY + off * ny,
+              x2: lineEndX + off * nx,   y2: lineEndY + off * ny,
+              stroke: "#1e293b", "stroke-width": 3.8, "stroke-linecap": "round"
+            }, layerBonds);
+          }
+        });
+      } else {
+        // Modalità PUNTI DI LEWIS (o fase animata di avvicinamento)
+        if (b.order === 1) {
+          // 1 coppia: a t=0 un elettrone su A, uno su B; a t=1 impilati perpendicolarmente (:) al centro!
+          const axDot = lerp(edgeAx, midX, easeInOut(pairPhase)) + (-7.5 * easeInOut(pairPhase)) * nx;
+          const ayDot = lerp(edgeAy, midY, easeInOut(pairPhase)) + (-7.5 * easeInOut(pairPhase)) * ny;
+          const bxDot = lerp(edgeBx, midX, easeInOut(pairPhase)) + (7.5 * easeInOut(pairPhase)) * nx;
+          const byDot = lerp(edgeBy, midY, easeInOut(pairPhase)) + (7.5 * easeInOut(pairPhase)) * ny;
+
+          elSvg("circle", { cx: axDot, cy: ayDot, r: dotR, fill: A.info.dot, stroke: "#fff", "stroke-width": 1.2 }, layerBonds);
+          elSvg("circle", { cx: bxDot, cy: byDot, r: dotR, fill: B.info.dot, stroke: "#fff", "stroke-width": 1.2 }, layerBonds);
+        } else {
+          // Legame doppio (2x2 ::) o triplo (2x3 :::)
+          const rowOffsets = b.order === 2 ? [-9.5, 9.5] : [-14.5, 0, 14.5];
+          const colGap = 7.5;
+          const eP = easeInOut(pairPhase);
+
+          rowOffsets.forEach((ro, idx) => {
+            const isDativePair = b.dative && idx === 0;
+            const colA = isDativePair ? "#db2777" : A.info.dot;
+            const colB = isDativePair ? "#db2777" : B.info.dot;
+
+            // Se è la coppia dativa in CO (donatore = B = Ossigeno), entrambi i puntini partono dall'ossigeno!
+            const startAx = isDativePair ? (edgeBx - 2 * ux) : edgeAx;
+            const startAy = isDativePair ? (edgeBy - 2 * uy) : edgeAy;
+            const startRoA = isDativePair ? (ro - 8) : ro;
+
+            const p1x = lerp(startAx, midX - colGap * ux, eP) + lerp(startRoA, ro, eP) * nx;
+            const p1y = lerp(startAy, midY - colGap * uy, eP) + lerp(startRoA, ro, eP) * ny;
+            const p2x = lerp(edgeBx,  midX + colGap * ux, eP) + ro * nx;
+            const p2y = lerp(edgeBy,  midY + colGap * uy, eP) + ro * ny;
+
+            elSvg("circle", { cx: p1x, cy: p1y, r: dotR, fill: colA, stroke: "#fff", "stroke-width": 1.1 }, layerBonds);
+            elSvg("circle", { cx: p2x, cy: p2y, r: dotR, fill: colB, stroke: "#fff", "stroke-width": 1.1 }, layerBonds);
+          });
+        }
+      }
+
+      // Piccola freccia di dipolo sul singolo legame eteropolare (se non è CO e non è mini)
+      if (!mini && polarity && t > 0.78 && Math.abs(dChi) >= 0.4 && mol.id !== "CO") {
+        const dir = dChi > 0 ? 1 : -1;
+        const offD = (mol.id === "H2O" || mol.id === "NH3" || mol.id === "CH2O") ? 0 : -46;
+        if (offD !== 0) {
+          const sx = (A.x + B.x)/2 - dir * 28 * ux + offD * nx;
+          const sy = (A.y + B.y)/2 - dir * 28 * uy + offD * ny;
+          const ex = (A.x + B.x)/2 + dir * 28 * ux + offD * nx;
+          const ey = (A.y + B.y)/2 + dir * 28 * uy + offD * ny;
+          elSvg("line", {
+            x1: sx, y1: sy, x2: ex, y2: ey,
+            stroke: "#dc2626", "stroke-width": 2.2, "marker-end": "url(#arr-dip-main)"
+          }, layerAnn);
+          // Segno + sulla coda del dipolo (notazione IUPAC)
+          const px = sx + dir * 7 * ux, py = sy + dir * 7 * uy;
+          elSvg("line", { x1: px - 5*nx, y1: py - 5*ny, x2: px + 5*nx, y2: py + 5*ny, stroke: "#dc2626", "stroke-width": 2.2 }, layerAnn);
+        }
+      }
+    }
+
+    // 5. ATOMI (nucleo + simbolo + valore χ)
+    for (const id in atomMap) {
+      const a = atomMap[id];
+      const r = a.info.r;
+
+      elSvg("circle", {
+        cx: a.x, cy: a.y, r: r,
+        fill: a.info.fill, stroke: a.info.stroke, "stroke-width": 3
+      }, layerAtoms);
+
+      const sym = elSvg("text", {
+        x: a.x, y: a.y + (mini ? 6 : 5),
+        "text-anchor": "middle", fill: a.info.text,
+        "font-size": mini ? 19 : 22, "font-weight": 800
+      }, layerAtoms);
+      sym.textContent = a.info.symbol;
+
+      if (!mini) {
+        const chiTxt = elSvg("text", {
+          x: a.x, y: a.y + 19,
+          "text-anchor": "middle", fill: "#64748b",
+          "font-size": 10.5, "font-weight": 700
+        }, layerAtoms);
+        chiTxt.textContent = "χ=" + a.info.chi.toFixed(2).replace(".", ",");
+      }
+
+      // Carica parziale δ+ / δ- o carica formale
+      if (polarity && t > 0.72 && a.delta) {
+        const isNeg = a.delta.includes("⁻") || a.delta.includes("−1");
+        const col = a.delta.startsWith("CF") ? "#7c3aed" : (isNeg ? "#dc2626" : "#2563eb");
+        const dyLabel = (mol.id === "H2O" && a.el === "O") ? -r - 34
+                      : (mol.id === "NH3" && a.el === "N") ? -r - 36
+                      : (mol.id === "CH2O" && a.el === "O") ? -r - 28
+                      : (mol.id === "CH2O" && a.el === "C") ? r + 24
+                      : -r - 28;
+        const dTxt = elSvg("text", {
+          x: a.x, y: a.y + dyLabel,
+          "text-anchor": "middle", fill: col,
+          "font-size": mini ? 12 : 14, "font-weight": 800
+        }, layerAnn);
+        dTxt.textContent = a.delta;
+      }
+    }
+
+    // 6. DOPPIETTI NON CONDIVISI (LONE PAIRS) IN POSIZIONE GEOMETRICA RIGOROSA
+    for (const id in atomMap) {
+      const a = atomMap[id];
+      const r = a.info.r;
+      for (const deg of a.lonePairs) {
+        const rad = deg * Math.PI / 180;
+        const ux = Math.cos(rad);
+        const uy = -Math.sin(rad); // Nord (90°) = -y su SVG
+        const tx = -uy;           // vettore tangente
+        const ty = ux;
+
+        const dist = r + 13;
+        const px = a.x + dist * ux;
+        const py = a.y + dist * uy;
+
+        if (style === "dashes" && t >= 0.72) {
+          // Sbarretta tangenziale per il doppietto solitario
+          elSvg("line", {
+            x1: px - 10 * tx, y1: py - 10 * ty,
+            x2: px + 10 * tx, y2: py + 10 * ty,
+            stroke: a.info.dot, "stroke-width": 3.4, "stroke-linecap": "round"
+          }, layerLone);
+        } else {
+          // Coppia di puntini rigorosamente tangenziali al perimetro dell'atomo
+          const sep = mini ? 6.2 : 7.4;
+          elSvg("circle", { cx: px - sep * tx, cy: py - sep * ty, r: dotR, fill: a.info.dot, stroke: "#fff", "stroke-width": 1.1 }, layerLone);
+          elSvg("circle", { cx: px + sep * tx, cy: py + sep * ty, r: dotR, fill: a.info.dot, stroke: "#fff", "stroke-width": 1.1 }, layerLone);
+        }
+      }
+    }
+
+    // 7. VETTORE DIPOLO RISULTANTE MOLECOLARE (se presente)
+    if (!mini && polarity && t > 0.8 && mol.netDipole) {
+      const nd = mol.netDipole;
+      if (nd.cancel) {
+        const pill = elSvg("rect", { x: 255, y: 74, width: 250, height: 28, rx: 14, fill: "#f1f5f9", stroke: "#94a3b8", "stroke-width": 1.3 }, layerAnn);
+        const txt = elSvg("text", { x: 380, y: 93, "text-anchor": "middle", fill: "#334155", "font-size": 12.5, "font-weight": 800 }, layerAnn);
+        txt.textContent = nd.label;
+      } else {
+        const color = mol.id === "CO" ? "#db2777" : "#dc2626";
+        const mk = mol.id === "CO" ? "url(#arr-dat-main)" : "url(#arr-dip-main)";
+        elSvg("line", { x1: nd.x1, y1: nd.y1, x2: nd.x2, y2: nd.y2, stroke: color, "stroke-width": 2.6, "marker-end": mk }, layerAnn);
+        const tx = (nd.x1 + nd.x2) / 2;
+        const ty = Math.min(nd.y1, nd.y2) - 10;
+        const txt = elSvg("text", { x: tx, y: ty, "text-anchor": "middle", fill: color, "font-size": 12.5, "font-weight": 800 }, layerAnn);
+        txt.textContent = nd.label;
+      }
+    }
+
+    // Etichetta angolo per H2O / NH3 / CH2O
+    if (!mini && t > 0.85) {
+      let angLabel = null;
+      if (mol.id === "H2O") angLabel = { x: 380, y: 250, txt: "104,5°" };
+      if (mol.id === "NH3") angLabel = { x: 332, y: 266, txt: "107°" };
+      if (mol.id === "CH2O") angLabel = { x: 432, y: 214, txt: "120°" };
+      if (angLabel) {
+        const tNode = elSvg("text", { x: angLabel.x, y: angLabel.y, "text-anchor": "middle", fill: "#475569", "font-size": 12, "font-weight": 800 }, layerAnn);
+        tNode.textContent = angLabel.txt;
+      }
+    }
+  }
+
+  // Aggiorna testi fase animazione
+  function updatePhaseBanner(t) {
+    const pct = Math.round(t * 100);
+    document.getElementById("phase-pct").textContent = pct + "%";
+    const el = document.getElementById("phase-text");
+    if (pct < 20) {
+      el.innerHTML = "<strong>Fase 1 — Atomi isolati:</strong> Ogni atomo mostra i propri elettroni di valenza (coppie gi&agrave; appaiate + elettroni spaiati).";
+    } else if (pct < 55) {
+      el.innerHTML = "<strong>Fase 2 — Avvicinamento:</strong> Le nubi elettroniche si avvicinano e gli elettroni spaiati si orientano lungo gli assi di legame.";
+    } else if (pct < 90) {
+      el.innerHTML = "<strong>Fase 3 — Condivisione:</strong> Gli elettroni vengono messi in comune" + (currentMol.category === "hetero" ? " (spostandosi verso l'atomo pi&ugrave; elettronegativo)." : " in modo perfettamente simmetrico.");
+    } else {
+      el.innerHTML = "<strong>Fase 4 — Molecola stabile:</strong> Struttura di Lewis completa (" + currentMol.bondSummary + ", " + currentMol.lonePairsCount + " doppietti non condivisi).";
+    }
+
+    document.querySelectorAll(".step-chip").forEach(btn => {
+      const s = Number(btn.dataset.step);
+      btn.classList.toggle("active", Math.abs(pct - s) <= 14);
+    });
+  }
+
+  // Aggiorna pannello destro + header + legenda
+  function updateInfoPanel(mol) {
+    document.getElementById("mol-heading").textContent = mol.formula + " — " + mol.name;
+    document.getElementById("info-formula").textContent = mol.formula;
+
+    const badges = document.getElementById("mol-badges");
+    badges.innerHTML = `
+      <span class="pill ${mol.category === "homo" ? "pill-homo" : "pill-hetero"}">
+        ${mol.category === "homo" ? "Covalente Omopolare" : "Covalente Eteropolare"}
+      </span>
+      <span class="pill pill-blue">${mol.bondLabel}</span>
+    `;
+
+    document.getElementById("stats-grid").innerHTML = `
+      <div class="stat-box"><div class="stat-label">e⁻ Valenza Totali</div><div class="stat-val">${mol.totalValence} e⁻</div></div>
+      <div class="stat-box"><div class="stat-label">&Delta;&chi; (Pauling)</div><div class="stat-val">${mol.dChi}</div></div>
+      <div class="stat-box"><div class="stat-label">Coppie Condivise</div><div class="stat-val">${mol.sharedPairs} (${mol.sharedPairs * 2} e⁻)</div></div>
+      <div class="stat-box"><div class="stat-label">Doppietti Solitari</div><div class="stat-val">${mol.lonePairsCount} (${mol.lonePairsCount * 2} e⁻)</div></div>
+    `;
+
+    const ul = document.getElementById("info-electrons");
+    ul.innerHTML = mol.electronSteps.map(s => `<li>${s}</li>`).join("");
+
+    document.getElementById("info-geometry").textContent = mol.bondSummary + " • " + mol.geometry;
+    document.getElementById("info-polarity").textContent = mol.polarity;
+    document.getElementById("info-teacher").innerHTML = "<strong>Spunto didattico per la classe</strong>" + mol.teacherNote;
+
+    // Legenda colori elettroni per gli elementi presenti nella molecola
+    const seen = new Set();
+    let legHtml = "";
+    for (const a of mol.atoms) {
+      if (!seen.has(a.el)) {
+        seen.add(a.el);
+        const info = ELEM[a.el];
+        legHtml += `<span class="legend-item"><span class="dot-swatch" style="background:${info.dot}"></span>e⁻ di ${info.name} (${info.symbol}: ${info.val} e⁻ val.)</span>`;
+      }
+    }
+    if (mol.id === "CO") {
+      legHtml += `<span class="legend-item"><span class="dot-swatch" style="background:#db2777"></span>Coppia legame dativo (O &rarr; C)</span>`;
+    }
+    if (showOrbitals) {
+      legHtml += `<span class="legend-item"><span class="dot-swatch" style="background:#0d9488"></span>Orbitale &sigma;</span>`;
+      legHtml += `<span class="legend-item"><span class="dot-swatch" style="background:#7c3aed"></span>Orbitale &pi;</span>`;
+    }
+    document.getElementById("legend-strip").innerHTML = legHtml;
+  }
+
+  function redrawMain() {
+    const svg = document.getElementById("lewis-svg");
+    renderMoleculeSVG(svg, currentMol, progress, {
+      style: lewisStyle,
+      octet: showOctet,
+      orbitals: showOrbitals,
+      polarity: showPolarity,
+      mini: false
+    });
+    updatePhaseBanner(progress);
+  }
+
+  // Costruisce i pulsanti del catalogo
+  function buildCatalog() {
+    const listHomo = document.getElementById("list-homo");
+    const listHetero = document.getElementById("list-hetero");
+    listHomo.innerHTML = "";
+    listHetero.innerHTML = "";
+
+    for (const mol of MOLECULES) {
+      const btn = document.createElement("button");
+      btn.className = "mol-btn" + (mol.id === currentMol.id ? " active" : "");
+      btn.dataset.id = mol.id;
+      btn.innerHTML = `
+        <span class="mol-formula">${mol.formula}</span>
+        <span class="mol-name">${mol.name}</span>
+        <span class="bond-badge">${mol.bondLabel}</span>
+      `;
+      btn.addEventListener("click", () => selectMolecule(mol.id));
+      (mol.category === "homo" ? listHomo : listHetero).appendChild(btn);
+    }
+  }
+
+  function selectMolecule(id) {
+    stopAnim();
+    currentMol = MOLECULES.find(m => m.id === id) || MOLECULES[0];
+    document.querySelectorAll(".mol-btn").forEach(b => b.classList.toggle("active", b.dataset.id === currentMol.id));
+    updateInfoPanel(currentMol);
+    // Avvia automaticamente la breve animazione di formazione per effetto wow
+    animateFromZero();
+  }
+
+  function stopAnim() {
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+  }
+
+  function animateFromZero() {
+    stopAnim();
+    progress = 0;
+    document.getElementById("anim-slider").value = 0;
+    const duration = 1800; // ms
+    const start = performance.now();
+
+    function frame(now) {
+      const elapsed = now - start;
+      progress = Math.min(1, elapsed / duration);
+      document.getElementById("anim-slider").value = Math.round(progress * 100);
+      redrawMain();
+      if (progress < 1) {
+        animId = requestAnimationFrame(frame);
+      } else {
+        animId = null;
+      }
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  // Costruisce il Quiz interattivo con mini-SVG rigorosi
+  function buildQuiz() {
+    quizAnswered = {};
+    updateQuizScore();
+    const grid = document.getElementById("quiz-grid");
+    grid.innerHTML = "";
+
+    QUIZ_DATA.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "q-card";
+      card.id = "q-card-" + idx;
+
+      const mol = MOLECULES.find(m => m.id === item.molId);
+      const optsHtml = item.opts.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${String.fromCharCode(65 + oi)}) ${o}</button>`).join("");
+
+      card.innerHTML = `
+        <div class="q-top">
+          <span class="q-num">Domanda ${idx + 1} &bull; ${mol.formula}</span>
+          <span class="pill ${mol.category === "homo" ? "pill-homo" : "pill-hetero"}">${mol.category === "homo" ? "Omopolare" : "Eteropolare"}</span>
+        </div>
+        <div class="q-text">${item.q}</div>
+        <div class="q-options">${optsHtml}</div>
+        <div class="q-feedback" id="q-fb-${idx}">
+          <div id="q-fb-txt-${idx}"></div>
+          <div class="mini-svg-box">
+            <svg id="q-svg-${idx}" viewBox="0 0 760 400" style="width:100%; height:150px; display:block;"></svg>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+
+      card.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => handleQuizAnswer(idx, Number(btn.dataset.o)));
+      });
+    });
+  }
+
+  function handleQuizAnswer(qIdx, optIdx) {
+    if (quizAnswered[qIdx] !== undefined) return;
+    const item = QUIZ_DATA[qIdx];
+    const ok = (optIdx === item.ans);
+    quizAnswered[qIdx] = ok;
+
+    const card = document.getElementById("q-card-" + qIdx);
+    card.classList.add(ok ? "correct" : "wrong");
+
+    card.querySelectorAll(".opt-btn").forEach(btn => {
+      const o = Number(btn.dataset.o);
+      btn.disabled = true;
+      if (o === optIdx) btn.classList.add(ok ? "selected-ok" : "selected-err");
+      if (!ok && o === item.ans) btn.classList.add("reveal-ok");
+    });
+
+    const fb = document.getElementById("q-fb-" + qIdx);
+    const fbTxt = document.getElementById("q-fb-txt-" + qIdx);
+    fbTxt.innerHTML = `<strong style="color:${ok ? "var(--ok)" : "var(--err)"}">${ok ? "✓ Corretto!" : "✗ Non esatto."}</strong> ${item.exp}`;
+    fb.classList.add("show");
+
+    const mol = MOLECULES.find(m => m.id === item.molId);
+    const miniSvg = document.getElementById("q-svg-" + qIdx);
+    renderMoleculeSVG(miniSvg, mol, 1.0, { style: "dots", octet: false, orbitals: false, polarity: true, mini: true });
+
+    updateQuizScore();
+  }
+
+  function updateQuizScore() {
+    let right = 0;
+    for (const k in quizAnswered) if (quizAnswered[k]) right++;
+    document.getElementById("quiz-score").textContent = `Punteggio: ${right} / ${QUIZ_DATA.length}`;
+  }
+
+  // EVENT LISTENERS
+  document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("lim-toggle").addEventListener("click", function() {
+    document.body.classList.toggle("lim-mode");
+    this.classList.toggle("active");
+  });
+
+  document.getElementById("btn-play").addEventListener("click", animateFromZero);
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    stopAnim();
+    progress = 0;
+    document.getElementById("anim-slider").value = 0;
+    redrawMain();
+  });
+
+  document.getElementById("anim-slider").addEventListener("input", e => {
+    stopAnim();
+    progress = Number(e.target.value) / 100;
+    redrawMain();
+  });
+
+  document.querySelectorAll(".step-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      stopAnim();
+      const val = Number(btn.dataset.step);
+      progress = val / 100;
+      document.getElementById("anim-slider").value = val;
+      redrawMain();
+    });
+  });
+
+  document.querySelectorAll("#style-seg .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#style-seg .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      lewisStyle = btn.dataset.style;
+      redrawMain();
+    });
+  });
+
+  function bindToggle(chkId, lblId, setter) {
+    const chk = document.getElementById(chkId);
+    const lbl = document.getElementById(lblId);
+    chk.addEventListener("change", () => {
+      setter(chk.checked);
+      lbl.classList.toggle("on", chk.checked);
+      updateInfoPanel(currentMol);
+      redrawMain();
+    });
+  }
+
+  bindToggle("chk-octet", "lbl-octet", v => { showOctet = v; });
+  bindToggle("chk-orbitals", "lbl-orbitals", v => { showOrbitals = v; });
+  bindToggle("chk-polarity", "lbl-polarity", v => { showPolarity = v; });
+
+  document.getElementById("btn-quiz-reset").addEventListener("click", buildQuiz);
+
+  // INIZIALIZZAZIONE IMMEDIATA
+  buildCatalog();
+  updateInfoPanel(currentMol);
+  redrawMain();
+  buildQuiz();
+})();
+</script>
+</body>
+</html>

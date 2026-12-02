@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CeramLab 2.0 — Laboratorio Interattivo sui Materiali Ceramici Dentali</title>
+  <style>
+    /* ==========================================================================
+       CERAMLAB 2.0 — DESIGN SYSTEM & VARIABILI (TEMA CHIARO DA LABORATORIO)
+       Zero dipendenze esterne: 100% compatibile offline e su LIM
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --primary: #0284c7;       /* Blu laboratorio */
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+
+      --cyan: #0891b2;
+      --cyan-soft: #cffafe;
+
+      --amber: #d97706;         /* Fase monoclina / energia */
+      --amber-soft: #fef3c7;
+
+      --emerald: #059669;       /* Compressione / successo */
+      --emerald-soft: #d1fae5;
+
+      --rose: #e11d48;          /* Cricca / frattura */
+      --rose-soft: #ffe4e6;
+
+      --purple: #7c3aed;        /* Modalità Docente */
+      --purple-dark: #5b21b6;
+      --purple-soft: #f3e8ff;
+      --purple-border: #c4b5fd;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       HEADER FISSO & NAVIGAZIONE
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Switch Modalità Docente */
+    .teacher-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .teacher-toggle.active {
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: var(--purple-dark);
+    }
+
+    .teacher-toggle span {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .switch-track {
+      width: 40px;
+      height: 22px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s ease;
+    }
+
+    .teacher-toggle.active .switch-track {
+      background: var(--purple);
+    }
+
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .teacher-toggle.active .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    /* Barra Tab Principale */
+    .nav-bar {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 10px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .nav-tab.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: #bae6fd;
+    }
+
+    .nav-tab .badge-hot {
+      background: var(--amber);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       CONTENITORE PRINCIPALE & COMPONENTI COMUNI
+       ========================================================================== */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+    }
+
+    .module-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .module-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Riquadro Modalità Docente */
+    .teacher-box {
+      display: none;
+      background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+      border: 1px solid var(--purple-border);
+      border-left: 5px solid var(--purple);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      color: #3b0764;
+    }
+
+    body.teacher-mode .teacher-box {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .teacher-box-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--purple-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .teacher-box ul {
+      padding-left: 18px;
+      font-size: 0.88rem;
+    }
+
+    .teacher-box li {
+      margin-bottom: 4px;
+    }
+
+    /* Pulsanti */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-main);
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover { background: var(--bg-subtle); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+    .btn-amber:hover { background: #b45309; }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+    }
+    .btn-emerald:hover { background: #047857; }
+
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* Griglie & Tabelle */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    @media (max-width: 1024px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: var(--bg-subtle); text-align: left; padding: 11px 14px; font-weight: 700; color: var(--text-main); border-bottom: 1px solid var(--border); }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .pill-blue { background: var(--primary-soft); color: var(--primary-dark); }
+    .pill-amber { background: var(--amber-soft); color: #92400e; }
+    .pill-green { background: var(--emerald-soft); color: #065f46; }
+    .pill-rose { background: var(--rose-soft); color: #9f1239; }
+    .pill-cyan { background: var(--cyan-soft); color: #155e75; }
+
+    .callout {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    .callout-warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left: 4px solid var(--amber);
+      color: #78350f;
+    }
+    .callout-info {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      border-left: 4px solid var(--primary);
+      color: #0c4a6e;
+    }
+
+    /* ==========================================================================
+       MODULO 1 — SOTTO-SCHEDE TEORIA
+       ========================================================================== */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .subtab-btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .subtab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    .subtab-pane { display: none; }
+    .subtab-pane.active { display: block; animation: fadeIn 0.2s ease; }
+
+    .info-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .info-box h4 { font-size: 1rem; margin-bottom: 6px; color: var(--text-main); }
+    .info-box p, .info-box li { font-size: 0.88rem; color: var(--text-muted); }
+    .info-box ul { padding-left: 18px; margin-top: 6px; }
+
+    /* ==========================================================================
+       MODULO 2 — SIMULATORE TENACIZZAZIONE ZIRCONIA
+       ========================================================================== */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .sim-layout { grid-template-columns: 1fr; }
+    }
+
+    .canvas-shell {
+      background: #0f172a;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 2px solid #1e293b;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    #zirconiaCanvas {
+      display: block;
+      width: 100%;
+      height: 460px;
+    }
+    @media (max-width: 640px) {
+      #zirconiaCanvas { height: 340px; }
+    }
+
+    .sim-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .phase-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    @media (max-width: 768px) {
+      .phase-steps { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .phase-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .phase-btn:hover { border-color: var(--primary); }
+    .phase-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+    }
+    .phase-btn .p-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+    }
+    .phase-btn .p-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .telemetry-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .kic-bar-wrap { margin-top: 10px; }
+    .kic-item { margin-bottom: 8px; font-size: 0.8rem; }
+    .kic-label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 3px; }
+    .kic-track { height: 8px; background: var(--bg-page); border-radius: 999px; overflow: hidden; }
+    .kic-fill { height: 100%; border-radius: 999px; }
+
+    /* ==========================================================================
+       MODULO 3 — STUDIO 3D
+       ========================================================================== */
+    .viewer3d-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+    }
+    @media (max-width: 1024px) {
+      .viewer3d-layout { grid-template-columns: 1fr; }
+    }
+    #canvas3d {
+      display: block;
+      width: 100%;
+      height: 450px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvas3d:active { cursor: grabbing; }
+
+    /* ==========================================================================
+       MODULO 4 — GALLERIA TAVOLE HD
+       ========================================================================== */
+    .poster-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+    .poster-preview {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0f172a;
+      display: block;
+      cursor: pointer;
+    }
+    .poster-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    /* Modal Ingrandimento Tavola */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(4px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-content {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      max-width: 1200px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-body {
+      padding: 14px;
+      overflow: auto;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .modal-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ==========================================================================
+       MODULO 5 — LAB CLINICO & DIAGNOSI DIFETTI
+       ========================================================================== */
+    .case-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #fff;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.9rem;
+    }
+    .case-option:hover { border-color: var(--primary); background: #f8fafc; }
+    .case-option.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+
+    .defect-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 900px) {
+      .defect-flow { grid-template-columns: 1fr; }
+    }
+    .defect-step {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border-top: 4px solid var(--primary);
+    }
+    .defect-step.s1 { border-top-color: var(--rose); }
+    .defect-step.s2 { border-top-color: var(--amber); }
+    .defect-step.s3 { border-top-color: var(--primary); }
+    .defect-step.s4 { border-top-color: var(--emerald); }
+
+    /* ==========================================================================
+       MODULO 6 — QUIZ VERIFICA FORMATIVA
+       ========================================================================== */
+    .quiz-progress-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--cyan));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .quiz-q-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.9rem;
+    }
+    .quiz-opt:hover { background: var(--bg-subtle); border-color: var(--primary); }
+    .quiz-opt.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; font-weight: 700; }
+    .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); color: #881337; }
+    .quiz-exp {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #f0f9ff;
+      border-left: 4px solid var(--primary);
+      font-size: 0.85rem;
+      color: #0c4a6e;
+      display: none;
+    }
+    .quiz-exp.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER FISSO CON SWITCH MODALITÀ DOCENTE E 6 TAB
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-logo">Zr</div>
+        <div class="brand-text">
+          <h1>CeramLab 2.0</h1>
+          <p>Scienze dei Materiali Dentali • 5° Anno Odontotecnico</p>
+        </div>
+      </div>
+
+      <div id="teacherToggle" class="teacher-toggle" role="switch" aria-checked="false" tabindex="0" title="Attiva o disattiva le note didattiche per il docente">
+        <span>Modalità Docente</span>
+        <div class="switch-track"><div class="switch-thumb"></div></div>
+      </div>
+    </div>
+
+    <nav class="nav-bar" aria-label="Moduli CeramLab">
+      <button class="nav-tab active" data-tab="mod1">1. Teoria &amp; Materie Prime</button>
+      <button class="nav-tab" data-tab="mod2">2. Tenacizzazione Zirconia <span class="badge-hot">Live</span></button>
+      <button class="nav-tab" data-tab="mod3">3. Studio Strutture 3D</button>
+      <button class="nav-tab" data-tab="mod4">4. Galleria Tavole HD</button>
+      <button class="nav-tab" data-tab="mod5">5. Lab Clinico &amp; CAD/CAM</button>
+      <button class="nav-tab" data-tab="mod6">6. Verifica Formativa</button>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ======================================================================
+         MODULO 1 — TEORIA, CLASSIFICAZIONE, VETRI E VETROCERAMICHE
+         ====================================================================== -->
+    <section id="mod1" class="module-section active">
+      <div class="section-header">
+        <h2>Modulo 1 — Teoria, Materie Prime, Vetri e Vetroceramiche</h2>
+        <p>Fondamenti chimico-fisici dei materiali ceramici dentali: dalla struttura dei silicati fino al disilicato di litio e al ponte Maryland.</p>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">🎓 Guida Docente — Modulo 1 (Tempo stimato: 2 ore in aula)</div>
+        <ul>
+          <li><strong>Obiettivi:</strong> Distinguere ceramici tradizionali, vetroceramiche e policristallini; spiegare la fragilità intrinseca, la fatica statica e i protocolli adesivi.</li>
+          <li><strong>Collegamento al banco/forno:</strong> Mostrare una polvere feldspatica, un blocchetto "blu" di metasilicato di litio pre-cristallizzato e una cialda di zirconia presinterizzata.</li>
+          <li><strong>Sicurezza &amp; DPI:</strong> Durante la rifinitura di ceramiche silicee e zirconia, utilizzare sempre aspirazione localizzata, occhiali protettivi e mascherina FFP2/FFP3 contro le polveri respirabili di silice cristallina.</li>
+        </ul>
+      </div>
+
+      <div class="subtabs" id="m1Subtabs">
+        <button class="subtab-btn active" data-sub="m1-a">A. Definizione &amp; Classificazione</button>
+        <button class="subtab-btn" data-sub="m1-b">B. Materie Prime &amp; Sinterizzazione</button>
+        <button class="subtab-btn" data-sub="m1-c">C. Vetri, Fatica Statica &amp; Tempra</button>
+        <button class="subtab-btn" data-sub="m1-d">D. Disilicato CAD/CAM &amp; Ponte Maryland</button>
+      </div>
+
+      <!-- SUB A -->
+      <div id="m1-a" class="subtab-pane active">
+        <div class="card">
+          <h3>Definizione e Classificazione dei Materiali Ceramici</h3>
+          <p style="margin-top:6px; color:var(--text-muted);">
+            I materiali ceramici sono solidi <strong>inorganici non metallici</strong> costituiti da elementi metallici e non metallici uniti da forti <strong>legami ionici e covalenti</strong>. Questa struttura conferisce elevata durezza, stabilità chimica e biocompatibilità, ma impedisce lo scorrimento dei piani atomici rendendoli intrinsecamente fragili a trazione.
+          </p>
+
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="info-box">
+              <span class="pill pill-blue">1. Ceramici Tradizionali</span>
+              <h4 style="margin-top:8px;">Silicati e Ceramiche Feldspatiche</h4>
+              <p>Ricchi di fase vetrosa silicea. Estetica eccellente e massima traslucenza, ma resistenza meccanica limitata (usati per stratificazione estetica e faccette).</p>
+            </div>
+            <div class="info-box">
+              <span class="pill pill-amber">2. Ceramici Speciali / Avanzati</span>
+              <h4 style="margin-top:8px;">Allumina (Al<sub>2</sub>O<sub>3</sub>) e Zirconia (ZrO<sub>2</sub>)</h4>
+              <p>Materiali policristallini privi di fase vetrosa. Elevatissima resistenza a flessione e tenacità a frattura, ideali per sottostrutture, corone e ponti posteriori.</p>
+            </div>
+            <div class="info-box">
+              <span class="pill pill-green">3. Bioceramici</span>
+              <h4 style="margin-top:8px;">Bioinerti vs Bioattivi</h4>
+              <ul>
+                <li><strong>Bioinerti:</strong> Allumina, Zirconia (nessuna reazione avversa con i tessuti).</li>
+                <li><strong>Bioattivi:</strong> Idrossiapatite, biovetri (stimolano il legame chimico diretto con l'osso).</li>
+              </ul>
+            </div>
+          </div>
+
+          <h4 style="margin:20px 0 10px;">Proprietà Generali dei Ceramici Dentali</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Proprietà</th>
+                  <th>Comportamento Tipico</th>
+                  <th>Implicazione Odontotecnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Durezza &amp; Resistenza a usura</strong></td>
+                  <td>Molto elevata (superiore allo smalto)</td>
+                  <td>Eccellente durata occlusale; richiede lucidatura a specchio per non abradere l'antagonista.</td>
+                </tr>
+                <tr>
+                  <td><strong>Resistenza a compressione</strong></td>
+                  <td>Altissima</td>
+                  <td>Sopporta bene i carichi masticatori assiali diretti.</td>
+                </tr>
+                <tr>
+                  <td><strong>Fragilità intrinseca (Trazione)</strong></td>
+                  <td>Deformazione plastica quasi nulla</td>
+                  <td>Sensibile a microcricche superficiali, spigoli vivi e tensioni di trazione (evitare angoli acuti nelle preparazioni).</td>
+                </tr>
+                <tr>
+                  <td><strong>Modulo elastico (Rigidità)</strong></td>
+                  <td>Elevato (70 GPa vetri → 210 GPa zirconia)</td>
+                  <td>Scarsa flessione elastica sotto carico; stabilità dimensionale dei ponti.</td>
+                </tr>
+                <tr>
+                  <td><strong>Biocompatibilità &amp; Conducibilità</strong></td>
+                  <td>Ottima biocompatibilità; bassissima conducibilità termica</td>
+                  <td>Protegge la polpa dentale dagli sbalzi termici e non rilascia ioni allergenici.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB B -->
+      <div id="m1-b" class="subtab-pane">
+        <div class="card">
+          <h3>Materie Prime e Ciclo di Sinterizzazione</h3>
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="info-box">
+              <h4>Unità Strutturale: Tetraedro Silicato [SiO<sub>4</sub>]<sup>4-</sup></h4>
+              <p>Un atomo di silicio centrale legato covalentemente a 4 atomi di ossigeno ai vertici di un tetraedro (angolo 109,5°). I tetraedri possono condividere gli ossigeni formando reti tridimensionali.</p>
+              <ul>
+                <li><strong>Silice (SiO<sub>2</sub>):</strong> scheletro refrattario che conferisce stabilità dimensionale.</li>
+                <li><strong>Feldspati:</strong> alluminosilicati di K/Na che formano la <em>fase vetrosa traslucente</em>.</li>
+                <li><strong>Leucite (KAlSi<sub>2</sub>O<sub>6</sub>):</strong> fase cristallina ad alto CET (Coefficiente di Espansione Termica) usata per adattare la ceramica alle leghe metalliche e ostacolare le cricche.</li>
+                <li><strong>Allumina (Al<sub>2</sub>O<sub>3</sub>) e Spinelli (MgAl<sub>2</sub>O<sub>4</sub>):</strong> rinforzi cristallini ad alta resistenza meccanica.</li>
+              </ul>
+            </div>
+            <div class="info-box">
+              <h4>Lavorazione Tradizionale e Sinterizzazione</h4>
+              <p>Il ciclo tradizionale prevede: miscelazione polvere + liquido (impasto), stratificazione e condensazione (rimozione acqua in eccesso), essiccazione e cottura in forno sottovuoto.</p>
+              <div class="callout callout-info">
+                <strong>Cos'è la Sinterizzazione?</strong><br/>
+                È un processo termico di consolidamento delle polveri compattate che avviene <strong>per diffusione atomica allo stato solido</strong> (o in presenza di fase liquida vetrosa) al di sotto della temperatura di fusione completa. Le particelle si saldano formando "colli", i pori si chiudono e il manufatto subisce un <strong>ritiro volumetrico</strong> controllato (es. ~20–25% lineare nella zirconia presinterizzata).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB C -->
+      <div id="m1-c" class="subtab-pane">
+        <div class="card">
+          <h3>Vetri Inorganici, Fatica Statica e Tempra</h3>
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="info-box">
+              <h4>Struttura Amorfa, Formatori e Modificatori</h4>
+              <p>A differenza dei cristalli (ordine a lungo raggio), il vetro ha una <strong>struttura amorfa</strong> (disordinata a lungo raggio, simile a un liquido sottoraffreddato).</p>
+              <ul>
+                <li><strong>Formatori di reticolo (SiO<sub>2</sub>):</strong> costruiscono la rete continua di ponti Si–O–Si.</li>
+                <li><strong>Modificatori di reticolo (Na<sub>2</sub>O, K<sub>2</sub>O, CaO):</strong> interrompono i ponti Si–O–Si creando ossigeni non-ponte; abbassano la temperatura di lavorazione e la viscosità della massa vetrosa.</li>
+                <li><strong>Temperatura di Transizione Vetrosa (T<sub>g</sub>):</strong> intervallo termico in cui il vetro passa da solido rigido e fragile a stato viscoso/gommoso.</li>
+              </ul>
+            </div>
+            <div class="info-box">
+              <h4>Fatica Statica e Tempra Superficiale</h4>
+              <p><strong>Fatica Statica (Corrosione sotto sforzo):</strong> nell'ambiente orale umido, le molecole di acqua (<strong>H<sub>2</sub>O</strong>) penetrano all'apice di una microcricca sotto sforzo di trazione e idrolizzano chimicamente i legami <strong>Si–O–Si</strong> (trasformandoli in gruppi silanolici Si–OH). La cricca cresce lentamente nel tempo fino alla frattura improvvisa anche sotto carichi modesti.</p>
+              <p style="margin-top:8px;"><strong>Tempra (Termica e Chimica):</strong> crea uno <strong>strato superficiale in compressione residua</strong>. Prima che una cricca possa aprirsi, il carico esterno deve vincere tale compressione. Nella <em>tempra chimica</em> (scambio ionico) ioni piccoli (Na<sup>+</sup>) vengono sostituiti in superficie da ioni più grandi (K<sup>+</sup>) che "comprimono" il reticolo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB D -->
+      <div id="m1-d" class="subtab-pane">
+        <div class="card">
+          <h3>Vetroceramiche, Disilicato di Litio CAD/CAM e Ponte Maryland</h3>
+          <p style="color:var(--text-muted); margin-top:6px;">
+            Le <strong>vetroceramiche</strong> nascono come vetri che subiscono una <strong>cristallizzazione controllata</strong> (nucleazione + accrescimento cristallino), combinando l'estetica del vetro con la resistenza dei cristalli.
+          </p>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="info-box">
+              <span class="pill pill-cyan">Disilicato di Litio (Li<sub>2</sub>Si<sub>2</sub>O<sub>5</sub>)</span>
+              <h4 style="margin-top:8px;">Flusso CAD/CAM e Microstruttura</h4>
+              <p>Contiene circa il <strong>70% di cristalli aghiformi interconnessi</strong> immersi in una matrice vetrosa: quando una cricca incontra i cristalli, è costretta a deviare (<em>crack deflection</em>), dissipando energia.</p>
+              <ul>
+                <li><strong>Blocco "Blu" (Metasilicato di litio):</strong> parzialmente cristallizzato (~130 MPa), tenero e facile da fresare al CAD/CAM senza usura eccessiva delle frese.</li>
+                <li><strong>Forno di cristallizzazione (~840°C):</strong> trasforma il metasilicato in disilicato di litio definitivo (~360–400 MPa) con estetica naturale.</li>
+              </ul>
+              <div class="callout callout-warn" style="margin-top:10px;">
+                <strong>Indicazioni CAD/CAM:</strong> Faccette, intarsi (inlay/onlay), corone singole anteriori e posteriori, ponti fino a max <strong>3 elementi</strong> estesi al massimo fino al <strong>2° premolare</strong>.<br/>
+                <strong>Controindicazioni:</strong> Ponti estesi sui molari, ponti &gt;3 elementi, bruxismo severo non protetto.
+              </div>
+            </div>
+
+            <div class="info-box">
+              <span class="pill pill-green">Protesi Adesiva Minimamente Invasiva</span>
+              <h4 style="margin-top:8px;">Ponte Maryland (Resin-Bonded Bridge)</h4>
+              <p>Ponte adesivo (spesso a singola aletta / cantilever) indicato per sostituire un elemento mancante (tipicamente un incisivo laterale) preservando lo smalto dei denti pilastro.</p>
+              <h4 style="margin-top:12px;">Protocolli di Cementazione Differenziati:</h4>
+              <ul>
+                <li><strong>Su Disilicato di Litio (mordenzabile):</strong> Mordenzatura interna con <strong>Acido Fluoridrico (HF 5% per 20 s)</strong> → lavaggio/pulizia → applicazione di <strong>Silano</strong> (agente accoppiante) → cemento resinoso adesivo.</li>
+                <li><strong>Su Zirconia (NON mordenzabile con HF):</strong> Sabbiatura delicata con <strong>Ossido di Alluminio (Al<sub>2</sub>O<sub>3</sub> 50 µm a bassa pressione 1–2 bar)</strong> → applicazione di <strong>Primer con monomero 10-MDP</strong> → cemento resinoso adesivo.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODULO 2 — SIMULATORE INTERATTIVO: TENACIZZAZIONE ZIRCONIA (t -> m)
+         ====================================================================== -->
+    <section id="mod2" class="module-section">
+      <div class="section-header">
+        <h2>Modulo 2 — Tenacizzazione a Trasformazione di Fase della Zirconia (t → m)</h2>
+        <p>Osserva in tempo reale come l'energia prodotta dall'apertura di una cricca innesca il passaggio da fase Tetragonale a Monoclina, ingrandendo i grani (+3–5%) per chiudere la fessura.</p>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">🎓 Guida Docente — Modulo 2 (Cuore didattico per proiezione alla LIM)</div>
+        <ul>
+          <li><strong>Strategia in aula:</strong> Usare prima i 4 pulsanti <em>Step-by-Step</em> per spiegare la sequenza fisica (Riposo → Campo di Energia → Espansione t→m → Effetto Pinza), poi passare alla <em>Vista Affiancata</em> per mostrare il contrasto immediato con la ceramica vetrosa fragile.</li>
+          <li><strong>Concetto chiave:</strong> La zirconia 3Y-TZP (stabilizzata con 3 mol% di ittria Y<sub>2</sub>O<sub>3</sub>) mantiene a temperatura ambiente la fase tetragonale in stato <em>metastabile</em>: è "carica come una molla" pronta a trasformarsi in monoclina quando arriva l'energia di una cricca.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="sim-controls-bar">
+          <div class="mode-switcher" id="simModeSwitcher">
+            <button class="mode-btn active" data-mode="zirconia">Zirconia 3Y-TZP (Tenacizzata)</button>
+            <button class="mode-btn" data-mode="glass">Ceramica Vetrosa (Fragile)</button>
+            <button class="mode-btn" data-mode="split">Vista Affiancata (Confronto)</button>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnSimPlay" class="btn btn-primary">▶ Avvia Simulazione</button>
+            <button id="btnSimReset" class="btn">↺ Reset</button>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:14px; background:var(--bg-subtle); padding:10px 14px; border-radius:var(--radius-md); border:1px solid var(--border);">
+          <label for="stressSlider" style="font-weight:700; font-size:0.88rem; white-space:nowrap;">Carico di Trazione Applicato:</label>
+          <input id="stressSlider" type="range" min="0" max="1200" step="10" value="0" style="flex:1; min-width:180px; accent-color:var(--primary);" />
+          <span id="stressLabel" style="font-family:var(--font-mono); font-weight:800; color:var(--primary-dark); min-width:85px; text-align:right;">0 MPa</span>
+        </div>
+
+        <div class="sim-layout">
+          <div>
+            <div class="canvas-shell">
+              <canvas id="zirconiaCanvas"></canvas>
+            </div>
+
+            <!-- 4 Fasi Step-by-Step -->
+            <div class="phase-steps" id="phaseSteps">
+              <button class="phase-btn active" data-phase="1">
+                <div class="p-num">Fase 1 • 0 MPa</div>
+                <div class="p-title">Riposo (t-ZrO<sub>2</sub>)</div>
+              </button>
+              <button class="phase-btn" data-phase="2">
+                <div class="p-num">Fase 2 • ~350 MPa</div>
+                <div class="p-title">Cricca &amp; Energia</div>
+              </button>
+              <button class="phase-btn" data-phase="3">
+                <div class="p-num">Fase 3 • ~650 MPa</div>
+                <div class="p-title">Trasformazione t→m (+4%)</div>
+              </button>
+              <button class="phase-btn" data-phase="4">
+                <div class="p-num">Fase 4 • ~950 MPa</div>
+                <div class="p-title">Effetto Pinza &amp; Arresto</div>
+              </button>
+            </div>
+
+            <div id="phaseDescBox" class="callout callout-info" style="margin-top:12px;">
+              <strong>Fase 1 — Stato di Riposo:</strong> I grani di Zirconia Tetragonale metastabile (t-ZrO<sub>2</sub>, azzurro/ciano), stabilizzati con 3 mol% di ossido di ittrio (Y<sub>2</sub>O<sub>3</sub>), sono compatti e pronti ad assorbire energia.
+            </div>
+          </div>
+
+          <!-- Pannello Telemetrico Live -->
+          <div class="telemetry-card">
+            <h3 style="font-size:1rem; margin-bottom:10px;">Telemetria Microstrutturale</h3>
+            <div class="metric-row">
+              <span>Sforzo di Trazione</span>
+              <span class="metric-val" id="telStress">0 MPa</span>
+            </div>
+            <div class="metric-row">
+              <span>Lunghezza Cricca</span>
+              <span class="metric-val" id="telCrack">0 µm</span>
+            </div>
+            <div class="metric-row">
+              <span>Grani Trasformati (t→m)</span>
+              <span class="metric-val" id="telTrans" style="color:var(--amber);">0 %</span>
+            </div>
+            <div class="metric-row">
+              <span>Espansione Volumetrica</span>
+              <span class="metric-val" id="telVol" style="color:var(--emerald);">+0.0 %</span>
+            </div>
+            <div class="metric-row">
+              <span>Stato Strutturale</span>
+              <span id="telStatus" class="pill pill-blue">Stabile</span>
+            </div>
+
+            <div class="kic-bar-wrap">
+              <div style="font-size:0.82rem; font-weight:800; color:var(--text-main); margin:12px 0 8px;">Confronto Tenacità a Frattura (K<sub>Ic</sub>)</div>
+              <div class="kic-item">
+                <div class="kic-label"><span>Ceramica Vetrosa</span><span>1.2 MPa·√m</span></div>
+                <div class="kic-track"><div class="kic-fill" style="width:14%; background:var(--rose);"></div></div>
+              </div>
+              <div class="kic-item">
+                <div class="kic-label"><span>Disilicato di Litio</span><span>2.8 MPa·√m</span></div>
+                <div class="kic-track"><div class="kic-fill" style="width:32%; background:var(--cyan);"></div></div>
+              </div>
+              <div class="kic-item">
+                <div class="kic-label"><span>Zirconia 3Y-TZP</span><span>9.0 MPa·√m</span></div>
+                <div class="kic-track"><div class="kic-fill" style="width:92%; background:var(--emerald);"></div></div>
+              </div>
+            </div>
+
+            <div class="callout callout-warn" style="margin-top:14px; font-size:0.82rem;">
+              <strong>⚠️ Attenzione al Banco di Laboratorio:</strong><br/>
+              Il ritocco a secco con frese diamantate ad alta velocità genera calore e stress meccanico, innescando una <strong>trasformazione prematura t→m</strong> in superficie (microcricche e invecchiamento idrotermale). Rifinire sempre con abbondante irrigazione ad acqua! Ricordare inoltre il <strong>ritiro da sinterizzazione (~20–25%)</strong> compensato dal software CAD.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODULO 3 — STUDIO STRUTTURE 3D INTERATTIVE (MOTORE 3D OFFLINE)
+         ====================================================================== -->
+    <section id="mod3" class="module-section">
+      <div class="section-header">
+        <h2>Modulo 3 — Studio Strutture 3D Interattive</h2>
+        <p>Ruota (trascina con mouse o dito) e ingrandisci le 4 strutture chiave dei ceramici dentali. Motore 3D vettoriale leggero 100% offline.</p>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">🎓 Guida Docente — Modulo 3</div>
+        <ul>
+          <li>Usare il modello 3 (Cella Zirconia) con il pulsante <strong>Anima Transizione t ↔ m</strong> per mostrare l'inclinazione dell'angolo β (~99°) che causa l'aumento di volume del +4%.</li>
+          <li>Usare il modello 4 per visualizzare il meccanismo di <em>crack deflection</em> (deviazione della cricca) nei cristalli aghiformi del disilicato di litio.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="subtabs" id="m3ModelTabs">
+          <button class="subtab-btn active" data-model="tetra">1. Tetraedro [SiO₄]⁴⁻</button>
+          <button class="subtab-btn" data-model="glass">2. Cristallo vs Vetro</button>
+          <button class="subtab-btn" data-model="zirconia3d">3. Cella Zirconia (t ↔ m)</button>
+          <button class="subtab-btn" data-model="lithium">4. Disilicato di Litio</button>
+        </div>
+
+        <div class="viewer3d-layout">
+          <div class="canvas-shell">
+            <canvas id="canvas3d"></canvas>
+          </div>
+
+          <div class="telemetry-card">
+            <h3 id="m3Title" style="font-size:1.05rem; margin-bottom:8px;">Tetraedro Silicato [SiO₄]⁴⁻</h3>
+            <p id="m3Desc" style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;"></p>
+
+            <div id="m3SpecialControls" style="margin-bottom:14px;"></div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+              <button id="btn3dAuto" class="btn btn-primary btn-sm">⏯ Auto-Rotazione: ON</button>
+              <button id="btn3dZoomIn" class="btn btn-sm">＋ Zoom</button>
+              <button id="btn3dZoomOut" class="btn btn-sm">－ Zoom</button>
+              <button id="btn3dReset" class="btn btn-sm">↺ Vista</button>
+            </div>
+
+            <div id="m3Legend" class="info-box" style="font-size:0.82rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODULO 4 — GALLERIA TAVOLE HD PER LIM (ESPORTABILI IN PNG)
+         ====================================================================== -->
+    <section id="mod4" class="module-section">
+      <div class="section-header">
+        <h2>Modulo 4 — Galleria Tavole HD per LIM</h2>
+        <p>4 tavole tecniche ad alta risoluzione (1600×1000 px) pronte per la proiezione in aula o il download diretto in formato PNG.</p>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">🎓 Guida Docente — Modulo 4</div>
+        <ul>
+          <li>Clicca su qualsiasi tavola per aprirla a schermo intero sulla LIM oppure scarica il file PNG HD da caricare su Classroom / registro elettronico.</li>
+        </ul>
+      </div>
+
+      <div class="grid-2" id="postersGrid"></div>
+    </section>
+
+    <!-- ======================================================================
+         MODULO 5 — LABORATORIO CLINICO CAD/CAM E DIAGNOSI DIFETTI
+         ====================================================================== -->
+    <section id="mod5" class="module-section">
+      <div class="section-header">
+        <h2>Modulo 5 — Laboratorio Clinico CAD/CAM e Diagnosi Difetti</h2>
+        <p>Applica le conoscenze sui materiali ceramici a casi clinici reali e analizza le cause chimico-fisiche dei fallimenti di laboratorio.</p>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">🎓 Guida Docente — Modulo 5</div>
+        <ul>
+          <li><strong>Attività 1:</strong> Lavoro a coppie sul selettore clinico (discriminare tra estetica pura, carico masticatorio posteriore e protocolli adesivi).</li>
+          <li><strong>Attività 2:</strong> Analisi guidata dei 3 difetti reali di laboratorio con metodo <em>Difetto → Causa → Fase → Azione correttiva</em>.</li>
+        </ul>
+      </div>
+
+      <!-- Attività 1: Selettore Caso Clinico -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3>Attività 1 — Selettore Materiale su Caso Clinico</h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="caseNavBtns"></div>
+        </div>
+
+        <div id="clinicalCaseContainer"></div>
+      </div>
+
+      <!-- Attività 2: Diagnosi Difetti -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3>Attività 2 — Diagnosi Difetti di Laboratorio (4 Step)</h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="defectNavBtns"></div>
+        </div>
+
+        <div id="defectContainer"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MODULO 6 — VERIFICA FORMATIVA INTERATTIVA (10 DOMANDE)
+         ====================================================================== -->
+    <section id="mod6" class="module-section">
+      <div class="section-header">
+        <h2>Modulo 6 — Verifica Formativa Interattiva</h2>
+        <p>10 domande tecniche a scelta multipla sui materiali ceramici dentali con correzione ragionata e valutazione immediata.</p>
+      </div>
+
+      <div class="teacher-box">
+        <div class="teacher-box-title">🎓 Chiave di Correzione Docente — Modulo 6</div>
+        <div id="teacherQuizKey" style="font-size:0.84rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px; margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <strong id="quizCounter">Risposte date: 0 / 10</strong>
+          <div style="display:flex; gap:8px;">
+            <button id="btnQuizSubmit" class="btn btn-primary">✓ Correggi Verifica</button>
+            <button id="btnQuizReset" class="btn">↺ Riprova Quiz</button>
+          </div>
+        </div>
+        <div class="quiz-progress-track"><div id="quizProgressFill" class="quiz-progress-fill"></div></div>
+
+        <div id="quizScoreBanner" style="display:none; padding:16px; border-radius:var(--radius-md); margin-bottom:16px; font-weight:700;"></div>
+
+        <div id="quizList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal anteprima tavola HD -->
+  <div id="posterModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <strong id="modalPosterTitle">Tavola HD</strong>
+        <div style="display:flex; gap:8px;">
+          <button id="modalDownloadBtn" class="btn btn-primary btn-sm">⬇ Scarica PNG HD</button>
+          <button id="modalCloseBtn" class="btn btn-sm">✕ Chiudi</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <img id="modalPosterImg" src="" alt="Anteprima Tavola HD" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+       LOGICA GENERALE: NAVIGAZIONE TAB, MODALITÀ DOCENTE, SOTTO-SCHEDE
+       ======================================================================== */
+    (function () {
+      const navTabs = document.querySelectorAll('.nav-tab');
+      const sections = document.querySelectorAll('.module-section');
+
+      navTabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          navTabs.forEach(b => b.classList.remove('active'));
+          sections.forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          const target = document.getElementById(btn.dataset.tab);
+          if (target) target.classList.add('active');
+          if (btn.dataset.tab === 'mod2') resizeZirconiaCanvas();
+          if (btn.dataset.tab === 'mod3') resize3dCanvas();
+        });
+      });
+
+      // Switch Modalità Docente
+      const teacherToggle = document.getElementById('teacherToggle');
+      function toggleTeacher() {
+        const isActive = document.body.classList.toggle('teacher-mode');
+        teacherToggle.classList.toggle('active', isActive);
+        teacherToggle.setAttribute('aria-checked', String(isActive));
+      }
+      teacherToggle.addEventListener('click', toggleTeacher);
+      teacherToggle.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleTeacher(); }
+      });
+
+      // Sotto-schede Modulo 1
+      const m1Btns = document.querySelectorAll('#m1Subtabs .subtab-btn');
+      const m1Panes = document.querySelectorAll('#mod1 .subtab-pane');
+      m1Btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          m1Btns.forEach(b => b.classList.remove('active'));
+          m1Panes.forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.sub).classList.add('active');
+        });
+      });
+    })();
+
+    /* ========================================================================
+       MODULO 2: SIMULATORE TENACIZZAZIONE ZIRCONIA (t -> m)
+       Microstruttura poligonale realistica + campo energetico + espansione grani
+       ======================================================================== */
+    const zCanvas = document.getElementById('zirconiaCanvas');
+    const zCtx = zCanvas.getContext('2d');
+    const stressSlider = document.getElementById('stressSlider');
+    const stressLabel = document.getElementById('stressLabel');
+    const btnSimPlay = document.getElementById('btnSimPlay');
+    const btnSimReset = document.getElementById('btnSimReset');
+    const phaseDescBox = document.getElementById('phaseDescBox');
+
+    const simState = {
+      mode: 'zirconia', // 'zirconia' | 'glass' | 'split'
+      stress: 0,        // 0..1200 MPa
+      playing: false,
+      time: 0,
+      grains: []
+    };
+
+    const phaseDescriptions = {
+      1: '<strong>Fase 1 — Stato di Riposo (0 MPa):</strong> I grani di Zirconia Tetragonale metastabile (t-ZrO₂, azzurro/ciano), stabilizzati con 3 mol% di ittria (Y₂O₃), sono compatti e pronti ad assorbire energia.',
+      2: '<strong>Fase 2 — Apertura Cricca &amp; Campo di Energia (~350 MPa):</strong> Il carico di trazione apre una fessura dal bordo sinistro. All\'apice della cricca si concentra un\'intensa energia di deformazione (alone rosso/arancione pulsante).',
+      3: '<strong>Fase 3 — Trasformazione di Fase t → m ed Espansione (~650 MPa):</strong> L\'energia rilasciata dalla cricca innesca la trasformazione martensitica dei grani adiacenti da Tetragonali (t) a Monoclini (m, oro/ambra). I grani trasformati si <strong>ingrandiscono visibilmente (+3–5% di volume)</strong>!',
+      4: '<strong>Fase 4 — Effetto Pinza e Arresto della Cricca (~950 MPa):</strong> L\'espansione volumetrica dei grani monoclini genera forti tensioni locali di <strong>compressione</strong> (frecce verdi) che "strizzano" e richiudono l\'apice della fessura, impedendone la propagazione!'
+    };
+
+    // Genera una griglia jittered di poligoni esagonali/Voronoi-like realistici
+    function generateGrains() {
+      const grains = [];
+      const cols = 14;
+      const rows = 8;
+      // Seed pseudo-casuale deterministico per coerenza visiva
+      let seed = 42;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const nx = (c + 0.5 + (r % 2 ? 0.35 : -0.15) + (rand() - 0.5) * 0.25) / cols;
+          const ny = (r + 0.5 + (rand() - 0.5) * 0.25) / rows;
+          const baseRadius = 0.044 + rand() * 0.01;
+          const sides = 6;
+          const angles = [];
+          for (let i = 0; i < sides; i++) {
+            angles.push((i / sides) * Math.PI * 2 + (rand() - 0.5) * 0.28);
+          }
+          grains.push({
+            nx, ny, baseRadius, angles,
+            trans: 0, // 0 = tetragonale, 1 = monoclina
+            shade: 0.9 + rand() * 0.2
+          });
+        }
+      }
+      simState.grains = grains;
+    }
+    generateGrains();
+
+    function resizeZirconiaCanvas() {
+      const rect = zCanvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      zCanvas.width = Math.floor(rect.width * dpr);
+      zCanvas.height = Math.floor(rect.height * dpr);
+      zCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeZirconiaCanvas);
+
+    // Disegna un pannello (Zirconia o Vetro) nell'area (ox, oy, w, h)
+    function drawMaterialPanel(ctx, ox, oy, w, h, type, stress, t) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ox, oy, w, h);
+      ctx.clip();
+
+      // Sfondo scuro da microscopio SEM/ottico
+      ctx.fillStyle = type === 'zirconia' ? '#0f172a' : '#131c2e';
+      ctx.fillRect(ox, oy, w, h);
+
+      // Calcolo lunghezza cricca normalizzata (0..1)
+      let crackLen = 0;
+      let crackOpening = 0;
+      let isArrested = false;
+      let isFractured = false;
+
+      if (type === 'zirconia') {
+        if (stress < 150) {
+          crackLen = (stress / 150) * 0.14;
+          crackOpening = (stress / 150) * 4;
+        } else if (stress < 550) {
+          crackLen = 0.14 + ((stress - 150) / 400) * 0.28;
+          crackOpening = 4 + ((stress - 150) / 400) * 8;
+        } else {
+          // Effetto pinza: la cricca si arresta intorno al 46% e si richiude all'apice!
+          const p = Math.min(1, (stress - 550) / 400);
+          crackLen = 0.42 + p * 0.05;
+          crackOpening = Math.max(3.5, 12 - p * 7.5);
+          isArrested = stress >= 650;
+        }
+      } else {
+        // Ceramica vetrosa fragile: oltre 320 MPa propaga rapidamente fino a rottura catastrofica
+        if (stress < 180) {
+          crackLen = (stress / 180) * 0.18;
+          crackOpening = (stress / 180) * 5;
+        } else {
+          const p = Math.min(1, (stress - 180) / 280);
+          crackLen = 0.18 + Math.pow(p, 1.4) * 0.85;
+          crackOpening = 5 + p * 18;
+          if (crackLen >= 0.98) isFractured = true;
+        }
+      }
+
+      const tipX = ox + crackLen * w;
+      const midY = oy + h * 0.5;
+
+      // 1. Microstruttura: Grani poligonali per Zirconia, matrice amorfa per Vetro
+      let transformedCount = 0;
+      if (type === 'zirconia') {
+        simState.grains.forEach(g => {
+          const gx = ox + g.nx * w;
+          const gy = oy + g.ny * h;
+          const distToCrack = (gx <= tipX + w * 0.09)
+            ? Math.abs(gy - midY)
+            : Math.hypot(gx - tipX, gy - midY);
+
+          // Zona di trasformazione attorno alla cricca quando stress >= 350 MPa
+          const triggerZone = h * 0.22;
+          let targetTrans = 0;
+          if (stress >= 350 && distToCrack < triggerZone && gx > ox + w * 0.04) {
+            const intensity = Math.min(1, (stress - 350) / 300);
+            const proximity = 1 - distToCrack / triggerZone;
+            targetTrans = Math.min(1, intensity * (0.55 + proximity * 0.85));
+          }
+          g.trans += (targetTrans - g.trans) * 0.14;
+          if (g.trans > 0.35) transformedCount++;
+
+          // Espansione volumetrica visibile (+4% reale, enfatizzata visivamente fino a +22% radiale per chiarezza didattica)
+          const scale = 1 + g.trans * 0.22;
+          const rad = g.baseRadius * Math.min(w, h) * 1.15 * scale;
+
+          ctx.beginPath();
+          g.angles.forEach((ang, idx) => {
+            const px = gx + Math.cos(ang) * rad;
+            const py = gy + Math.sin(ang) * rad;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+
+          // Colore: Ciano/Azzurro (Tetragonale) -> Ambra/Oro (Monoclina)
+          const rCol = Math.round(30 + g.trans * 215);
+          const gCol = Math.round(160 + g.trans * 10);
+          const bCol = Math.round(210 - g.trans * 190);
+          ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${0.72 * g.shade})`;
+          ctx.fill();
+          ctx.strokeStyle = g.trans > 0.4 ? 'rgba(254, 243, 199, 0.9)' : 'rgba(186, 230, 253, 0.35)';
+          ctx.lineWidth = g.trans > 0.4 ? 1.8 : 1;
+          ctx.stroke();
+
+          // Etichetta t / m sui grani vicino alla cricca
+          if (w > 340 && Math.abs(gy - midY) < h * 0.26 && gx > ox + w * 0.12 && gx < ox + w * 0.65) {
+            ctx.fillStyle = g.trans > 0.45 ? '#451a03' : '#082f49';
+            ctx.font = 'bold 11px system-ui';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(g.trans > 0.45 ? 'm' : 't', gx, gy);
+          }
+        });
+      } else {
+        // Matrice vetrosa amorfa con leggera trama isotropa
+        const grad = ctx.createLinearGradient(ox, oy, ox + w, oy + h);
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(0.5, '#273549');
+        grad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(ox, oy, w, h);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 18; i++) {
+          ctx.beginPath();
+          ctx.arc(ox + ((i * 73) % w), oy + ((i * 59) % h), 24, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // 2. Campo di Energia all'apice della cricca (pulsante)
+      if (stress > 120 && !isFractured) {
+        const pulse = 1 + Math.sin(t * 6) * 0.12;
+        const glowRad = (type === 'zirconia' ? 46 : 38) * pulse;
+        const glow = ctx.createRadialGradient(tipX, midY, 2, tipX, midY, glowRad);
+        glow.addColorStop(0, 'rgba(244, 63, 94, 0.85)');
+        glow.addColorStop(0.45, 'rgba(245, 158, 11, 0.42)');
+        glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(tipX, midY, glowRad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Disegno della Cricca / Fessura
+      if (crackLen > 0.01) {
+        ctx.beginPath();
+        ctx.moveTo(ox, midY - crackOpening);
+        const steps = 10;
+        for (let i = 1; i <= steps; i++) {
+          const f = i / steps;
+          const x = ox + f * (tipX - ox);
+          const jitter = Math.sin(i * 2.4) * 3.5 * (1 - f * 0.5);
+          const halfOpen = crackOpening * (1 - f);
+          ctx.lineTo(x, midY - halfOpen + jitter);
+        }
+        ctx.lineTo(tipX, midY);
+        for (let i = steps; i >= 1; i--) {
+          const f = i / steps;
+          const x = ox + f * (tipX - ox);
+          const jitter = Math.sin(i * 2.4) * 3.5 * (1 - f * 0.5);
+          const halfOpen = crackOpening * (1 - f);
+          ctx.lineTo(x, midY + halfOpen + jitter);
+        }
+        ctx.lineTo(ox, midY + crackOpening);
+        ctx.closePath();
+        ctx.fillStyle = '#020617';
+        ctx.fill();
+        ctx.strokeStyle = isFractured ? '#fb7185' : '#f43f5e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // 4. Frecce Verdi di COMPRESSIONE (Effetto Pinza nella Zirconia)
+      if (type === 'zirconia' && stress >= 550) {
+        const alpha = Math.min(1, (stress - 550) / 250);
+        const offset = Math.sin(t * 5) * 2.5;
+        ctx.strokeStyle = `rgba(52, 211, 153, ${alpha})`;
+        ctx.fillStyle = `rgba(52, 211, 153, ${alpha})`;
+        ctx.lineWidth = 3;
+
+        const arrowXs = [tipX - 55, tipX - 20, tipX + 10];
+        arrowXs.forEach(ax => {
+          if (ax < ox + 20) return;
+          // Freccia dall'alto verso il basso
+          drawArrow(ctx, ax, midY - 46 + offset, ax, midY - 14 + offset);
+          // Freccia dal basso verso l'alto
+          drawArrow(ctx, ax, midY + 46 - offset, ax, midY + 14 - offset);
+        });
+      }
+
+      // 5. Frecce di Trazione Esterne (sopra e sotto)
+      if (stress > 20) {
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.85)';
+        ctx.fillStyle = 'rgba(248, 113, 113, 0.85)';
+        ctx.lineWidth = 2.5;
+        [0.25, 0.5, 0.75].forEach(frac => {
+          const ax = ox + w * frac;
+          drawArrow(ctx, ax, oy + 26, ax, oy + 8);
+          drawArrow(ctx, ax, oy + h - 26, ax, oy + h - 8);
+        });
+      }
+
+      // 6. Etichette in sovrimpressione
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.fillRect(ox + 10, oy + 10, type === 'zirconia' ? 215 : 195, 28);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(type === 'zirconia' ? 'ZIRCONIA 3Y-TZP (Tenacizzata)' : 'CERAMICA VETROSA (Fragile)', ox + 18, oy + 24);
+
+      if (isArrested) {
+        ctx.fillStyle = 'rgba(5, 150, 105, 0.92)';
+        ctx.fillRect(ox + w - 168, oy + 10, 158, 28);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('✓ CRICCA ARRESTATA', ox + w - 158, oy + 24);
+      } else if (isFractured) {
+        ctx.fillStyle = 'rgba(225, 29, 72, 0.94)';
+        ctx.fillRect(ox + w - 188, oy + 10, 178, 28);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('✕ FRATTURA CATASTROFICA', ox + w - 178, oy + 24);
+      }
+
+      ctx.restore();
+      return { crackLen, transformedCount, isArrested, isFractured };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2) {
+      const head = 7;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function updateTelemetry(stats) {
+      const s = Math.round(simState.stress);
+      document.getElementById('telStress').textContent = `${s} MPa`;
+      document.getElementById('telCrack').textContent = `${Math.round(stats.crackLen * 450)} µm`;
+
+      const pctTrans = simState.mode === 'glass' ? 0 : Math.min(100, Math.round((stats.transformedCount / 28) * 100));
+      document.getElementById('telTrans').textContent = `${pctTrans} %`;
+      document.getElementById('telVol').textContent = pctTrans > 5 ? `+${(3 + (pctTrans / 100) * 1.5).toFixed(1)} %` : '+0.0 %';
+
+      const statusEl = document.getElementById('telStatus');
+      if (stats.isFractured) {
+        statusEl.textContent = 'Frattura Catastrofica';
+        statusEl.className = 'pill pill-rose';
+      } else if (stats.isArrested) {
+        statusEl.textContent = 'Cricca Arrestata (Pinza)';
+        statusEl.className = 'pill pill-green';
+      } else if (s >= 350 && simState.mode !== 'glass') {
+        statusEl.textContent = 'Trasformazione t→m Attiva';
+        statusEl.className = 'pill pill-amber';
+      } else if (s > 100) {
+        statusEl.textContent = 'Campo di Tensione';
+        statusEl.className = 'pill pill-cyan';
+      } else {
+        statusEl.textContent = 'Stabile';
+        statusEl.className = 'pill pill-blue';
+      }
+
+      // Aggiorna evidenziazione delle 4 fasi
+      let activePhase = 1;
+      if (s >= 750) activePhase = 4;
+      else if (s >= 450) activePhase = 3;
+      else if (s >= 180) activePhase = 2;
+      document.querySelectorAll('#phaseSteps .phase-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.phase) === activePhase);
+      });
+      phaseDescBox.innerHTML = phaseDescriptions[activePhase];
+    }
+
+    function renderZirconiaLoop() {
+      simState.time += 0.016;
+      if (simState.playing) {
+        simState.stress = Math.min(1200, simState.stress + 4.5);
+        stressSlider.value = Math.round(simState.stress);
+        stressLabel.textContent = `${Math.round(simState.stress)} MPa`;
+        if (simState.stress >= 1200) {
+          simState.playing = false;
+          btnSimPlay.textContent = '▶ Avvia Simulazione';
+        }
+      }
+
+      const rect = zCanvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        const w = rect.width;
+        const h = rect.height;
+        let stats;
+        if (simState.mode === 'split') {
+          const half = Math.floor(w / 2);
+          stats = drawMaterialPanel(zCtx, 0, 0, half - 2, h, 'zirconia', simState.stress, simState.time);
+          drawMaterialPanel(zCtx, half + 2, 0, w - half - 2, h, 'glass', simState.stress, simState.time);
+          zCtx.fillStyle = '#38bdf8';
+          zCtx.fillRect(half - 2, 0, 4, h);
+        } else {
+          stats = drawMaterialPanel(zCtx, 0, 0, w, h, simState.mode, simState.stress, simState.time);
+        }
+        updateTelemetry(stats);
+      }
+      requestAnimationFrame(renderZirconiaLoop);
+    }
+
+    // Eventi controlli Simulatore
+    document.querySelectorAll('#simModeSwitcher .mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#simModeSwitcher .mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        simState.mode = btn.dataset.mode;
+      });
+    });
+
+    stressSlider.addEventListener('input', () => {
+      simState.playing = false;
+      btnSimPlay.textContent = '▶ Avvia Simulazione';
+      simState.stress = Number(stressSlider.value);
+      stressLabel.textContent = `${simState.stress} MPa`;
+    });
+
+    btnSimPlay.addEventListener('click', () => {
+      if (simState.stress >= 1190) simState.stress = 0;
+      simState.playing = !simState.playing;
+      btnSimPlay.textContent = simState.playing ? '⏸ Pausa' : '▶ Avvia Simulazione';
+    });
+
+    btnSimReset.addEventListener('click', () => {
+      simState.playing = false;
+      simState.stress = 0;
+      stressSlider.value = 0;
+      stressLabel.textContent = '0 MPa';
+      btnSimPlay.textContent = '▶ Avvia Simulazione';
+      simState.grains.forEach(g => g.trans = 0);
+    });
+
+    document.querySelectorAll('#phaseSteps .phase-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        simState.playing = false;
+        btnSimPlay.textContent = '▶ Avvia Simulazione';
+        const p = Number(btn.dataset.phase);
+        const mapStress = { 1: 0, 2: 350, 3: 650, 4: 950 };
+        simState.stress = mapStress[p];
+        stressSlider.value = simState.stress;
+        stressLabel.textContent = `${simState.stress} MPa`;
+      });
+    });
+
+    /* ========================================================================
+       MODULO 3: MOTORE 3D LEGGERO IN JS PURO (CANVAS 2D CON Z-SORTING)
+       ======================================================================== */
+    const c3d = document.getElementById('canvas3d');
+    const ctx3d = c3d.getContext('2d');
+    const m3State = {
+      model: 'tetra',
+      rotX: 0.35,
+      rotY: 0.6,
+      zoom: 1,
+      autoRotate: true,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      zrMonoclinic: 0, // 0 = tetragonale, 1 = monoclina
+      zrTarget: 0,
+      glassMode: 'amorphous' // 'crystal' | 'amorphous'
+    };
+
+    const m3Meta = {
+      tetra: {
+        title: 'Tetraedro Silicato [SiO₄]⁴⁻',
+        desc: 'Unità strutturale fondamentale dei silicati e dei vetri dentali. Un atomo di silicio (Si⁴⁺) al centro legato a 4 ossigeni (O²⁻) ai vertici con angolo di legame di 109,5°.',
+        legend: '<strong>Legenda Atomica:</strong><br/>🔵 Blu: Silicio (Si)<br/>🔴 Rosso: Ossigeno (O) — Angolo O-Si-O = 109.5°'
+      },
+      glass: {
+        title: 'Reticolo Cristallino vs Vetroso',
+        desc: 'Nel cristallo i tetraedri formano anelli regolari. Nel vetro i modificatori di reticolo (Na⁺, K⁺) rompono i ponti Si–O–Si creando una struttura disordinata a minore viscosità.',
+        legend: '<strong>Legenda:</strong><br/>🔵 Silicio • 🔴 Ossigeno<br/>🟡 Giallo: Modificatori di reticolo (Na⁺ / K⁺)'
+      },
+      zirconia3d: {
+        title: 'Cella Elementare Zirconia (t ↔ m)',
+        desc: 'Confronto tra cella Tetragonale (a=b≠c, angoli 90°) e cella Monoclina (a≠b≠c, angolo β ≈ 99°). La distorsione geometrica produce un aumento di volume del +3–5%.',
+        legend: '<strong>Parametri Cella:</strong><br/>🟦 Tetragonale: α=β=γ=90°<br/>🟧 Monoclina: β ≈ 99°, Volume +4%'
+      },
+      lithium: {
+        title: 'Microstruttura Disilicato di Litio (Li₂Si₂O₅)',
+        desc: 'Circa il 70% del volume è occupato da cristalli aghiformi interconnessi immersi nella matrice vetrosa. Una cricca (linea rossa) è costretta a deviare continuamente, perdendo energia.',
+        legend: '<strong>Meccanismo di Rinforzo:</strong><br/>💠 Aghi ciano: Cristalli di Li₂Si₂O₅<br/>🔴 Linea rossa: Deviazione cricca (Crack Deflection)'
+      }
+    };
+
+    function resize3dCanvas() {
+      const rect = c3d.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c3d.width = Math.floor(rect.width * dpr);
+      c3d.height = Math.floor(rect.height * dpr);
+      ctx3d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize3dCanvas);
+
+    function update3dUI() {
+      const info = m3Meta[m3State.model];
+      document.getElementById('m3Title').textContent = info.title;
+      document.getElementById('m3Desc').textContent = info.desc;
+      document.getElementById('m3Legend').innerHTML = info.legend;
+
+      const sp = document.getElementById('m3SpecialControls');
+      sp.innerHTML = '';
+      if (m3State.model === 'zirconia3d') {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-amber btn-sm';
+        btn.style.width = '100%';
+        btn.textContent = m3State.zrTarget === 0 ? '⚡ Trasforma in Fase Monoclina (β=99°, +4%)' : '↺ Torna a Fase Tetragonale (90°)';
+        btn.onclick = () => { m3State.zrTarget = m3State.zrTarget === 0 ? 1 : 0; update3dUI(); };
+        sp.appendChild(btn);
+      } else if (m3State.model === 'glass') {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-primary btn-sm';
+        btn.style.width = '100%';
+        btn.textContent = m3State.glassMode === 'amorphous' ? 'Passa a Reticolo Cristallino Ordinato' : 'Passa a Reticolo Vetroso (con Na⁺/K⁺)';
+        btn.onclick = () => { m3State.glassMode = m3State.glassMode === 'amorphous' ? 'crystal' : 'amorphous'; update3dUI(); };
+        sp.appendChild(btn);
+      }
+    }
+
+    function project3D(x, y, z, w, h) {
+      // Rotazione Y poi X
+      const cy = Math.cos(m3State.rotY), sy = Math.sin(m3State.rotY);
+      const cx = Math.cos(m3State.rotX), sx = Math.sin(m3State.rotX);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cx - z1 * sx;
+      const z2 = y * sx + z1 * cx;
+      const fov = 420 * m3State.zoom;
+      const dist = 5.2;
+      const scale = fov / (dist + z2);
+      return { sx: w / 2 + x1 * scale, sy: h / 2 + y2 * scale, z: z2, scale };
+    }
+
+    function drawSphere(ctx, x, y, r, color) {
+      const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.35, color);
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(2, r), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function render3DLoop() {
+      if (m3State.autoRotate && !m3State.dragging) m3State.rotY += 0.008;
+      m3State.zrMonoclinic += (m3State.zrTarget - m3State.zrMonoclinic) * 0.08;
+
+      const rect = c3d.getBoundingClientRect();
+      if (rect.width > 0) {
+        const w = rect.width, h = rect.height;
+        ctx3d.fillStyle = '#0f172a';
+        ctx3d.fillRect(0, 0, w, h);
+
+        const nodes = [];
+        const edges = [];
+
+        if (m3State.model === 'tetra') {
+          nodes.push({ x: 0, y: 0, z: 0, r: 0.34, col: '#38bdf8', label: 'Si' });
+          const verts = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+          verts.forEach((v, i) => {
+            nodes.push({ x: v[0] * 0.9, y: v[1] * 0.9, z: v[2] * 0.9, r: 0.28, col: '#f43f5e', label: 'O' });
+            edges.push([0, i + 1, '#94a3b8', 3]);
+          });
+          // Spigoli del tetraedro tratteggiati
+          [[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]].forEach(e => edges.push([e[0], e[1], 'rgba(56,189,248,0.28)', 1.2]));
+        } else if (m3State.model === 'glass') {
+          const isAm = m3State.glassMode === 'amorphous';
+          for (let i = -1; i <= 1; i++) {
+            for (let j = -1; j <= 1; j++) {
+              const jx = isAm ? Math.sin(i * 3 + j) * 0.25 : 0;
+              const jy = isAm ? Math.cos(i + j * 2) * 0.25 : 0;
+              const jz = isAm ? Math.sin(i * 2 - j * 3) * 0.35 : 0;
+              nodes.push({ x: i * 1.1 + jx, y: j * 1.1 + jy, z: jz, r: 0.2, col: '#38bdf8' });
+            }
+          }
+          for (let a = 0; a < nodes.length; a++) {
+            for (let b = a + 1; b < nodes.length; b++) {
+              const d = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y);
+              if (d < 1.35 && !(isAm && (a + b) % 5 === 0)) {
+                edges.push([a, b, '#f43f5e', 2.2]);
+              }
+            }
+          }
+          if (isAm) {
+            nodes.push({ x: 0.55, y: 0.55, z: 0.3, r: 0.22, col: '#fbbf24', label: 'Na+' });
+            nodes.push({ x: -0.6, y: -0.45, z: -0.25, r: 0.24, col: '#f59e0b', label: 'K+' });
+          }
+        } else if (m3State.model === 'zirconia3d') {
+          const m = m3State.zrMonoclinic;
+          const shear = m * 0.36; // Angolo β ≈ 99°
+          const exp = 1 + m * 0.14; // Espansione visiva del volume
+          const a = 0.85 * exp, b = 0.85 * (1 + m * 0.05), c = 1.15 * exp;
+          const pts = [
+            [-a, -c, -b], [a, -c, -b], [a, -c, b], [-a, -c, b],
+            [-a + shear, c, -b], [a + shear, c, -b], [a + shear, c, b], [-a + shear, c, b]
+          ];
+          const col = m > 0.5 ? '#f59e0b' : '#38bdf8';
+          pts.forEach(p => nodes.push({ x: p[0], y: p[1], z: p[2], r: 0.22, col }));
+          // Atomo centrale
+          nodes.push({ x: shear * 0.5, y: 0, z: 0, r: 0.25, col: '#e2e8f0', label: 'Zr' });
+          [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(e => {
+            edges.push([e[0], e[1], m > 0.5 ? '#fbbf24' : '#7dd3fc', 2.5]);
+          });
+        } else if (m3State.model === 'lithium') {
+          // Cristalli aghiformi interconnessi + cricca deviata
+          const needles = [
+            [-1.3, -0.8, 0.2, 0.2, 0.6, -0.3],
+            [-0.4, 0.9, -0.4, 1.1, -0.5, 0.5],
+            [-1.1, 0.5, -0.5, 0.8, 0.7, 0.4],
+            [0.2, -1.0, 0.3, 1.4, 0.4, -0.2],
+            [-0.8, -0.2, 0.8, 0.9, -0.8, -0.6]
+          ];
+          needles.forEach(n => {
+            const i0 = nodes.length;
+            nodes.push({ x: n[0], y: n[1], z: n[2], r: 0.14, col: '#22d3ee' });
+            nodes.push({ x: n[3], y: n[4], z: n[5], r: 0.14, col: '#06b6d4' });
+            edges.push([i0, i0 + 1, '#22d3ee', 9]);
+          });
+          // Percorso cricca deviata (rosso)
+          const cPts = [[-1.6, 0, 0], [-0.7, 0.25, 0.1], [0.1, -0.35, 0.15], [0.85, 0.2, -0.1], [1.5, -0.1, 0]];
+          const baseIdx = nodes.length;
+          cPts.forEach(p => nodes.push({ x: p[0], y: p[1], z: p[2], r: 0.08, col: '#f43f5e' }));
+          for (let k = 0; k < cPts.length - 1; k++) edges.push([baseIdx + k, baseIdx + k + 1, '#f43f5e', 3.5]);
+        }
+
+        const proj = nodes.map((n, idx) => ({ ...n, idx, ...project3D(n.x, n.y, n.z, w, h) }));
+
+        // Disegna spigoli/legami
+        edges.forEach(([a, b, col, lw]) => {
+          const p1 = proj[a], p2 = proj[b];
+          ctx3d.strokeStyle = col;
+          ctx3d.lineWidth = lw;
+          ctx3d.lineCap = 'round';
+          ctx3d.beginPath();
+          ctx3d.moveTo(p1.sx, p1.sy);
+          ctx3d.lineTo(p2.sx, p2.sy);
+          ctx3d.stroke();
+        });
+
+        // Z-sorting delle sfere (dal più lontano al più vicino)
+        proj.sort((a, b) => b.z - a.z);
+        proj.forEach(p => {
+          drawSphere(ctx3d, p.sx, p.sy, p.r * p.scale, p.col);
+          if (p.label) {
+            ctx3d.fillStyle = '#0f172a';
+            ctx3d.font = 'bold 11px system-ui';
+            ctx3d.textAlign = 'center';
+            ctx3d.textBaseline = 'middle';
+            ctx3d.fillText(p.label, p.sx, p.sy);
+          }
+        });
+      }
+      requestAnimationFrame(render3DLoop);
+    }
+
+    // Interazione Mouse & Touch sul Canvas 3D
+    c3d.addEventListener('pointerdown', e => {
+      m3State.dragging = true;
+      m3State.lastX = e.clientX;
+      m3State.lastY = e.clientY;
+      c3d.setPointerCapture(e.pointerId);
+    });
+    c3d.addEventListener('pointermove', e => {
+      if (!m3State.dragging) return;
+      m3State.rotY += (e.clientX - m3State.lastX) * 0.01;
+      m3State.rotX += (e.clientY - m3State.lastY) * 0.01;
+      m3State.lastX = e.clientX;
+      m3State.lastY = e.clientY;
+    });
+    c3d.addEventListener('pointerup', () => { m3State.dragging = false; });
+
+    document.querySelectorAll('#m3ModelTabs .subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#m3ModelTabs .subtab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        m3State.model = btn.dataset.model;
+        update3dUI();
+      });
+    });
+
+    document.getElementById('btn3dAuto').addEventListener('click', e => {
+      m3State.autoRotate = !m3State.autoRotate;
+      e.target.textContent = m3State.autoRotate ? '⏯ Auto-Rotazione: ON' : '⏯ Auto-Rotazione: OFF';
+    });
+    document.getElementById('btn3dZoomIn').addEventListener('click', () => { m3State.zoom = Math.min(1.8, m3State.zoom + 0.15); });
+    document.getElementById('btn3dZoomOut').addEventListener('click', () => { m3State.zoom = Math.max(0.55, m3State.zoom - 0.15); });
+    document.getElementById('btn3dReset').addEventListener('click', () => { m3State.rotX = 0.35; m3State.rotY = 0.6; m3State.zoom = 1; });
+
+    /* ========================================================================
+       MODULO 4: GALLERIA TAVOLE HD (1600x1000) + DOWNLOAD PNG
+       ======================================================================== */
+    const postersDef = [
+      { id: 't1', title: 'Tavola 1 — Classificazione dei Ceramici Dentali', desc: 'Mappa strutturale tra Ceramici Tradizionali, Vetroceramiche e Policristallini con proprietà chiave.' },
+      { id: 't2', title: 'Tavola 2 — Tenacizzazione Zirconia (t → m)', desc: 'Schema in 4 step dell\'espansione volumetrica (+3–5%) e dell\'effetto pinza che arresta la cricca.' },
+      { id: 't3', title: 'Tavola 3 — Fatica Statica vs Tempra Superficiale', desc: 'Confronto tra idrolisi dei legami Si–O–Si da H₂O e protezione da compressione residua.' },
+      { id: 't4', title: 'Tavola 4 — Tabella Clinica CAD/CAM & Ponte Maryland', desc: 'Confronto Disilicato vs Zirconia vs Feldspatica con protocolli adesivi differenziati.' }
+    ];
+
+    function renderPosterToDataURL(id) {
+      const c = document.createElement('canvas');
+      c.width = 1600; c.height = 1000;
+      const ctx = c.getContext('2d');
+
+      // Sfondo pulito HD
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 1600, 1000);
+      // Header barra blu
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 1600, 130);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 26px system-ui';
+      ctx.fillText('CERAMLAB 2.0 • TAVOLA DIDATTICA HD PER LIM', 60, 48);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 42px system-ui';
+
+      if (id === 't1') {
+        ctx.fillText('CLASSIFICAZIONE DEI MATERIALI CERAMICI DENTALI', 60, 102);
+        const cols = [
+          { x: 60, col: '#0284c7', t: '1. CERAMICI TRADIZIONALI', sub: 'Feldspatiche & Silicati', pts: ['Alta fase vetrosa silicea', 'Massima traslucenza estetica', 'Bassa resistenza (~70-120 MPa)', 'Uso: Faccette, stratificazione'] },
+          { x: 560, col: '#0891b2', t: '2. VETROCERAMICHE', sub: 'Disilicato di Litio (Li₂Si₂O₅)', pts: ['~70% cristalli aghiformi', 'Ottimo equilibrio estetica/forza', 'Resistenza: ~360-400 MPa', 'Mordenzabile con HF + Silano'] },
+          { x: 1060, col: '#d97706', t: '3. POLICRISTALLINI', sub: 'Zirconia 3Y-TZP & Allumina', pts: ['Assenza di fase vetrosa', 'Tenacizzazione t → m (+4%)', 'Resistenza: 900-1200 MPa', 'Sabbiatura Al₂O₃ + Primer MDP'] }
+        ];
+        cols.forEach(b => {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(b.x, 180, 480, 740);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(b.x, 180, 480, 18);
+          ctx.font = 'bold 28px system-ui';
+          ctx.fillText(b.t, b.x + 28, 250);
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 22px system-ui';
+          ctx.fillText(b.sub, b.x + 28, 290);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '24px system-ui';
+          b.pts.forEach((p, idx) => ctx.fillText('• ' + p, b.x + 28, 370 + idx * 75));
+        });
+      } else if (id === 't2') {
+        ctx.fillText('TENACIZZAZIONE A TRASFORMAZIONE DI FASE DELLA ZIRCONIA (t → m)', 60, 102);
+        const steps = [
+          { x: 60, c: '#0284c7', n: 'STEP 1', t: 'Riposo (t-ZrO₂)', d: 'Grani tetragonali metastabili stabilizzati con 3 mol% Y₂O₃.' },
+          { x: 435, c: '#e11d48', n: 'STEP 2', t: 'Apertura Cricca', d: 'Lo sforzo di trazione apre la fessura e concentra energia all\'apice.' },
+          { x: 810, c: '#d97706', n: 'STEP 3', t: 'Passaggio t → m', d: 'L\'energia trasforma i grani in fase Monoclina con aumento volume +3-5%.' },
+          { x: 1185, c: '#059669', n: 'STEP 4', t: 'Effetto Pinza', d: 'L\'espansione genera compressione locale che richiude e arresta la cricca.' }
+        ];
+        steps.forEach(s => {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(s.x, 200, 355, 680);
+          ctx.fillStyle = s.c;
+          ctx.fillRect(s.x, 200, 355, 70);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 28px system-ui';
+          ctx.fillText(s.n, s.x + 24, 245);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 30px system-ui';
+          ctx.fillText(s.t, s.x + 24, 330);
+          ctx.fillStyle = '#334155';
+          ctx.font = '24px system-ui';
+          wrapText(ctx, s.d, s.x + 24, 390, 305, 36);
+        });
+      } else if (id === 't3') {
+        ctx.fillText('FATICA STATICA NEI VETRI vs TEMPRA SUPERFICIALE', 60, 102);
+        // Box Sinistra: Fatica Statica
+        ctx.fillStyle = '#fff1f2'; ctx.fillRect(60, 180, 710, 750);
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(60, 180, 710, 16);
+        ctx.font = 'bold 34px system-ui'; ctx.fillText('FATICA STATICA (Corrosione sotto sforzo)', 95, 260);
+        ctx.fillStyle = '#0f172a'; ctx.font = '25px system-ui';
+        wrapText(ctx, '1. Presenza di una microcricca superficiale sotto carico di trazione.\n\n2. Le molecole di acqua (H₂O) della saliva raggiungono l\'apice della cricca.\n\n3. Reazione chimica: Si–O–Si + H₂O → 2 Si–OH (rottura dei ponti silossanici).\n\n4. Propagazione lenta nel tempo fino alla frattura ritardata.', 95, 330, 640, 38);
+
+        // Box Destra: Tempra
+        ctx.fillStyle = '#ecfdf5'; ctx.fillRect(830, 180, 710, 750);
+        ctx.fillStyle = '#059669'; ctx.fillRect(830, 180, 710, 16);
+        ctx.font = 'bold 34px system-ui'; ctx.fillText('TEMPRA SUPERFICIALE (Termica / Chimica)', 865, 260);
+        ctx.fillStyle = '#0f172a'; ctx.font = '25px system-ui';
+        wrapText(ctx, '1. Obiettivo: creare uno strato superficiale in COMPRESSIONE RESIDUA.\n\n2. Tempra Termica: raffreddamento rapido esterno rispetto al nucleo caldo.\n\n3. Tempra Chimica: scambio ionico superficiale (ioni Na⁺ piccoli sostituiti da ioni K⁺ grandi).\n\n4. Risultato: le cricche restano chiuse e serve un carico molto maggiore per aprirle.', 865, 330, 640, 38);
+      } else {
+        ctx.fillText('TABELLA CLINICA CAD/CAM & PROTOCOLLO PONTE MARYLAND', 60, 102);
+        const rows = [
+          ['Materiale', 'Resistenza', 'Indicazioni CAD/CAM', 'Cementazione Adesiva'],
+          ['Ceramica Feldspatica', '~100 MPa', 'Faccette estetiche, inlay', 'HF + Silano + Cemento'],
+          ['Disilicato di Litio', '~400 MPa', 'Corone, ponti max 3 el. (fino 2° prem.)', 'HF 5% (20s) + Silano'],
+          ['Zirconia 3Y-TZP', '~1100 MPa', 'Ponti estesi molari, bruxismo', 'Sabbiatura Al₂O₃ + 10-MDP']
+        ];
+        rows.forEach((r, ri) => {
+          const y = 200 + ri * 145;
+          ctx.fillStyle = ri === 0 ? '#0284c7' : (ri % 2 ? '#ffffff' : '#f1f5f9');
+          ctx.fillRect(60, y, 1480, 130);
+          ctx.fillStyle = ri === 0 ? '#ffffff' : '#0f172a';
+          ctx.font = ri === 0 ? 'bold 26px system-ui' : '24px system-ui';
+          const xs = [85, 420, 650, 1130];
+          r.forEach((cell, ci) => ctx.fillText(cell, xs[ci], y + 72));
+        });
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(60, 800, 1480, 120);
+        ctx.fillStyle = '#92400e'; ctx.font = 'bold 26px system-ui';
+        ctx.fillText('PONTE MARYLAND: ponte adesivo minimamente invasivo (spesso a 1 aletta). Scegliere il protocollo in base al materiale!', 90, 868);
+      }
+
+      return c.toDataURL('image/png');
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const paragraphs = text.split('\n');
+      let curY = y;
+      paragraphs.forEach(p => {
+        const words = p.split(' ');
+        let line = '';
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + ' ';
+          if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line, x, curY);
+            line = words[n] + ' ';
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      });
+    }
+
+    function initPosters() {
+      const grid = document.getElementById('postersGrid');
+      const modal = document.getElementById('posterModal');
+      const modalImg = document.getElementById('modalPosterImg');
+      const modalTitle = document.getElementById('modalPosterTitle');
+      const modalDl = document.getElementById('modalDownloadBtn');
+
+      let currentDlUrl = '';
+      let currentDlName = '';
+
+      postersDef.forEach(p => {
+        const url = renderPosterToDataURL(p.id);
+        const card = document.createElement('div');
+        card.className = 'poster-card';
+        card.innerHTML = `
+          <img class="poster-preview" src="${url}" alt="${p.title}" />
+          <div class="poster-body">
+            <h4>${p.title}</h4>
+            <p style="font-size:0.86rem; color:var(--text-muted); flex:1;">${p.desc}</p>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm btn-zoom">🔍 Ingrandisci (LIM)</button>
+              <a class="btn btn-primary btn-sm" href="${url}" download="${p.id}_ceramlab_hd.png" style="text-decoration:none;">⬇ Scarica PNG HD</a>
+            </div>
+          </div>
+        `;
+        const openModal = () => {
+          modalImg.src = url;
+          modalTitle.textContent = p.title;
+          currentDlUrl = url;
+          currentDlName = `${p.id}_ceramlab_hd.png`;
+          modal.classList.add('open');
+        };
+        card.querySelector('.poster-preview').addEventListener('click', openModal);
+        card.querySelector('.btn-zoom').addEventListener('click', openModal);
+        grid.appendChild(card);
+      });
+
+      modalDl.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = currentDlUrl;
+        a.download = currentDlName;
+        a.click();
+      });
+      document.getElementById('modalCloseBtn').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+    }
+
+    /* ========================================================================
+       MODULO 5: LAB CLINICO CAD/CAM & DIAGNOSI DIFETTI
+       ======================================================================== */
+    const clinicalCases = [
+      {
+        title: 'Caso 1: Faccetta Estetica su Incisivo Centrale (1.1)',
+        desc: 'Paziente giovane, spessore vestibolare minimo (0.4 mm), altissima richiesta di traslucenza naturale, assenza di parafunzioni.',
+        correct: 0,
+        options: [
+          'Ceramica Feldspatica + Mordenzatura HF e Silano',
+          'Zirconia 3Y-TZP + Sabbiatura Al₂O₃ e Primer MDP',
+          'Zirconia 3Y-TZP + Mordenzatura con Acido Fluoridrico'
+        ],
+        feedback: 'Corretto! Per faccette ultrasottili ad altissima estetica la Ceramica Feldspatica (o Disilicato traslucente) offre la migliore resa ottica e un\'adesione micromicccanica/chimica eccellente allo smalto tramite HF + Silano.'
+      },
+      {
+        title: 'Caso 2: Ponte 4 Elementi Posteriore (da 4.4 a 4.7)',
+        desc: 'Riabilitazione fissa in zona molare con elevati carichi masticatori e ampia travata intermedia.',
+        correct: 1,
+        options: [
+          'Disilicato di Litio CAD/CAM (blocco blu cristallizzato a 840°C)',
+          'Zirconia 3Y-TZP + Sabbiatura Al₂O₃ (bassa pressione) e Primer 10-MDP',
+          'Ceramica Feldspatica stratificata integrale'
+        ],
+        feedback: 'Esatto! Il Disilicato di Litio è controindicato per ponti >3 elementi e in zona molare. Solo la Zirconia 3Y-TZP garantisce la resistenza a flessione (~1000 MPa) e la tenacità a frattura necessarie.'
+      },
+      {
+        title: 'Caso 3: Corona Singola su 1° Premolare (1.4)',
+        desc: 'Elemento in zona estetica intermedia, buona altezza del moncone, si desidera un flusso CAD/CAM rapido con ottima estetica e adesione.',
+        correct: 1,
+        options: [
+          'Ceramica Feldspatica pura senza supporto',
+          'Disilicato di Litio CAD/CAM + HF 5% (20s) e Silano',
+          'Zirconia 3Y-TZP + Mordenzatura HF'
+        ],
+        feedback: 'Perfetto! Il Disilicato di Litio (~400 MPa) è il gold standard per corone singole fino ai premolari grazie al perfetto equilibrio tra estetica, resistenza e cementazione adesiva con HF + silano.'
+      },
+      {
+        title: 'Caso 4: Ponte Maryland su Incisivo Laterale Mancante (2.2)',
+        desc: 'Paziente di 19 anni con agenesia del 2.2. Si vuole realizzare un ponte adesivo a singola aletta (cantilever) su 2.1 in Zirconia per massima rigidità del connettore.',
+        correct: 2,
+        options: [
+          'Zirconia + Mordenzatura con Acido Fluoridrico 5% + Silano',
+          'Zirconia + Cemento provvisorio all\'ossido di zinco',
+          'Zirconia + Sabbiatura delicata Al₂O₃ (50 µm, 1–2 bar) + Primer 10-MDP'
+        ],
+        feedback: 'Corretto! La zirconia non contiene fase vetrosa silicea, quindi l\'acido fluoridrico non la mordenza. Il protocollo adesivo validato per il Ponte Maryland in zirconia è sabbiatura delicata con Al₂O₃ + primer con monomero 10-MDP.'
+      },
+      {
+        title: 'Caso 5: Corona Molare (3.6) in Paziente Bruxista',
+        desc: 'Paziente con forte serramento notturno e usura occlusale marcata. Spazio interocclusale ridotto.',
+        correct: 0,
+        options: [
+          'Zirconia monolitica lucidata a specchio + Protocollo MDP',
+          'Disilicato di Litio a spessore ridotto (0.6 mm)',
+          'Ceramica Feldspatica integrale'
+        ],
+        feedback: 'Esatto! In presenza di bruxismo severo il disilicato rischia la frattura. La zirconia monolitica offre la massima resistenza anche a spessori ridotti; va lucidata a specchio per non usurare l\'antagonista.'
+      }
+    ];
+
+    const defectScenarios = [
+      {
+        title: 'Scenario 1: Frattura Ritardata di Corona in Vetroceramica',
+        s1: 'Scheggiatura e frattura netta della corona dopo 14 mesi di funzione in bocca senza traumi acuti.',
+        s2: 'Fatica Statica: una microcricca superficiale lasciata da una rifinitura grossolana è cresciuta lentamente per idrolisi dei legami Si–O–Si da parte dell\'acqua (H₂O) salivare sotto carico ciclico.',
+        s3: 'Rifinitura superficiale e glasatura/lucidatura finale prima della consegna.',
+        s4: 'Eliminare sempre i graffi superficiali con gommini sequenziali, eseguire una corretta glasatura o lucidatura a specchio e rispettare gli spessori minimi CAD.'
+      },
+      {
+        title: 'Scenario 2: Distorsione Marginale Post-Sinterizzazione (Zirconia)',
+        s1: 'Ponte di 4 elementi in zirconia che non chiude sui margini del modello master dopo l\'uscita dal forno.',
+        s2: 'Ritiro volumetrico disomogeneo (~20–25% lineare) durante la sinterizzazione allo stato solido per mancato supporto gravimetrico o fattore di ingrandimento errato.',
+        s3: 'Nesting CAM (calcolo fattore di ingrandimento del lotto) e posizionamento nel forno di sinterizzazione.',
+        s4: 'Verificare sempre il codice/fattore di ingrandimento della cialda presinterizzata, inserire barre di sinterizzazione di supporto e rispettare la rampa termica del produttore.'
+      },
+      {
+        title: 'Scenario 3: Microcricche Superficiali su Zirconia al Banco',
+        s1: 'Comparsa di microfessurazioni e perdita di traslucenza/resistenza dopo un ritocco occlusale eseguito a secco.',
+        s2: 'Il calore e lo stress meccanico della fresa a secco hanno innescato una trasformazione prematura t → m in superficie, consumando la riserva di tenacizzazione.',
+        s3: 'Rifinitura manuale al banco dopo la sinterizzazione finale.',
+        s4: 'Eseguire i ritocchi critici prima della sinterizzazione (allo stato gessoso) oppure, post-sinterizzazione, usare frese diamantate a grana fine con abbondante irrigazione ad acqua e bassa pressione.'
+      }
+    ];
+
+    function initLabModule() {
+      // Attività 1
+      const cNav = document.getElementById('caseNavBtns');
+      const cBox = document.getElementById('clinicalCaseContainer');
+      let curCase = 0;
+
+      function renderCase(idx) {
+        curCase = idx;
+        const c = clinicalCases[idx];
+        cNav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('btn-primary', i === idx));
+        cBox.innerHTML = `
+          <div class="info-box" style="margin-bottom:14px;">
+            <h4>${c.title}</h4>
+            <p style="margin-top:4px;">${c.desc}</p>
+          </div>
+          <div id="caseOpts"></div>
+          <div id="caseFb" class="callout" style="display:none;"></div>
+        `;
+        const optsDiv = cBox.querySelector('#caseOpts');
+        const fbDiv = cBox.querySelector('#caseFb');
+        c.options.forEach((opt, oi) => {
+          const btn = document.createElement('button');
+          btn.className = 'case-option';
+          btn.textContent = opt;
+          btn.onclick = () => {
+            optsDiv.querySelectorAll('.case-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            fbDiv.style.display = 'block';
+            if (oi === c.correct) {
+              fbDiv.className = 'callout';
+              fbDiv.style.background = '#ecfdf5';
+              fbDiv.style.borderLeft = '4px solid var(--emerald)';
+              fbDiv.innerHTML = `<strong>✓ Ottima scelta!</strong> ${c.feedback}`;
+            } else {
+              fbDiv.className = 'callout callout-warn';
+              fbDiv.innerHTML = `<strong>✕ Non ottimale.</strong> Ripensa alle indicazioni CAD/CAM e al protocollo adesivo specifico del materiale.`;
+            }
+          };
+          optsDiv.appendChild(btn);
+        });
+      }
+
+      clinicalCases.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm';
+        b.textContent = `Caso ${i + 1}`;
+        b.onclick = () => renderCase(i);
+        cNav.appendChild(b);
+      });
+      renderCase(0);
+
+      // Attività 2
+      const dNav = document.getElementById('defectNavBtns');
+      const dBox = document.getElementById('defectContainer');
+
+      function renderDefect(idx) {
+        const d = defectScenarios[idx];
+        dNav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('btn-primary', i === idx));
+        dBox.innerHTML = `
+          <h4>${d.title}</h4>
+          <div class="defect-flow">
+            <div class="defect-step s1"><span class="pill pill-rose">1. Difetto Osservato</span><p style="margin-top:8px; font-size:0.86rem;">${d.s1}</p></div>
+            <div class="defect-step s2"><span class="pill pill-amber">2. Causa Chimico-Fisica</span><p style="margin-top:8px; font-size:0.86rem;">${d.s2}</p></div>
+            <div class="defect-step s3"><span class="pill pill-blue">3. Fase Coinvolta</span><p style="margin-top:8px; font-size:0.86rem;">${d.s3}</p></div>
+            <div class="defect-step s4"><span class="pill pill-green">4. Azione Correttiva</span><p style="margin-top:8px; font-size:0.86rem;">${d.s4}</p></div>
+          </div>
+        `;
+      }
+
+      defectScenarios.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm';
+        b.textContent = `Scenario ${i + 1}`;
+        b.onclick = () => renderDefect(i);
+        dNav.appendChild(b);
+      });
+      renderDefect(0);
+    }
+
+    /* ========================================================================
+       MODULO 6: VERIFICA FORMATIVA (10 DOMANDE TECNICHE)
+       ======================================================================== */
+    const quizData = [
+      {
+        q: 'Quale tipo di legame chimico predomina nei materiali ceramici dentali, determinandone l\'elevata durezza e la fragilità intrinseca?',
+        opts: ['Legame metallico delocalizzato', 'Legami ionici e covalenti forti', 'Legami deboli di Van der Waals', 'Legami a idrogeno'],
+        ans: 1,
+        exp: 'I legami ionici e covalenti direzionali bloccano lo scorrimento dei piani atomici: il materiale è durissimo ma non si deforma plasticamente.'
+      },
+      {
+        q: 'Qual è l\'unità strutturale fondamentale dei silicati e dei vetri a base di silice?',
+        opts: ['Il tetraedro [SiO₄]⁴⁻', 'La cella cubica a facce centrate', 'L\'ottaedro di allumina', 'La catena polimerica del PMMA'],
+        ans: 0,
+        exp: 'Ogni atomo di silicio si lega a 4 atomi di ossigeno ai vertici di un tetraedro con angolo di 109,5°.'
+      },
+      {
+        q: 'Qual è la funzione dei modificatori di reticolo (es. Na₂O, K₂O) nei vetri inorganici?',
+        opts: ['Aumentare la temperatura di fusione', 'Rompere i ponti Si–O–Si abbassando la viscosità', 'Rendere il materiale policristallino', 'Impedire la traslucenza'],
+        ans: 1,
+        exp: 'I modificatori interrompono la rete continua di silice creando ossigeni non-ponte, rendendo il vetro lavorabile a temperature inferiori.'
+      },
+      {
+        q: 'Cos\'è la fatica statica nei vetri e nelle ceramiche silicee in ambiente orale?',
+        opts: ['L\'usura da spazzolamento', 'L\'attacco chimico dell\'acqua (H₂O) sui legami Si–O–Si all\'apice di una microcricca sotto carico', 'Il ritiro volumetrico in forno', 'La perdita di lucentezza superficiale'],
+        ans: 1,
+        exp: 'L\'umidità orale idrolizza i legami Si–O–Si sotto trazione, facendo crescere lentamente la cricca fino alla frattura ritardata.'
+      },
+      {
+        q: 'In che modo la tempra (termica o chimica) aumenta la resistenza meccanica di un vetro?',
+        opts: ['Creando uno strato superficiale in compressione residua', 'Eliminando completamente il silicio', 'Aumentando la porosità superficiale', 'Riscaldando il vetro sopra la fusione'],
+        ans: 0,
+        exp: 'La compressione residua in superficie ostacola l\'apertura delle microcricche sotto carichi di trazione.'
+      },
+      {
+        q: 'Cosa avviene durante la sinterizzazione di una cialda di zirconia presinterizzata?',
+        opts: ['Fusione completa in liquido', 'Diffusione atomica allo stato solido con chiusura dei pori e ritiro volumetrico (~20–25%)', 'Espansione del manufatto del 20%', 'Cristallizzazione del metasilicato'],
+        ans: 1,
+        exp: 'La sinterizzazione consolida le polveri senza fonderle completamente, eliminando la porosità e causando un ritiro compensato dal CAD.'
+      },
+      {
+        q: 'Nella tenacizzazione della zirconia 3Y-TZP, cosa accade quando una cricca si apre generando energia all\'apice?',
+        opts: ['I grani passano da fase Monoclina a Cubica', 'I grani passano da fase Tetragonale (t) a Monoclina (m) espandendosi del +3–5% e chiudendo la cricca', 'La zirconia fonde localmente', 'I grani si rimpiccioliscono del 5%'],
+        ans: 1,
+        exp: 'La trasformazione martensitica t → m provoca un aumento di volume che genera tensioni di compressione ("effetto pinza") arrestando la cricca.'
+      },
+      {
+        q: 'A quale temperatura tipica avviene la cristallizzazione del blocco "blu" (metasilicato) in disilicato di litio definitivo?',
+        opts: ['~120 °C', '~450 °C', '~840 °C', '~1550 °C'],
+        ans: 2,
+        exp: 'Il ciclo termico a circa 840 °C trasforma il metasilicato di litio fresabile in disilicato di litio definitivo (~400 MPa).'
+      },
+      {
+        q: 'Quale delle seguenti situazioni rappresenta una CONTROINDICAZIONE CAD/CAM per il disilicato di litio?',
+        opts: ['Corona singola su premolare', 'Faccetta estetica su incisivo', 'Ponte di 4 elementi in zona molare', 'Intarsio onlay su premolare'],
+        ans: 2,
+        exp: 'Il disilicato di litio è indicato fino a ponti di massimo 3 elementi estesi al massimo fino al 2° premolare.'
+      },
+      {
+        q: 'Qual è il protocollo adesivo corretto per cementare un Ponte Maryland realizzato in Zirconia?',
+        opts: ['Mordenzatura con HF 5% + Silano', 'Sabbiatura delicata con Al₂O₃ (50 µm, bassa pressione) + Primer 10-MDP', 'Solo lavaggio con acqua distillata', 'Mordenzatura con acido fosforico al 37%'],
+        ans: 1,
+        exp: 'La zirconia non è mordenzabile con HF: richiede sabbiatura delicata con allumina seguita da primer contenente monomero fosfato 10-MDP.'
+      }
+    ];
+
+    function initQuiz() {
+      const list = document.getElementById('quizList');
+      const keyBox = document.getElementById('teacherQuizKey');
+      const counter = document.getElementById('quizCounter');
+      const fill = document.getElementById('quizProgressFill');
+      const banner = document.getElementById('quizScoreBanner');
+      let answers = new Array(quizData.length).fill(null);
+
+      // Chiave Docente
+      keyBox.innerHTML = quizData.map((item, i) => `<div><strong>D${i + 1}:</strong> ${String.fromCharCode(65 + item.ans)} — ${item.opts[item.ans]}</div>`).join('');
+
+      function renderQuiz() {
+        list.innerHTML = '';
+        banner.style.display = 'none';
+        quizData.forEach((item, qi) => {
+          const card = document.createElement('div');
+          card.className = 'quiz-q-card';
+          card.innerHTML = `
+            <div style="font-weight:700; margin-bottom:8px;">${qi + 1}. ${item.q}</div>
+            <div class="opts-wrap"></div>
+            <div class="quiz-exp" id="qexp-${qi}"><strong>Spiegazione:</strong> ${item.exp}</div>
+          `;
+          const wrap = card.querySelector('.opts-wrap');
+          item.opts.forEach((opt, oi) => {
+            const label = document.createElement('label');
+            label.className = 'quiz-opt';
+            label.innerHTML = `<input type="radio" name="q${qi}" value="${oi}" style="margin-top:3px;" /> <span><strong>${String.fromCharCode(65 + oi)}.</strong> ${opt}</span>`;
+            label.querySelector('input').addEventListener('change', () => {
+              answers[qi] = oi;
+              const done = answers.filter(a => a !== null).length;
+              counter.textContent = `Risposte date: ${done} / ${quizData.length}`;
+              fill.style.width = `${(done / quizData.length) * 100}%`;
+            });
+            wrap.appendChild(label);
+          });
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('btnQuizSubmit').addEventListener('click', () => {
+        let score = 0;
+        quizData.forEach((item, qi) => {
+          const card = list.children[qi];
+          const labels = card.querySelectorAll('.quiz-opt');
+          labels.forEach((lbl, oi) => {
+            lbl.classList.remove('correct', 'wrong');
+            if (oi === item.ans) lbl.classList.add('correct');
+            else if (answers[qi] === oi && oi !== item.ans) lbl.classList.add('wrong');
+          });
+          card.querySelector(`#qexp-${qi}`).classList.add('show');
+          if (answers[qi] === item.ans) score++;
+        });
+        const pct = Math.round((score / quizData.length) * 100);
+        banner.style.display = 'block';
+        banner.style.background = score >= 6 ? 'var(--emerald-soft)' : 'var(--rose-soft)';
+        banner.style.color = score >= 6 ? '#065f46' : '#9f1239';
+        banner.textContent = `Valutazione Finale: ${score} / ${quizData.length} (${pct}%) — Voto indicativo: ${score}/10`;
+      });
+
+      document.getElementById('btnQuizReset').addEventListener('click', () => {
+        answers = new Array(quizData.length).fill(null);
+        counter.textContent = `Risposte date: 0 / ${quizData.length}`;
+        fill.style.width = '0%';
+        renderQuiz();
+      });
+
+      renderQuiz();
+    }
+
+    /* ========================================================================
+       AVVIO APPLICAZIONE SU WINDOW LOAD
+       ======================================================================== */
+    window.onload = function () {
+      resizeZirconiaCanvas();
+      resize3dCanvas();
+      update3dUI();
+      initPosters();
+      initLabModule();
+      initQuiz();
+      renderZirconiaLoop();
+      render3DLoop();
+    };
+  </script>
+</body>
+</html>
